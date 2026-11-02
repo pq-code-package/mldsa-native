@@ -148,7 +148,7 @@ poly_chknorm_aarch64_asm:
   arch: aarch64
   function: mldsa_poly_chknorm_aarch64_asm
   sha256:
-    mldsa_poly_chknorm_mc: 4a77b989a6062e3f44403cc992629db181ee10ff2e3c52f487fc309174bde648
+    mldsa_poly_chknorm_mc: b7e7b7c6ba15cbd788d19bfb6bf0f54d6960048e9f9451a6106810d1724e2674
 poly_chknorm_avx2_asm:
   arch: x86_64
   function: mldsa_poly_chknorm_avx2_asm

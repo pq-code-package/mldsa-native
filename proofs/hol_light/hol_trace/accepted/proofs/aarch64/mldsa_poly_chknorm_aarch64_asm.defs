@@ -9,11 +9,10 @@
 # with functions in binaries, through proofs/hol_light/bind.yml.
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 
-# mldsa_poly_chknorm_mc: 100 bytes
-# sha256 4a77b989a6062e3f44403cc992629db181ee10ff2e3c52f487fc309174bde648
+# mldsa_poly_chknorm_mc: 80 bytes
+# sha256 b7e7b7c6ba15cbd788d19bfb6bf0f54d6960048e9f9451a6106810d1724e2674
 definition mldsa_poly_chknorm_mc
   |- mldsa_poly_chknorm_mc
-     = #x[34 0c 04 4e b5 1e 35 6e 02 02 80 d2 01 04 c0 3d 02 08 c0 3d 03 0c c0 3d 00 04 c4 3c 21 b8
-          a0 4e 21 3c b4 4e b5 1e a1 4e 42 b8 a0 4e 42 3c b4 4e b5 1e a2 4e 63 b8 a0 4e 63 3c b4 4e
-          b5 1e a3 4e 00 b8 a0 4e 00 3c b4 4e b5 1e a0 4e 42 04 00 f1 e1 fd ff 54 b5 aa b0 6e a0 02
-          26 1e 00 00 00 12 c0 03 5f d6]
+     = #x[15 e4 00 4f 02 02 80 d2 00 04 40 ad 02 0c 41 ad 00 00 01 91 00 b8 a0 4e 21 b8 a0 4e 42 b8
+          a0 4e 63 b8 a0 4e 00 64 a1 6e 41 64 a3 6e 00 64 a1 6e b5 66 a0 6e 42 04 00 f1 81 fe ff 54
+          b5 aa b0 6e a0 02 26 1e 1f 00 01 6b e0 37 9f 1a c0 03 5f d6]
