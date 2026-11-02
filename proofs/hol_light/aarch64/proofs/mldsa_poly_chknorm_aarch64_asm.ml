@@ -19,30 +19,25 @@ needs "mldsa_native/aarch64/proofs/aarch64_utils.ml";;
 let mldsa_poly_chknorm_mc = define_assert_from_elf "mldsa_poly_chknorm_mc" "aarch64/mldsa/mldsa_poly_chknorm_aarch64_asm.o"
 (*** BYTECODE START ***)
 [
-  0x4e040c34;       (* arm_DUP_GEN Q20 X1 32 128 *)
-  0x6e351eb5;       (* arm_EOR_VEC Q21 Q21 Q21 128 *)
+  0x4f00e415;       (* arm_MOVI Q21 (word 0) *)
   0xd2800202;       (* arm_MOV X2 (rvalue (word 16)) *)
-  0x3dc00401;       (* arm_LDR Q1 X0 (Immediate_Offset (word 16)) *)
-  0x3dc00802;       (* arm_LDR Q2 X0 (Immediate_Offset (word 32)) *)
-  0x3dc00c03;       (* arm_LDR Q3 X0 (Immediate_Offset (word 48)) *)
-  0x3cc40400;       (* arm_LDR Q0 X0 (Postimmediate_Offset (word 64)) *)
-  0x4ea0b821;       (* arm_ABS_VEC Q1 Q1 32 128 *)
-  0x4eb43c21;       (* arm_CMGE_VEC Q1 Q1 Q20 32 128 *)
-  0x4ea11eb5;       (* arm_ORR_VEC Q21 Q21 Q1 128 *)
-  0x4ea0b842;       (* arm_ABS_VEC Q2 Q2 32 128 *)
-  0x4eb43c42;       (* arm_CMGE_VEC Q2 Q2 Q20 32 128 *)
-  0x4ea21eb5;       (* arm_ORR_VEC Q21 Q21 Q2 128 *)
-  0x4ea0b863;       (* arm_ABS_VEC Q3 Q3 32 128 *)
-  0x4eb43c63;       (* arm_CMGE_VEC Q3 Q3 Q20 32 128 *)
-  0x4ea31eb5;       (* arm_ORR_VEC Q21 Q21 Q3 128 *)
+  0xad400400;       (* arm_LDP Q0 Q1 X0 (Immediate_Offset (iword (&0))) *)
+  0xad410c02;       (* arm_LDP Q2 Q3 X0 (Immediate_Offset (iword (&32))) *)
+  0x91010000;       (* arm_ADD X0 X0 (rvalue (word 64)) *)
   0x4ea0b800;       (* arm_ABS_VEC Q0 Q0 32 128 *)
-  0x4eb43c00;       (* arm_CMGE_VEC Q0 Q0 Q20 32 128 *)
-  0x4ea01eb5;       (* arm_ORR_VEC Q21 Q21 Q0 128 *)
+  0x4ea0b821;       (* arm_ABS_VEC Q1 Q1 32 128 *)
+  0x4ea0b842;       (* arm_ABS_VEC Q2 Q2 32 128 *)
+  0x4ea0b863;       (* arm_ABS_VEC Q3 Q3 32 128 *)
+  0x6ea16400;       (* arm_UMAX_VEC Q0 Q0 Q1 32 128 *)
+  0x6ea36441;       (* arm_UMAX_VEC Q1 Q2 Q3 32 128 *)
+  0x6ea16400;       (* arm_UMAX_VEC Q0 Q0 Q1 32 128 *)
+  0x6ea066b5;       (* arm_UMAX_VEC Q21 Q21 Q0 32 128 *)
   0xf1000442;       (* arm_SUBS X2 X2 (rvalue (word 1)) *)
-  0x54fffde1;       (* arm_BNE (word 2097084) *)
+  0x54fffe81;       (* arm_BNE (word 2097104) *)
   0x6eb0aab5;       (* arm_UMAXV Q21 Q21 4 32 *)
   0x1e2602a0;       (* arm_FMOV_FtoI W0 Q21 0 32 *)
-  0x12000000;       (* arm_AND W0 W0 (rvalue (word 1)) *)
+  0x6b01001f;       (* arm_CMP W0 W1 *)
+  0x1a9f37e0;       (* arm_CSET W0 Condition_CS *)
   0xd65f03c0        (* arm_RET X30 *)
 ];;
 (*** BYTECODE END ***)
@@ -79,51 +74,55 @@ let CHKNORM_LENGTH_SIMPLIFY_CONV =
 (* Helper lemmas                                                             *)
 (* ------------------------------------------------------------------------- *)
 
-(* Expression emerging from the AVX2 code converting bit to 32-bit mask *)
-let bit_to_mask32 = new_definition `bit_to_mask32 (b : bool) : 32 word = word_neg (word (bitval b) : 32 word)`;;
+let WORD_UMAX_ZERO = prove(
+  `word_umax (word 0) (x:32 word) = x /\
+   word_umax x (word 0) = x`,
+  REWRITE_TAC[GSYM VAL_EQ; VAL_WORD_UMAX; VAL_WORD_0] THEN ARITH_TAC);;
 
-(* Expression used for bounds check itself *)
-let bd = new_definition `bd (v : int32) (b: int32) : bool =
-    (ival (iword (abs (ival v)) : 32 word) >= ival (word_zx (word_zx b : 64 word) : 32 word))`;;
+let MAX_VAL_WORD_UMAX32 =
+  SYM(ISPECL [`x:32 word`; `y:32 word`] VAL_WORD_UMAX);;
 
-let MAX_VAL_BIT_TO_MASK32 = prove(
-  `MAX (val (bit_to_mask32 b0)) (val (bit_to_mask32 b1)) = val (bit_to_mask32 (b0 \/ b1))`,
-  REWRITE_TAC[bit_to_mask32] THEN
-  BOOL_CASES_TAC `b0:bool` THEN BOOL_CASES_TAC `b1:bool` THEN
-  REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC WORD_REDUCE_CONV THEN ARITH_TAC);;
+let CHKNORM_LOW32 = prove(
+  `(word_zx:64 word->32 word)
+    (word_zx (word_subword (word(val(x:32 word)):128 word) (0,32):32 word)) = x`,
+  SIMP_TAC[WORD_ZX_ZX; DIMINDEX_32; DIMINDEX_64; ARITH_RULE `32 <= 64`] THEN
+  SIMP_TAC[WORD_SUBWORD_WORD; DIMINDEX_128; ARITH_RULE `0 + 32 <= 128`] THEN
+  REWRITE_TAC[EXP; DIV_1; GSYM DIMINDEX_32; VAL_MOD_REFL; WORD_VAL]);;
 
-let BD_SIMP = prove(
-  `abs(ival(x : int32)) < &2 pow 31 ==> (bd x b <=> abs (ival x) >= ival b)`,
-  REWRITE_TAC[bd] THEN DISCH_TAC THEN
-  SUBGOAL_THEN `ival(iword(abs(ival(x:32 word))) : 32 word) = abs(ival x)` SUBST1_TAC THENL
-  [MATCH_MP_TAC IVAL_IWORD THEN REWRITE_TAC[DIMINDEX_32] THEN CONV_TAC NUM_REDUCE_CONV THEN
-   FIRST_X_ASSUM MP_TAC THEN REWRITE_TAC[INT_ABS_POS] THEN INT_ARITH_TAC; ALL_TAC] THEN
-  SUBGOAL_THEN `(word_zx:64 word -> 32 word) ((word_zx:32 word -> 64 word) b) = b` SUBST1_TAC THENL
-  [MATCH_MP_TAC WORD_ZX_ZX THEN REWRITE_TAC[DIMINDEX_32; DIMINDEX_64] THEN ARITH_TAC;
-   REFL_TAC]);;
+let CHKNORM_CARRY_LE = prove(
+  `(&(val(x:32 word)) - &(val(y:32 word)):int = &(val(word_sub x y))) <=>
+   val y <= val x`,
+  REWRITE_TAC[INT_VAL_WORD_SUB_CASES; DIMINDEX_32] THEN
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[GSYM INT_OF_NUM_LE] THEN
+  CONV_TAC INT_REDUCE_CONV THEN INT_ARITH_TAC);;
 
-let BIT_TO_MASK32_OR = prove(
-  `word_or (bit_to_mask32 b0) (bit_to_mask32 b1) = bit_to_mask32 (b0 \/ b1)`,
-  REWRITE_TAC[bit_to_mask32] THEN
-  BOOL_CASES_TAC `b0:bool` THEN BOOL_CASES_TAC `b1:bool` THEN
-  REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC WORD_REDUCE_CONV);;
-
-let MASK32_TO_BIT = prove(
-  `(word_zx:32 word -> 64 word) (word_and ((word_zx:64 word -> 32 word)
-     ((word_zx:32 word -> 64 word) (word_subword (word (val (bit_to_mask32 b)) : 128 word) (0,32))))
-     (word 1)) = word (bitval b) : 64 word`,
-  REWRITE_TAC[bit_to_mask32] THEN
-  BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
+let CHKNORM_CSET = prove(
+  `(word_zx:32 word->64 word) (if ~p then word 0 else word 1) = word(bitval p)`,
+  BOOL_CASES_TAC `p:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
   CONV_TAC WORD_REDUCE_CONV);;
 
-let WORD_JOIN_OR_TYBIT0 = prove(
-  `word_or (word_join (a:N word) (b:N word) : (N tybit0) word) (word_join (c:N word) (d:N word)) =
-   word_join (word_or a c) (word_or b d)`,
-  REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_OR; BIT_WORD_JOIN; DIMINDEX_TYBIT0] THEN
-  X_GEN_TAC `i:num` THEN
-  ASM_CASES_TAC `i < 2 * dimindex(:N)` THEN ASM_REWRITE_TAC[] THEN
-  ASM_CASES_TAC `i < dimindex(:N)` THEN ASM_REWRITE_TAC[] THEN
-  MATCH_MP_TAC(TAUT `p ==> (q <=> p /\ q)`) THEN ASM_ARITH_TAC);;
+let CHKNORM_NONNEG_VAL = prove(
+  `&0 <= ival(b:32 word) ==> &(val b) = ival b`,
+  DISCH_TAC THEN
+  SUBGOAL_THEN `~(ival(b:32 word) < &0)` ASSUME_TAC THENL
+   [ASM_INT_ARITH_TAC; ALL_TAC] THEN
+  MP_TAC(ISPEC `b:32 word` IVAL_VAL) THEN
+  ASM_REWRITE_TAC[MSB_IVAL; BITVAL_CLAUSES; INT_MUL_RZERO; INT_SUB_RZERO] THEN
+  MESON_TAC[]);;
+
+let CHKNORM_ABS_VAL_BOUND = prove(
+  `abs(ival(x:32 word)) < &2 pow 31 /\ &0 <= ival(b:32 word)
+   ==> (val b <= val(iword(abs(ival x)):32 word) <=>
+        abs(ival x) >= ival b)`,
+  STRIP_TAC THEN
+  SUBGOAL_THEN `&(val(iword(abs(ival(x:32 word))):32 word)) = abs(ival x)` ASSUME_TAC THENL
+   [MATCH_MP_TAC INT_VAL_IWORD THEN REWRITE_TAC[DIMINDEX_32; INT_ABS_POS] THEN
+    UNDISCH_TAC `abs(ival(x:32 word)) < &2 pow 31` THEN
+    CONV_TAC NUM_REDUCE_CONV THEN INT_ARITH_TAC;
+    ALL_TAC] THEN
+  SUBGOAL_THEN `&(val(b:32 word)) = ival b` ASSUME_TAC THENL
+   [MATCH_MP_TAC CHKNORM_NONNEG_VAL THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
+  ONCE_REWRITE_TAC[GSYM INT_OF_NUM_LE] THEN ASM_REWRITE_TAC[] THEN INT_ARITH_TAC);;
 
 (* ------------------------------------------------------------------------- *)
 (* Core correctness theorem                                                  *)
@@ -168,9 +167,9 @@ let MLDSA_POLY_CHKNORM_CORRECT = prove(
   MAP_UNTIL_TARGET_PC (fun n ->
     ARM_STEPS_TAC MLDSA_POLY_CHKNORM_EXEC [n] THEN
     RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV)) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[WORD_SUBWORD_OR; GSYM bit_to_mask32; WORD_JOIN_OR_TYBIT0; SYM (SPEC_ALL bd); BIT_TO_MASK32_OR;
+    RULE_ASSUM_TAC(REWRITE_RULE[WORD_UMAX_ZERO; MAX_VAL_WORD_UMAX32;
       WORD_BLAST `val(word_subword (x:32 word) (0,32) : 128 word) = val x`;
-      MAX_VAL_BIT_TO_MASK32; MASK32_TO_BIT])) 1 THEN
+      CHKNORM_LOW32])) 1 THEN
 
   (* Close the state relation *)
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -178,12 +177,16 @@ let MLDSA_POLY_CHKNORM_CORRECT = prove(
 
   RULE_ASSUM_TAC (CONV_RULE (ONCE_DEPTH_CONV EXPAND_CASES_CONV)) THEN
   REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC)) THEN
-  IMP_REWRITE_TAC [BD_SIMP] THEN
+  SIMP_TAC[WORD_ZX_ZX; DIMINDEX_32; DIMINDEX_64; ARITH_RULE `32 <= 64`] THEN
+  REWRITE_TAC[CHKNORM_CARRY_LE; CHKNORM_CSET] THEN
+  REWRITE_TAC[VAL_WORD_UMAX;
+    ARITH_RULE `n <= MAX a b <=> n <= a \/ n <= b`] THEN
+  IMP_REWRITE_TAC [CHKNORM_ABS_VAL_BOUND] THEN
   POP_ASSUM_LIST (K ALL_TAC) THEN
-
-  (* Convert to ! instead of ? and split *)
-  GEN_REWRITE_TAC (BINOP_CONV o ONCE_DEPTH_CONV) [prove (`b = ~ (~ (b : bool))`, REWRITE_TAC[])] THEN
-  GEN_REWRITE_TAC TOP_SWEEP_CONV [MESON[] `~(?i. i < n /\ P i) <=> (!i. i < n ==> ~P i)`; DE_MORGAN_THM] THEN
+  GEN_REWRITE_TAC (BINOP_CONV o ONCE_DEPTH_CONV)
+    [prove (`b = ~ (~ (b : bool))`, REWRITE_TAC[])] THEN
+  GEN_REWRITE_TAC TOP_SWEEP_CONV
+    [MESON[] `~(?i. i < n /\ P i) <=> (!i. i < n ==> ~P i)`; DE_MORGAN_THM] THEN
   CONV_TAC (ONCE_DEPTH_CONV EXPAND_CASES_CONV) THEN
   REPEAT AP_TERM_TAC THEN EQ_TAC THEN SIMP_TAC[]);;
 

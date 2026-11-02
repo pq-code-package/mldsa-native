@@ -41,32 +41,27 @@ mld_poly_chknorm_aarch64_asm:
 #endif
 
         .cfi_startproc
-        dup v20.4s, w1
-        eor v21.16b, v21.16b, v21.16b
+        movi v21.16b, #0x0
         mov x2, #0x10               // =16
 
 Lmld_poly_chknorm_loop:
-        ldr q1, [x0, #0x10]
-        ldr q2, [x0, #0x20]
-        ldr q3, [x0, #0x30]
-        ldr q0, [x0], #0x40
-        abs v1.4s, v1.4s
-        cmge v1.4s, v1.4s, v20.4s
-        orr v21.16b, v21.16b, v1.16b
-        abs v2.4s, v2.4s
-        cmge v2.4s, v2.4s, v20.4s
-        orr v21.16b, v21.16b, v2.16b
-        abs v3.4s, v3.4s
-        cmge v3.4s, v3.4s, v20.4s
-        orr v21.16b, v21.16b, v3.16b
+        ldp q0, q1, [x0]
+        ldp q2, q3, [x0, #0x20]
+        add x0, x0, #0x40
         abs v0.4s, v0.4s
-        cmge v0.4s, v0.4s, v20.4s
-        orr v21.16b, v21.16b, v0.16b
+        abs v1.4s, v1.4s
+        abs v2.4s, v2.4s
+        abs v3.4s, v3.4s
+        umax v0.4s, v0.4s, v1.4s
+        umax v1.4s, v2.4s, v3.4s
+        umax v0.4s, v0.4s, v1.4s
+        umax v21.4s, v21.4s, v0.4s
         subs x2, x2, #0x1
         b.ne Lmld_poly_chknorm_loop
         umaxv s21, v21.4s
         fmov w0, s21
-        and w0, w0, #0x1
+        cmp w0, w1
+        cset w0, hs
         ret
         .cfi_endproc
 
