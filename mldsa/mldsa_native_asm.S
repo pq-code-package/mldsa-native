@@ -357,6 +357,7 @@
 /* mldsa/src/poly_kl.h */
 #undef MLD_POLYETA_UNPACK_LOWER_BOUND
 #undef MLD_POLY_KL_H
+#undef MLD_POLY_UNIFORM_GAMMA1_INPLACE
 #undef mld_poly_challenge
 #undef mld_poly_decompose
 #undef mld_poly_uniform_eta
