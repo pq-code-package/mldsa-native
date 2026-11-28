@@ -6,9 +6,9 @@ This directory contains the ML-DSA arithmetic backend for 32-bit RISC-V
 implementations supporting the base integer and multiply extensions
 (`RV32IM`) with the ILP32, ILP32F, and ILP32D family of ABIs.
 
-The backend replaces the forward NTT, inverse NTT, and pointwise Montgomery
-multiplication. On little-endian targets, it also samples the public matrix
-with `rej_uniform`.
+The backend replaces the forward NTT, inverse NTT, pointwise Montgomery
+multiplication, and `poly_decompose`. On little-endian targets, it also
+samples the public matrix with `rej_uniform`.
 
 When native arithmetic is enabled, `fastmul.h` is selected by
 default on RV32IM targets. Integrators can select `slowmul.h` explicitly with
@@ -39,8 +39,8 @@ as RV32IM/ILP32; linked tests inherit the target toolchain's compatible ABI.
 
 There is no separate `_opt` source tree. The sources document their transform
 schedule, modular arithmetic, and concrete bounds inline. HOL Light proves
-functional correctness and memory safety for all four operations. For the
-transforms and pointwise multiplication, it also proves secret-independent
+functional correctness and memory safety for all operations. For all
+operations except the matrix sampler, it also proves secret-independent
 execution assuming that `mul` and `mulh` have data-independent latency.
 The matrix sampler branches on public input. CBMC checks the fastmul
 and slowmul C wrappers against the same arithmetic bounds and caller-visible

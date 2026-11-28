@@ -270,6 +270,8 @@ All routines listed below have been proven correct, memory-safe, and secret-inde
   * RV32IM inverse NTT: [mldsa_intt_rv32im_asm.S](riscv32/mldsa/mldsa_intt_rv32im_asm.S)
   * RV32IM inverse NTT for slow multipliers: [mldsa_intt_rv32im_slowmul_asm.S](riscv32/mldsa/mldsa_intt_rv32im_slowmul_asm.S)
   * RV32IM pointwise multiplication: [mldsa_poly_pointwise_montgomery_rv32im_asm.S](riscv32/mldsa/mldsa_poly_pointwise_montgomery_rv32im_asm.S)
+  * RV32IM poly_decompose (l=5,7): [mldsa_poly_decompose_32_rv32im_asm.S](riscv32/mldsa/mldsa_poly_decompose_32_rv32im_asm.S)
+  * RV32IM poly_decompose (l=4): [mldsa_poly_decompose_88_rv32im_asm.S](riscv32/mldsa/mldsa_poly_decompose_88_rv32im_asm.S)
   * Little-endian RV32IM public matrix sampler: [mldsa_rej_uniform_rv32im_asm.S](riscv32/mldsa/mldsa_rej_uniform_rv32im_asm.S)
 
 <!--- bibliography --->
