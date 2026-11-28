@@ -6,10 +6,11 @@
 diff --git a/third_party/mldsa_native/BUILD.mldsa_native.bazel b/third_party/mldsa_native/BUILD.mldsa_native.bazel
 --- a/third_party/mldsa_native/BUILD.mldsa_native.bazel
 +++ b/third_party/mldsa_native/BUILD.mldsa_native.bazel
-@@ -27,7 +27,12 @@ cc_library(
+@@ -27,7 +27,13 @@ cc_library(
          "mldsa/src/native/rv32im/src/mldsa_intt_rv32im_slowmul_asm.S",
          "mldsa/src/native/rv32im/src/mldsa_ntt_rv32im_asm.S",
          "mldsa/src/native/rv32im/src/mldsa_ntt_rv32im_slowmul_asm.S",
++        "mldsa/src/native/rv32im/src/mldsa_poly_chknorm_rv32im_asm.S",
 +        "mldsa/src/native/rv32im/src/mldsa_poly_decompose_32_rv32im_asm.S",
 +        "mldsa/src/native/rv32im/src/mldsa_poly_decompose_88_rv32im_asm.S",
          "mldsa/src/native/rv32im/src/mldsa_poly_pointwise_montgomery_rv32im_asm.S",
