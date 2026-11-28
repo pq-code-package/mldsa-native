@@ -7,8 +7,8 @@ implementations supporting the base integer and multiply extensions
 (`RV32IM`) with the ILP32, ILP32F, and ILP32D family of ABIs.
 
 The backend replaces the forward NTT, inverse NTT, pointwise Montgomery
-multiplication, and `poly_decompose`. On little-endian targets, it also
-samples the public matrix with `rej_uniform`.
+multiplication, `poly_decompose`, and `poly_use_hint`. On little-endian
+targets, it also samples the public matrix with `rej_uniform`.
 
 When native arithmetic is enabled, `fastmul.h` is selected by
 default on RV32IM targets. Integrators can select `slowmul.h` explicitly with
