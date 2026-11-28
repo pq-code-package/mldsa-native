@@ -1,0 +1,27 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mldsa_rej_uniform_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mldsa_rej_uniform_mc: 336 bytes
+# sha256 2827daa0d6b3144f4fbbf6c699a86268aceebe6b24a66af8edfd7c988e2d834d
+definition mldsa_rej_uniform_mc
+  |- mldsa_rej_uniform_mc
+     = #x[b7 e2 7f 00 93 82 12 00 37 03 80 00 13 03 f3 ff 93 06 05 00 93 07 05 40 33 88 c5 00 13 0e
+          40 2f 93 0e 06 00 63 74 ce 00 93 0e 0e 00 33 87 d5 01 03 ae 05 00 83 ae 45 00 03 af 85 00
+          93 85 c5 00 b3 7f 6e 00 b3 b8 5f 00 23 a0 f6 01 93 98 28 00 b3 86 16 01 93 5f 8e 01 93 98
+          8e 00 b3 8f 1f 01 b3 ff 6f 00 b3 b8 5f 00 23 a0 f6 01 93 98 28 00 b3 86 16 01 93 df 0e 01
+          93 18 0f 01 b3 8f 1f 01 b3 ff 6f 00 b3 b8 5f 00 23 a0 f6 01 93 98 28 00 b3 86 16 01 93 5f
+          8f 00 b3 ff 6f 00 b3 b8 5f 00 23 a0 f6 01 93 98 28 00 b3 86 16 01 e3 92 e5 f8 63 8a 05 09
+          03 ae 05 00 83 ae 45 00 03 af 85 00 93 85 c5 00 b3 7f 6e 00 b3 b8 5f 00 23 a0 f6 01 93 98
+          28 00 b3 86 16 01 63 86 f6 06 93 5f 8e 01 93 98 8e 00 b3 8f 1f 01 b3 ff 6f 00 b3 b8 5f 00
+          23 a0 f6 01 93 98 28 00 b3 86 16 01 63 84 f6 04 93 df 0e 01 93 18 0f 01 b3 8f 1f 01 b3 ff
+          6f 00 b3 b8 5f 00 23 a0 f6 01 93 98 28 00 b3 86 16 01 63 82 f6 02 93 5f 8f 00 b3 ff 6f 00
+          b3 b8 5f 00 23 a0 f6 01 93 98 28 00 b3 86 16 01 63 84 f6 00 e3 9a 05 f7 33 85 a6 40 13 55
+          25 00 67 80 00 00]

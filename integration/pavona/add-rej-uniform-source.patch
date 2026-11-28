@@ -1,0 +1,16 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Include the RV32IM rejection sampler in the Pavona monobuild.
+
+diff --git a/third_party/mldsa_native/BUILD.mldsa_native.bazel b/third_party/mldsa_native/BUILD.mldsa_native.bazel
+--- a/third_party/mldsa_native/BUILD.mldsa_native.bazel
++++ b/third_party/mldsa_native/BUILD.mldsa_native.bazel
+@@ -28,6 +28,7 @@ cc_library(
+         "mldsa/src/native/rv32im/src/mldsa_ntt_rv32im_asm.S",
+         "mldsa/src/native/rv32im/src/mldsa_ntt_rv32im_slowmul_asm.S",
+         "mldsa/src/native/rv32im/src/mldsa_poly_pointwise_montgomery_rv32im_asm.S",
++        "mldsa/src/native/rv32im/src/mldsa_rej_uniform_rv32im_asm.S",
+         "mldsa/src/native/rv32im/src/rv32im_zetas.c",
+         "mldsa/src/packing.c",
+         "mldsa/src/packing.h",
