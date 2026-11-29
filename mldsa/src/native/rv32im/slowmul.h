@@ -41,6 +41,7 @@
 #define MLD_USE_NATIVE_POLY_USE_HINT_32
 #define MLD_USE_NATIVE_POLY_USE_HINT_88
 #define MLD_USE_NATIVE_POLY_CHKNORM
+#define MLD_USE_NATIVE_POLY_ADD
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -148,6 +149,18 @@ static MLD_INLINE int mld_poly_chknorm_native(const int32_t *a, int32_t B)
   }
   return mld_poly_chknorm_rv32im_asm(a, B);
 }
+
+#if !defined(MLD_CONFIG_NO_KEYPAIR_API) || !defined(MLD_CONFIG_NO_SIGN_API) || \
+    defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_poly_add_native(int32_t r[MLDSA_N],
+                                          const int32_t b[MLDSA_N])
+{
+  mld_poly_add_rv32im_asm(r, b);
+  return MLD_NATIVE_FUNC_SUCCESS;
+}
+#endif /* !MLD_CONFIG_NO_KEYPAIR_API || !MLD_CONFIG_NO_SIGN_API || \
+          MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
 #endif /* !__ASSEMBLER__ */
 

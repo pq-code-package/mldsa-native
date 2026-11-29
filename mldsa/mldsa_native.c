@@ -678,6 +678,7 @@
 #undef MLD_NATIVE_FUNC_FALLBACK
 #undef MLD_NATIVE_FUNC_SUCCESS
 #undef MLD_NTT_BOUND
+#undef MLD_REDUCE32_DOMAIN_MAX
 #undef MLD_REDUCE32_RANGE_MAX
 /* mldsa/src/native/meta.h */
 #undef MLD_NATIVE_META_H
@@ -805,6 +806,7 @@
 #undef MLD_USE_NATIVE_INTT
 #undef MLD_USE_NATIVE_NTT
 #undef MLD_USE_NATIVE_POINTWISE_MONTGOMERY
+#undef MLD_USE_NATIVE_POLY_ADD
 #undef MLD_USE_NATIVE_POLY_CHKNORM
 #undef MLD_USE_NATIVE_POLY_DECOMPOSE_32
 #undef MLD_USE_NATIVE_POLY_DECOMPOSE_88
@@ -818,6 +820,7 @@
 #undef MLD_USE_NATIVE_INTT
 #undef MLD_USE_NATIVE_NTT
 #undef MLD_USE_NATIVE_POINTWISE_MONTGOMERY
+#undef MLD_USE_NATIVE_POLY_ADD
 #undef MLD_USE_NATIVE_POLY_CHKNORM
 #undef MLD_USE_NATIVE_POLY_DECOMPOSE_32
 #undef MLD_USE_NATIVE_POLY_DECOMPOSE_88
@@ -830,6 +833,7 @@
 #undef mld_intt_rv32im_slowmul_asm
 #undef mld_ntt_rv32im_fastmul_asm
 #undef mld_ntt_rv32im_slowmul_asm
+#undef mld_poly_add_rv32im_asm
 #undef mld_poly_chknorm_rv32im_asm
 #undef mld_poly_decompose_32_rv32im_asm
 #undef mld_poly_decompose_88_rv32im_asm

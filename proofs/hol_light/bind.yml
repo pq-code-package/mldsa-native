@@ -133,6 +133,11 @@ pointwise_avx2_asm:
   sha256:
     mldsa_pointwise_mc: 2bf030029c6af98328fec336e785a2a5c29dfbf89d300f1bf6a9f4f2b1516494
     mldsa_pointwise_tmc: cbe10b37b01ec59bb061e9530b54514d7fa2be2480b80cfcb1f25ac78177d712
+poly_add_rv32im_asm:
+  arch: riscv32
+  function: mldsa_poly_add_rv32im_asm
+  sha256:
+    mldsa_poly_add_mc: 23760aa39145e47933b2788b38506d46806ac8f383c37d2ff43c6e54d5ac4a36
 poly_caddq_aarch64_asm:
   arch: aarch64
   function: mldsa_poly_caddq_aarch64_asm

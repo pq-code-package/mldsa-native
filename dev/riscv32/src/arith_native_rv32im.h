@@ -193,6 +193,19 @@ __contract__(
 );
 #endif /* !MLD_CONFIG_NO_VERIFY_API */
 
+#define mld_poly_add_rv32im_asm MLD_NAMESPACE(poly_add_rv32im_asm)
+void mld_poly_add_rv32im_asm(int32_t r[MLDSA_N], const int32_t b[MLDSA_N])
+/* This must be kept in sync with the HOL-Light specification
+ * in proofs/hol_light/riscv32/proofs/mldsa_poly_add_rv32im_asm.ml */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int32_t) * MLDSA_N))
+  requires(memory_no_alias(b, sizeof(int32_t) * MLDSA_N))
+  requires(forall(k0, 0, MLDSA_N, (int64_t) r[k0] + b[k0] <= INT32_MAX))
+  requires(forall(k1, 0, MLDSA_N, (int64_t) r[k1] + b[k1] >= INT32_MIN))
+  assigns(memory_slice(r, sizeof(int32_t) * MLDSA_N))
+  ensures(forall(k2, 0, MLDSA_N, r[k2] == (old(*(int32_t (*)[MLDSA_N])r))[k2] + b[k2]))
+);
+
 #define mld_poly_chknorm_rv32im_asm MLD_NAMESPACE(poly_chknorm_rv32im_asm)
 MLD_MUST_CHECK_RETURN_VALUE
 int mld_poly_chknorm_rv32im_asm(const int32_t a[MLDSA_N], int32_t B)

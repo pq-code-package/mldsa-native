@@ -55,6 +55,12 @@
  * in sync. */
 #define MLD_INTT_BOUND MLDSA_Q
 
+/* Upper bound for domain of mld_reduce32()
+ *
+ * NOTE: This is the same bound as in reduce.h and has to be kept
+ * in sync. */
+#define MLD_REDUCE32_DOMAIN_MAX (INT32_MAX - ((int32_t)1 << 22))
+
 /* Absolute bound for range of mld_reduce32()
  *
  * NOTE: This is the same bound as in reduce.h and has to be kept
@@ -323,6 +329,33 @@ __contract__(
         */
 #endif /* MLD_USE_NATIVE_POLY_DECOMPOSE_88 */
 #endif /* !MLD_CONFIG_NO_SIGN_API */
+
+#if defined(MLD_USE_NATIVE_POLY_ADD)
+#if !defined(MLD_CONFIG_NO_KEYPAIR_API) || !defined(MLD_CONFIG_NO_SIGN_API) || \
+    defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
+/**
+ * Add the coefficients of b to those of r, without modular reduction.
+ *
+ * @param[in,out] r Input/output polynomial.
+ * @param[in]     b Polynomial to add. Must be disjoint from r.
+ */
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_poly_add_native(int32_t r[MLDSA_N],
+                                          const int32_t b[MLDSA_N])
+__contract__(
+  requires(memory_no_alias(r, sizeof(int32_t) * MLDSA_N))
+  requires(memory_no_alias(b, sizeof(int32_t) * MLDSA_N))
+  requires(forall(k0, 0, MLDSA_N, (int64_t) r[k0] + b[k0] < MLD_REDUCE32_DOMAIN_MAX))
+  requires(forall(k1, 0, MLDSA_N, (int64_t) r[k1] + b[k1] >= INT32_MIN))
+  assigns(memory_slice(r, sizeof(int32_t) * MLDSA_N))
+  ensures(return_value == MLD_NATIVE_FUNC_FALLBACK || return_value == MLD_NATIVE_FUNC_SUCCESS)
+  ensures((return_value == MLD_NATIVE_FUNC_SUCCESS) ==>
+          forall(k2, 0, MLDSA_N, r[k2] == (old(*(int32_t (*)[MLDSA_N])r))[k2] + b[k2]))
+  ensures((return_value == MLD_NATIVE_FUNC_FALLBACK) ==> array_unchanged(r, MLDSA_N))
+);
+#endif /* !MLD_CONFIG_NO_KEYPAIR_API || !MLD_CONFIG_NO_SIGN_API || \
+          MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
+#endif /* MLD_USE_NATIVE_POLY_ADD */
 
 #if defined(MLD_USE_NATIVE_POLY_CADDQ)
 /**

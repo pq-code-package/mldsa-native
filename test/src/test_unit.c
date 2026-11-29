@@ -31,6 +31,7 @@
 void mld_poly_ntt_c(mld_poly *a);
 void mld_poly_invntt_tomont_c(mld_poly *a);
 void mld_poly_caddq_c(mld_poly *a);
+void mld_poly_add_c(mld_poly *r, const mld_poly *b);
 #if !defined(MLD_CONFIG_NO_SIGN_API)
 void mld_poly_decompose_c(mld_poly *a1, mld_poly *a0);
 #endif
@@ -105,36 +106,36 @@ static int compare_u64_arrays(const uint64_t *a, const uint64_t *b,
 }
 #endif /* MLD_USE_NATIVE_FIPS202_X1 */
 
-#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||  \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                    \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                    \
-    defined(MLD_USE_NATIVE_POLY_CADDQ) ||                           \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                     \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                     \
-    defined(MLD_USE_NATIVE_POLY_CHKNORM) ||                         \
-    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                 \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) || \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                      \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_19) ||                      \
-    defined(MLD_USE_NATIVE_REJ_UNIFORM) ||                          \
-    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA2) ||                     \
-    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA4) ||                     \
+#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||            \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                              \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                              \
+    defined(MLD_USE_NATIVE_POLY_CADDQ) || defined(MLD_USE_NATIVE_POLY_ADD) || \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                               \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                               \
+    defined(MLD_USE_NATIVE_POLY_CHKNORM) ||                                   \
+    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) ||           \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                                \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_19) ||                                \
+    defined(MLD_USE_NATIVE_REJ_UNIFORM) ||                                    \
+    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA2) ||                               \
+    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA4) ||                               \
     defined(MLD_USE_NATIVE_FIPS202_X1) || defined(MLD_USE_NATIVE_FIPS202_X4)
 
 /* Backend unit test helper functions for arithmetic native backends */
-#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||  \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                    \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                    \
-    defined(MLD_USE_NATIVE_POLY_CADDQ) ||                           \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                     \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                     \
-    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                 \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) || \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                      \
+#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||            \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                              \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                              \
+    defined(MLD_USE_NATIVE_POLY_CADDQ) || defined(MLD_USE_NATIVE_POLY_ADD) || \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                               \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                               \
+    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) ||           \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                                \
     defined(MLD_USE_NATIVE_POLYZ_UNPACK_19)
 static void print_i32_array(const char *label, const int32_t *array, size_t len)
 {
@@ -175,26 +176,26 @@ static void generate_i32_array_single(int32_t *data, size_t len, size_t pos,
 }
 #endif /* MLD_USE_NATIVE_NTT || MLD_USE_NATIVE_INTT ||                         \
           MLD_USE_NATIVE_POLY_DECOMPOSE_32 || MLD_USE_NATIVE_POLY_DECOMPOSE_88 \
-          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_USE_HINT_88 ||   \
-          MLD_USE_NATIVE_POLY_USE_HINT_32 ||                                   \
-          MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                               \
+          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_ADD ||           \
+          MLD_USE_NATIVE_POLY_USE_HINT_88 || MLD_USE_NATIVE_POLY_USE_HINT_32   \
+          || MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                            \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7 ||               \
           MLD_USE_NATIVE_POLYZ_UNPACK_17 || MLD_USE_NATIVE_POLYZ_UNPACK_19 */
 
-#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||  \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                    \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                    \
-    defined(MLD_USE_NATIVE_POLY_CADDQ) ||                           \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                     \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                     \
-    defined(MLD_USE_NATIVE_POLY_CHKNORM) ||                         \
-    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                 \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) || \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                      \
+#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||            \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                              \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                              \
+    defined(MLD_USE_NATIVE_POLY_CADDQ) || defined(MLD_USE_NATIVE_POLY_ADD) || \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                               \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                               \
+    defined(MLD_USE_NATIVE_POLY_CHKNORM) ||                                   \
+    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) ||           \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                                \
     defined(MLD_USE_NATIVE_POLYZ_UNPACK_19)
 /* This does not generate a uniformly random distribution, but it's
  * good enough for our test.
@@ -215,25 +216,26 @@ static void generate_i32_array_ranged(int32_t *data, size_t len, int min_incl,
 }
 #endif /* MLD_USE_NATIVE_NTT || MLD_USE_NATIVE_INTT ||                         \
           MLD_USE_NATIVE_POLY_DECOMPOSE_32 || MLD_USE_NATIVE_POLY_DECOMPOSE_88 \
-          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_USE_HINT_88 ||   \
-          MLD_USE_NATIVE_POLY_USE_HINT_32 || MLD_USE_NATIVE_POLY_CHKNORM ||    \
+          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_ADD ||           \
+          MLD_USE_NATIVE_POLY_USE_HINT_88 || MLD_USE_NATIVE_POLY_USE_HINT_32   \
+          || MLD_USE_NATIVE_POLY_CHKNORM ||                                    \
           MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7 ||               \
           MLD_USE_NATIVE_POLYZ_UNPACK_17 || MLD_USE_NATIVE_POLYZ_UNPACK_19 */
 
-#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||  \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                    \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                    \
-    defined(MLD_USE_NATIVE_POLY_CADDQ) ||                           \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                     \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                     \
-    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                 \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) || \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                      \
+#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||            \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                              \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                              \
+    defined(MLD_USE_NATIVE_POLY_CADDQ) || defined(MLD_USE_NATIVE_POLY_ADD) || \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                               \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                               \
+    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) ||           \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                                \
     defined(MLD_USE_NATIVE_POLYZ_UNPACK_19)
 static int compare_i32_arrays(const int32_t *a, const int32_t *b, unsigned len,
                               const char *test_name, const int32_t *input)
@@ -260,9 +262,9 @@ static int compare_i32_arrays(const int32_t *a, const int32_t *b, unsigned len,
 }
 #endif /* MLD_USE_NATIVE_NTT || MLD_USE_NATIVE_INTT ||                         \
           MLD_USE_NATIVE_POLY_DECOMPOSE_32 || MLD_USE_NATIVE_POLY_DECOMPOSE_88 \
-          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_USE_HINT_88 ||   \
-          MLD_USE_NATIVE_POLY_USE_HINT_32 ||                                   \
-          MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                               \
+          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_ADD ||           \
+          MLD_USE_NATIVE_POLY_USE_HINT_88 || MLD_USE_NATIVE_POLY_USE_HINT_32   \
+          || MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                            \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7 ||               \
@@ -478,6 +480,80 @@ cleanup:
 }
 #endif /* (MLD_USE_NATIVE_POLY_DECOMPOSE_32 || \
           MLD_USE_NATIVE_POLY_DECOMPOSE_88) && !MLD_CONFIG_NO_SIGN_API */
+
+#if defined(MLD_USE_NATIVE_POLY_ADD)
+static int test_poly_add_core(const int32_t *r, const int32_t *b,
+                              const char *test_name)
+{
+  int ret = 1;
+  MLD_ALLOC(r_test, mld_poly, 1, NULL);
+  MLD_ALLOC(r_ref, mld_poly, 1, NULL);
+  MLD_ALLOC(b_poly, mld_poly, 1, NULL);
+
+  if (r_test == NULL || r_ref == NULL || b_poly == NULL)
+  {
+    goto cleanup;
+  }
+
+  memcpy(r_test->coeffs, r, sizeof(r_test->coeffs));
+  memcpy(r_ref->coeffs, r, sizeof(r_ref->coeffs));
+  memcpy(b_poly->coeffs, b, sizeof(b_poly->coeffs));
+
+  mld_poly_add(r_test, b_poly);
+  mld_poly_add_c(r_ref, b_poly);
+
+  CHECK(compare_i32_arrays(r_test->coeffs, r_ref->coeffs, MLDSA_N, test_name,
+                           NULL));
+  ret = 0;
+
+cleanup:
+  MLD_FREE(b_poly, mld_poly, 1, NULL);
+  MLD_FREE(r_ref, mld_poly, 1, NULL);
+  MLD_FREE(r_test, mld_poly, 1, NULL);
+  return ret;
+}
+
+static int test_native_poly_add(void)
+{
+  int ret = 1;
+  int i;
+  MLD_ALLOC(r, int32_t, MLDSA_N, NULL);
+  MLD_ALLOC(b, int32_t, MLDSA_N, NULL);
+
+  if (r == NULL || b == NULL)
+  {
+    goto cleanup;
+  }
+
+  for (i = 0; i < NUM_RANDOM_TESTS; i++)
+  {
+    generate_i32_array_ranged(r, MLDSA_N, -(1 << 30), 1 << 30);
+    generate_i32_array_ranged(b, MLDSA_N, -(1 << 30), 1 << 30);
+    CHECK(test_poly_add_core(r, b, "poly_add_random") == 0);
+  }
+
+  /* Sums at the bounds of the contract. */
+  generate_i32_array_zeros(r, MLDSA_N);
+  generate_i32_array_zeros(b, MLDSA_N);
+  for (i = 0; i < MLDSA_N; i += 4)
+  {
+    r[i] = MLD_REDUCE32_DOMAIN_MAX - 1;
+    r[i + 1] = INT32_MIN;
+    r[i + 2] = MLD_REDUCE32_DOMAIN_MAX / 2;
+    b[i + 2] = MLD_REDUCE32_DOMAIN_MAX / 2 - 1;
+    r[i + 3] = INT32_MIN / 2;
+    b[i + 3] = INT32_MIN / 2;
+  }
+  CHECK(test_poly_add_core(r, b, "poly_add_bounds") == 0);
+
+  ret = 0;
+
+cleanup:
+  MLD_FREE(b, int32_t, MLDSA_N, NULL);
+  MLD_FREE(r, int32_t, MLDSA_N, NULL);
+  return ret;
+}
+#endif /* MLD_USE_NATIVE_POLY_ADD */
 
 #if defined(MLD_USE_NATIVE_POLY_CADDQ)
 static int test_caddq_core(const int32_t *input, const char *test_name)
@@ -1244,6 +1320,10 @@ static int test_backend_units(void)
   CHECK(test_native_caddq() == 0);
 #endif
 
+#ifdef MLD_USE_NATIVE_POLY_ADD
+  CHECK(test_native_poly_add() == 0);
+#endif
+
 #if (defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||  \
      defined(MLD_USE_NATIVE_POLY_USE_HINT_32)) && \
     !defined(MLD_CONFIG_NO_VERIFY_API)
@@ -1301,8 +1381,9 @@ static int test_backend_units(void)
 }
 #endif /* MLD_USE_NATIVE_NTT || MLD_USE_NATIVE_INTT ||                         \
           MLD_USE_NATIVE_POLY_DECOMPOSE_32 || MLD_USE_NATIVE_POLY_DECOMPOSE_88 \
-          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_USE_HINT_88 ||   \
-          MLD_USE_NATIVE_POLY_USE_HINT_32 || MLD_USE_NATIVE_POLY_CHKNORM ||    \
+          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_ADD ||           \
+          MLD_USE_NATIVE_POLY_USE_HINT_88 || MLD_USE_NATIVE_POLY_USE_HINT_32   \
+          || MLD_USE_NATIVE_POLY_CHKNORM ||                                    \
           MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5 ||               \
@@ -1513,28 +1594,29 @@ int main(void)
 #endif
 
   /* Run backend unit tests */
-#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||  \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                    \
-    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                    \
-    defined(MLD_USE_NATIVE_POLY_CADDQ) ||                           \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                     \
-    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                     \
-    defined(MLD_USE_NATIVE_POLY_CHKNORM) ||                         \
-    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                 \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) || \
-    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) || \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                      \
-    defined(MLD_USE_NATIVE_POLYZ_UNPACK_19) ||                      \
-    defined(MLD_USE_NATIVE_REJ_UNIFORM) ||                          \
-    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA2) ||                     \
-    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA4) ||                     \
+#if defined(MLD_USE_NATIVE_NTT) || defined(MLD_USE_NATIVE_INTT) ||            \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_32) ||                              \
+    defined(MLD_USE_NATIVE_POLY_DECOMPOSE_88) ||                              \
+    defined(MLD_USE_NATIVE_POLY_CADDQ) || defined(MLD_USE_NATIVE_POLY_ADD) || \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_88) ||                               \
+    defined(MLD_USE_NATIVE_POLY_USE_HINT_32) ||                               \
+    defined(MLD_USE_NATIVE_POLY_CHKNORM) ||                                   \
+    defined(MLD_USE_NATIVE_POINTWISE_MONTGOMERY) ||                           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5) ||           \
+    defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7) ||           \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) ||                                \
+    defined(MLD_USE_NATIVE_POLYZ_UNPACK_19) ||                                \
+    defined(MLD_USE_NATIVE_REJ_UNIFORM) ||                                    \
+    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA2) ||                               \
+    defined(MLD_USE_NATIVE_REJ_UNIFORM_ETA4) ||                               \
     defined(MLD_USE_NATIVE_FIPS202_X1) || defined(MLD_USE_NATIVE_FIPS202_X4)
   CHECK(test_backend_units() == 0);
 #endif /* MLD_USE_NATIVE_NTT || MLD_USE_NATIVE_INTT ||                         \
           MLD_USE_NATIVE_POLY_DECOMPOSE_32 || MLD_USE_NATIVE_POLY_DECOMPOSE_88 \
-          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_USE_HINT_88 ||   \
-          MLD_USE_NATIVE_POLY_USE_HINT_32 || MLD_USE_NATIVE_POLY_CHKNORM ||    \
+          || MLD_USE_NATIVE_POLY_CADDQ || MLD_USE_NATIVE_POLY_ADD ||           \
+          MLD_USE_NATIVE_POLY_USE_HINT_88 || MLD_USE_NATIVE_POLY_USE_HINT_32   \
+          || MLD_USE_NATIVE_POLY_CHKNORM ||                                    \
           MLD_USE_NATIVE_POINTWISE_MONTGOMERY ||                               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4 ||               \
           MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5 ||               \
