@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796037489936,
+  "lastUpdate": 1796037509996,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1037754,6 +1037754,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 286079,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "9c64c0f20528aa0393b374c0ed4e992aadf52219",
+          "message": "nix: Update the s2n-bignum proof pin to 67f472f3\n\nUpdate the pin to 67f472f3 from upstream main. This includes the full\nRV32IM instruction model from awslabs/s2n-bignum#493. Regenerate the\naccepted HOLTrace files for the new pin.\n\nawslabs/s2n-bignum#524 records the branch outcome in EventJump. Add it\nto the explicit event traces of the rej_uniform_eta2/eta4 proofs on\nAArch64 and x86_64 and of the AVX2 Keccak-f1600 x4 proof.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-11-30T07:30:45Z",
+          "tree_id": "aafe62e9dc444fe9ae7d1a15a26fa980bd619536",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/9c64c0f20528aa0393b374c0ed4e992aadf52219"
+        },
+        "date": 1796037509455,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 99601,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 362464,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 107172,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 168189,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 589662,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 171786,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 280462,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 758867,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 285854,
             "unit": "cycles"
           }
         ]
