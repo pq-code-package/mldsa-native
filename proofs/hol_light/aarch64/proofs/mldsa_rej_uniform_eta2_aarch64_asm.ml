@@ -265,7 +265,7 @@ let ETA2_RETURN = prove
           read PC s = word(pc+0x15c) /\ read X4 s = word k /\
           read X30 s = ra /\ read events s = e)
      (\s. read PC s = ra /\ read X0 s = word(256-k) /\
-          read events s = CONS (EventJump(word(pc+0x164),ra)) e)
+          read events s = CONS (EventJump(word(pc+0x164),ra,T)) e)
      (MAYCHANGE [PC;X0] ,, MAYCHANGE [events])`,
   REPEAT STRIP_TAC THEN ARM_SIM_TAC MLDSA_REJ_UNIFORM_ETA2_EXEC (1--3) THEN
   ASM_SIMP_TAC[WORD_SUB]);;
@@ -472,11 +472,11 @@ let ETA2_SHORT_EVENTS = new_definition
     let w = ODD k in
     let dst1 = if q then word_add dst (word 16) else dst in
     let dst2 = if d then word_add dst1 (word 8) else dst1 in
-    let e = CONS (EventJump(word(pc+0x114),word(pc+(if q then 0x118 else 0x120)))) e in
+    let e = CONS (EventJump(word(pc+0x114),word(pc+(if q then 0x118 else 0x120)),~(q))) e in
     let e = if q then CONS (EventStore(dst,16)) e else e in
-    let e = CONS (EventJump(word(pc+0x120),word(pc+(if d then 0x124 else 0x12c)))) e in
+    let e = CONS (EventJump(word(pc+0x120),word(pc+(if d then 0x124 else 0x12c)),~(d))) e in
     let e = if d then CONS (EventStore(dst1,8)) e else e in
-    let e = CONS (EventJump(word(pc+0x12c),word(pc+(if w then 0x130 else 0x134)))) e in
+    let e = CONS (EventJump(word(pc+0x12c),word(pc+(if w then 0x130 else 0x134)),~(w))) e in
     if w then CONS (EventStore(dst2,4)) e else e`;;
 
 let ETA2_STORE_SHORT = prove
@@ -532,7 +532,7 @@ let ETA2_FAST_STORE = prove
                           word_subword (word_join v1 v0:int256) (32*i,32)) /\
            read events s = APPEND [EventStore(word_add dst (word(4*a)),32);
                                    EventStore(dst,32);
-                                   EventJump(word(pc+0xd4),word(pc+0xd8))] e)
+                                   EventJump(word(pc+0xd4),word(pc+0xd8),F)] e)
       (MAYCHANGE [PC;X0;X4] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes(dst,4*n)])`,
   REPEAT STRIP_TAC THEN
@@ -568,9 +568,9 @@ let ETA2_FAST_STORE = prove
 let ETA2_GROUP_EVENTS = new_definition
  `ETA2_GROUP_EVENTS dst pc k e =
     if k < 8 then ETA2_SHORT_EVENTS dst pc k
-      (CONS (EventJump(word(pc+0x104),word(pc+0x110))) e)
-    else APPEND [EventJump(word(pc+0x10c),word(pc+0x134)); EventStore(dst,32);
-                 EventJump(word(pc+0x104),word(pc+0x108))] e`;;
+      (CONS (EventJump(word(pc+0x104),word(pc+0x110),T)) e)
+    else APPEND [EventJump(word(pc+0x10c),word(pc+0x134),T); EventStore(dst,32);
+                 EventJump(word(pc+0x104),word(pc+0x108),F)] e`;;
 
 let ETA2_STORE_GROUP = prove
  (`!k dst pc (lo:int128) hi e.
@@ -592,7 +592,7 @@ let ETA2_STORE_GROUP = prove
    [SUBGOAL_THEN `~(8 <= k)` ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
     ARM_STEPS_TAC MLDSA_REJ_UNIFORM_ETA2_EXEC (1--2) THEN
     MP_TAC(SPECL [`dst:int64`; `pc:num`; `lo:int128`; `hi:int128`;
-      `CONS (EventJump(word(pc+0x104),word(pc+0x110))) e`]
+      `CONS (EventJump(word(pc+0x104),word(pc+0x110),T)) e`]
       (MATCH_MP (SPEC `k:num` ETA2_STORE_SHORT) (ASSUME `k<8`))) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
     ARM_BIGSTEP_TAC MLDSA_REJ_UNIFORM_ETA2_EXEC "s3" THEN
@@ -606,11 +606,11 @@ let ETA2_STORE_GROUP = prove
 (* After each store, test whether the group fills the polynomial. *)
 let ETA2_AFTER_GROUP_EVENTS = new_definition
  `ETA2_AFTER_GROUP_EVENTS pc last k a e =
-    if k <= a then CONS (EventJump(word(pc+0x138),word(pc+0x158))) e else
-    let e = CONS (EventJump(word(pc+0x138),word(pc+0x13c))) e in
-    if last then CONS (EventJump(word(pc+0x144),word(pc+0xf0))) e
-    else APPEND [EventJump(word(pc+0x154),word(pc+0x100));
-                 EventJump(word(pc+0x144),word(pc+0x148))] e`;;
+    if k <= a then CONS (EventJump(word(pc+0x138),word(pc+0x158),T)) e else
+    let e = CONS (EventJump(word(pc+0x138),word(pc+0x13c),F)) e in
+    if last then CONS (EventJump(word(pc+0x144),word(pc+0xf0),T)) e
+    else APPEND [EventJump(word(pc+0x154),word(pc+0x100),T);
+                 EventJump(word(pc+0x144),word(pc+0x148),F)] e`;;
 
 let ETA2_AFTER_GROUP = prove
  (`!dst pc k a b last (v0:int128) v1 e.
@@ -730,8 +730,8 @@ let ETA2_STORE_EVENTS = define
  `ETA2_STORE_EVENTS dst pc k a b e =
     if 16 < k then
       APPEND [EventStore(word_add dst (word(4*a)),32);EventStore(dst,32);
-              EventJump(word(pc+0xd4),word(pc+0xd8))] e
-    else ETA2_TAIL_EVENTS dst pc k a b (CONS(EventJump(word(pc+0xd4),word(pc+0xfc))) e)`;;
+              EventJump(word(pc+0xd4),word(pc+0xd8),F)] e
+    else ETA2_TAIL_EVENTS dst pc k a b (CONS(EventJump(word(pc+0xd4),word(pc+0xfc),T)) e)`;;
 
 let ETA2_STORE_BATCH = prove
  (`!pc dst k a b (u0:int128) u1 (v0:int128) v1 e.
@@ -761,7 +761,7 @@ let ETA2_STORE_BATCH = prove
     RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0]) THEN RULE_ASSUM_TAC(CONV_RULE WORD_REDUCE_CONV) THEN
     SUBGOAL_THEN `~(16 <= k /\ ~(k = 16))` ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `val(word k:int64) = k`; ASSUME `~(16 <= k /\ ~(k = 16))`]) THEN
-    MP_TAC(REWRITE_RULE[SOME_FLAGS](SPECL [`pc:num`;`dst:int64`;`k:num`;`a:num`;`b:num`;`u0:int128`;`u1:int128`;`v0:int128`;`v1:int128`;`CONS(EventJump(word(pc+0xd4),word(pc+0xfc))) e`]
+    MP_TAC(REWRITE_RULE[SOME_FLAGS](SPECL [`pc:num`;`dst:int64`;`k:num`;`a:num`;`b:num`;`u0:int128`;`u1:int128`;`v0:int128`;`v1:int128`;`CONS(EventJump(word(pc+0xd4),word(pc+0xfc),T)) e`]
                            ETA2_TAIL_STORE)) THEN
     ASM_REWRITE_TAC[ARITH_RULE `k <= 16 <=> ~(16 < k)`] THEN ARM_BIGSTEP_TAC MLDSA_REJ_UNIFORM_ETA2_EXEC "s3" THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ETA2_STORE_EVENTS]]);;
@@ -776,9 +776,9 @@ let ETA2_BLOCK_EVENTS = new_definition
                     EventLoad(word_add buf (word(8*i)),8)] e in
     if 16 < k then
       APPEND [EventStore(word_add dst (word(4*a)),32); EventStore(dst,32);
-              EventJump(word(pc+0xd4),word(pc+0xd8))] e
+              EventJump(word(pc+0xd4),word(pc+0xd8),F)] e
     else ETA2_TAIL_EVENTS dst pc k a b
-           (CONS (EventJump(word(pc+0xd4),word(pc+0xfc))) e)`;;
+           (CONS (EventJump(word(pc+0xd4),word(pc+0xfc),T)) e)`;;
 
 let ETA2_RUN_EVENTS = new_recursive_definition num_RECURSION
  `(ETA2_RUN_EVENTS res buf table pc ra mask 0 i k e = e) /\
@@ -788,13 +788,13 @@ let ETA2_RUN_EVENTS = new_recursive_definition num_RECURSION
     let b = MLDSA_ETA_PACKET_COUNT (p 1) in
     let e = ETA2_BLOCK_EVENTS res buf table pc i k
               (MLDSA_ETA_PACKET_MASK (p 0)) (MLDSA_ETA_PACKET_MASK (p 1)) a b e in
-    if k <= a+b then CONS (EventJump(word(pc+0x164),ra)) e
+    if k <= a+b then CONS (EventJump(word(pc+0x164),ra,T)) e
     else if n = 0 then
-      APPEND [EventJump(word(pc+0x164),ra);
-              EventJump(word(pc+0xf8),word(pc+0x15c));
-              EventJump(word(pc+0xf4),word(pc+0xf8))] e
+      APPEND [EventJump(word(pc+0x164),ra,T);
+              EventJump(word(pc+0xf8),word(pc+0x15c),T);
+              EventJump(word(pc+0xf4),word(pc+0xf8),F)] e
     else ETA2_RUN_EVENTS res buf table pc ra mask n (i+1) (k-(a+b))
-           (CONS (EventJump(word(pc+0xf4),word(pc+0x60))) e))`;;
+           (CONS (EventJump(word(pc+0xf4),word(pc+0x60),T)) e))`;;
 (* The partial stores cover at most the remaining output capacity. *)
 let ETA2_SHORT_INBOUNDS = prove
  (`!k. k < 8 ==> !res pc j rr e.
@@ -885,9 +885,9 @@ let ETA2_NEXT_BUFFER = prove
       (\s. read PC s = word(pc+(if n=8 then 0x15c else 0x60)) /\
            read X2 s = word(n-8) /\
            read events s = (if n=8 then
-                  APPEND [EventJump(word(pc+0xf8),word(pc+0x15c));
-                          EventJump(word(pc+0xf4),word(pc+0xf8))] e
-                else CONS(EventJump(word(pc+0xf4),word(pc+0x60))) e))
+                  APPEND [EventJump(word(pc+0xf8),word(pc+0x15c),T);
+                          EventJump(word(pc+0xf4),word(pc+0xf8),F)] e
+                else CONS(EventJump(word(pc+0xf4),word(pc+0x60),T)) e))
       (MAYCHANGE [PC;X2] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `val(word n:int64) = n` ASSUME_TAC THENL
@@ -1086,10 +1086,10 @@ let ETA2_LOOP_RESULT = prove
   SUBGOAL_THEN `ETA2_SUFFIX bs i (SUC n) = APPEND (chunk:int32 list) rest` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[ETA2_SUFFIX_STEP]; ALL_TAC] THEN
   SUBGOAL_THEN `ETA2_RUN_EVENTS res buf table pc ra (REJ_MASK_ETA2 bs) (SUC n) i k e =
-    if k<=a+b then CONS(EventJump(word(pc+0x164),ra)) blocktrace else if n=0 then
-     APPEND [EventJump(word(pc+0x164),ra);EventJump(word(pc+0xf8),word(pc+0x15c));EventJump(word(pc+0xf4),word(pc+0xf8))] blocktrace
+    if k<=a+b then CONS(EventJump(word(pc+0x164),ra,T)) blocktrace else if n=0 then
+     APPEND [EventJump(word(pc+0x164),ra,T);EventJump(word(pc+0xf8),word(pc+0x15c),T);EventJump(word(pc+0xf4),word(pc+0xf8),F)] blocktrace
     else ETA2_RUN_EVENTS res buf table pc ra (REJ_MASK_ETA2 bs) n (i+1) (k-(a+b))
-     (CONS(EventJump(word(pc+0xf4),word(pc+0x60))) blocktrace)` ASSUME_TAC THENL
+     (CONS(EventJump(word(pc+0xf4),word(pc+0x60),T)) blocktrace)` ASSUME_TAC THENL
    [GEN_REWRITE_TAC LAND_CONV [ETA2_RUN_EVENTS] THEN REWRITE_TAC[LET_DEF;LET_END_DEF] THEN abbreviate;ALL_TAC] THEN
   (* A full result returns immediately, even if more input is available. *)
   ASM_CASES_TAC `k<=a+b` THENL
@@ -1109,7 +1109,7 @@ let ETA2_LOOP_RESULT = prove
   ASM_CASES_TAC `n=0` THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `n=0`]) THEN ASSUME_TAC(ASSUME `n=0`) THEN
     MP_TAC(ISPECL [`pc:num`;`k-(a+b)`;`ra:int64`;
-     `APPEND [EventJump(word(pc+0xf8),word(pc+0x15c));EventJump(word(pc+0xf4),word(pc+0xf8))] blocktrace`] ETA2_RETURN) THEN
+     `APPEND [EventJump(word(pc+0xf8),word(pc+0x15c),T);EventJump(word(pc+0xf4),word(pc+0xf8),F)] blocktrace`] ETA2_RETURN) THEN
     ANTS_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN ARM_BIGSTEP_TAC MLDSA_REJ_UNIFORM_ETA2_EXEC "s3" THEN
     SUBGOAL_THEN `rest:int32 list=[]` ASSUME_TAC THENL [ASM_MESON_TAC[ETA2_SUFFIX_ZERO];ALL_TAC] THEN
     SUBGOAL_THEN `256-(k-(a+b))=256-k+LENGTH(SUB_LIST(0,k)(chunk:int32 list))` ASSUME_TAC THENL
@@ -1132,7 +1132,7 @@ let ETA2_LOOP_RESULT = prove
     REPEAT GEN_TAC THEN DISCH_TAC THEN NONOVERLAPPING_TAC;ALL_TAC] THEN
   SUBGOAL_THEN `nonoverlapping (word pc:int64,360)(nextdst,4*(k-(a+b)))` ASSUME_TAC THENL
    [REWRITE_TAC[GSYM (ASSUME `word_add dst (word(4*(a+b)))=nextdst:int64`)] THEN NONOVERLAPPING_TAC;ALL_TAC] THEN
-  FIRST_X_ASSUM(MP_TAC o SPECL [`res:int64`;`buf:int64`;`table:int64`;`pc:num`;`ra:int64`;`bs:byte list`;`len:num`;`i+1`;`k-(a+b)`;`CONS(EventJump(word(pc+0xf4),word(pc+0x60))) blocktrace`]) THEN
+  FIRST_X_ASSUM(MP_TAC o SPECL [`res:int64`;`buf:int64`;`table:int64`;`pc:num`;`ra:int64`;`bs:byte list`;`len:num`;`i+1`;`k-(a+b)`;`CONS(EventJump(word(pc+0xf4),word(pc+0x60),T)) blocktrace`]) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[ALL] THEN ASM_ARITH_TAC;ALL_TAC] THEN
   REWRITE_TAC[ETA2_VCONSTS;LET_DEF;LET_END_DEF;MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI;
     ASSUME `ETA2_SUFFIX bs (i+1) n = rest:int32 list`; ASSUME `word_add res (word(4*(256-(k-(a+b)))))=nextdst:int64`] THEN
