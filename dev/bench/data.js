@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796041537456,
+  "lastUpdate": 1796041936157,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1034458,6 +1034458,75 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/pq-code-package/mldsa-native/commit/c1c5e23180c04415ff285b7c3304159772dead04"
         },
         "date": 1795894922251,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 2336136,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 17794119,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 2398868,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 4025445,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 15025043,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 4012806,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 6904187,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 25024669,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 6864405,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "9c64c0f20528aa0393b374c0ed4e992aadf52219",
+          "message": "nix: Update the s2n-bignum proof pin to 67f472f3\n\nUpdate the pin to 67f472f3 from upstream main. This includes the full\nRV32IM instruction model from awslabs/s2n-bignum#493. Regenerate the\naccepted HOLTrace files for the new pin.\n\nawslabs/s2n-bignum#524 records the branch outcome in EventJump. Add it\nto the explicit event traces of the rej_uniform_eta2/eta4 proofs on\nAArch64 and x86_64 and of the AVX2 Keccak-f1600 x4 proof.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-11-30T07:30:45Z",
+          "tree_id": "aafe62e9dc444fe9ae7d1a15a26fa980bd619536",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/9c64c0f20528aa0393b374c0ed4e992aadf52219"
+        },
+        "date": 1796041932342,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
