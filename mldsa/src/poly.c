@@ -94,8 +94,17 @@ void mld_poly_caddq(mld_poly *a)
     defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 /* Reference: We use destructive version (output=first input) to avoid
  *            reasoning about aliasing in the CBMC specification */
-MLD_INTERNAL_API
-void mld_poly_add(mld_poly *r, const mld_poly *b)
+MLD_STATIC_TESTABLE void mld_poly_add_c(mld_poly *r, const mld_poly *b)
+__contract__(
+  requires(memory_no_alias(b, sizeof(mld_poly)))
+  requires(memory_no_alias(r, sizeof(mld_poly)))
+  requires(forall(k0, 0, MLDSA_N, (int64_t) r->coeffs[k0] + b->coeffs[k0] < MLD_REDUCE32_DOMAIN_MAX))
+  requires(forall(k1, 0, MLDSA_N, (int64_t) r->coeffs[k1] + b->coeffs[k1] >= INT32_MIN))
+  assigns(memory_slice(r, sizeof(mld_poly)))
+  ensures(forall(k2, 0, MLDSA_N, r->coeffs[k2] == old(*r).coeffs[k2] + b->coeffs[k2]))
+  ensures(forall(k3, 0, MLDSA_N, r->coeffs[k3] < MLD_REDUCE32_DOMAIN_MAX))
+  ensures(forall(k4, 0, MLDSA_N, r->coeffs[k4] >= INT32_MIN))
+)
 {
   unsigned int i;
   for (i = 0; i < MLDSA_N; i++)
@@ -111,6 +120,20 @@ void mld_poly_add(mld_poly *r, const mld_poly *b)
   {
     r->coeffs[i] = r->coeffs[i] + b->coeffs[i];
   }
+}
+
+MLD_INTERNAL_API
+void mld_poly_add(mld_poly *r, const mld_poly *b)
+{
+#if defined(MLD_USE_NATIVE_POLY_ADD)
+  int ret;
+  ret = mld_poly_add_native(r->coeffs, b->coeffs);
+  if (ret == MLD_NATIVE_FUNC_SUCCESS)
+  {
+    return;
+  }
+#endif /* MLD_USE_NATIVE_POLY_ADD */
+  mld_poly_add_c(r, b);
 }
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API || !MLD_CONFIG_NO_SIGN_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
