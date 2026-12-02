@@ -133,6 +133,11 @@
 /* An argument was invalid, e.g. an unsupported pre-hash algorithm or a context
  * string longer than 255 bytes. */
 #define MLD_ERR_INVALID_ARG (-9)
+/* A FIPS202 (SHA-3/SHAKE) operation failed. This can only happen with a
+ * custom FIPS202 implementation (MLD_CONFIG_FIPS202_CUSTOM_HEADER) if
+ * MLD_CONFIG_FIPS202_CAN_FAIL is defined and that implementation reports a
+ * failure. The FIPS202 implementation shipped with mldsa-native never fails. */
+#define MLD_ERR_FIPS202_FAIL (-10)
 
 /****************************** Configuration *********************************/
 
