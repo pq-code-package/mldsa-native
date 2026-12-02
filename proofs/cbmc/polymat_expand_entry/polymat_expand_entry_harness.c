@@ -3,7 +3,7 @@
 
 #include "polyvec_lazy.h"
 
-void mld_polymat_expand_entry(
+int mld_polymat_expand_entry(
     mld_poly *p, uint8_t seed_ext[MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)], uint8_t l,
     uint8_t k);
 

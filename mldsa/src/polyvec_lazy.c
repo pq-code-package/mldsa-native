@@ -37,8 +37,12 @@
  *                         overwritten.
  * @param         l        Column index (inner, aka nonce low byte).
  * @param         k        Row index (outer, aka nonce high byte).
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
-static MLD_INLINE void mld_polymat_expand_entry(
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_polymat_expand_entry(
     mld_poly *p, uint8_t seed_ext[MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)], uint8_t l,
     uint8_t k)
 __contract__(
@@ -46,22 +50,28 @@ __contract__(
   requires(memory_no_alias(seed_ext, MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)))
   assigns(memory_slice(p, sizeof(mld_poly)))
   assigns(memory_slice(seed_ext, MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)))
-  ensures(array_bound(p->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_bound(p->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
 )
 {
+  int ret;
   seed_ext[MLDSA_SEEDBYTES + 0] = l;
   seed_ext[MLDSA_SEEDBYTES + 1] = k;
-  mld_poly_uniform(p, seed_ext);
+  MLD_CHECK(mld_poly_uniform(p, seed_ext));
   mld_poly_permute_bitrev_to_custom_optional(p);
+
+cleanup:
+  return ret;
 }
 
 #if !defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 
 MLD_INTERNAL_API
-void mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
-                                     const uint8_t rho[MLDSA_SEEDBYTES])
+int mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
+                                    const uint8_t rho[MLDSA_SEEDBYTES])
 {
   unsigned int i, j;
+  int ret = 0;
   MLD_ALIGN uint8_t seed_ext[4][MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)];
 
   for (j = 0; j < 4; j++)
@@ -78,8 +88,9 @@ void mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
   /* Sample 4 matrix entries a time. */
   for (i = 0; i < (MLDSA_K * MLDSA_L / 4) * 4; i += 4)
   __loop__(
-    assigns(i, j, object_whole(seed_ext), memory_slice(mat, sizeof(mld_polymat_eager)))
+    assigns(i, j, ret, object_whole(seed_ext), memory_slice(mat, sizeof(mld_polymat_eager)))
     invariant(i <= (MLDSA_K * MLDSA_L / 4) * 4 && i % 4 == 0)
+    invariant(ret == 0)
     /* vectors 0 .. i / MLDSA_L are completely sampled */
     invariant(forall(k1, 0, i / MLDSA_L, forall(l1, 0, MLDSA_L,
       array_bound(mat->vec[k1].vec[l1].coeffs, 0, MLDSA_N, 0, MLDSA_Q))))
@@ -103,11 +114,11 @@ void mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
       seed_ext[j][MLDSA_SEEDBYTES + 1] = x;
     }
 
-    mld_poly_uniform_4x(&mat->vec[i / MLDSA_L].vec[i % MLDSA_L],
-                        &mat->vec[(i + 1) / MLDSA_L].vec[(i + 1) % MLDSA_L],
-                        &mat->vec[(i + 2) / MLDSA_L].vec[(i + 2) % MLDSA_L],
-                        &mat->vec[(i + 3) / MLDSA_L].vec[(i + 3) % MLDSA_L],
-                        seed_ext);
+    MLD_CHECK(mld_poly_uniform_4x(
+        &mat->vec[i / MLDSA_L].vec[i % MLDSA_L],
+        &mat->vec[(i + 1) / MLDSA_L].vec[(i + 1) % MLDSA_L],
+        &mat->vec[(i + 2) / MLDSA_L].vec[(i + 2) % MLDSA_L],
+        &mat->vec[(i + 3) / MLDSA_L].vec[(i + 3) % MLDSA_L], seed_ext));
     mld_poly_permute_bitrev_to_custom_optional(
         &mat->vec[i / MLDSA_L].vec[i % MLDSA_L]);
     mld_poly_permute_bitrev_to_custom_optional(
@@ -124,8 +135,9 @@ void mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
   /* Entries omitted by the batch-sampling are sampled individually. */
   while (i < MLDSA_K * MLDSA_L)
   __loop__(
-    assigns(i, object_whole(seed_ext), memory_slice(mat, sizeof(mld_polymat_eager)))
+    assigns(i, ret, object_whole(seed_ext), memory_slice(mat, sizeof(mld_polymat_eager)))
     invariant(i <= MLDSA_K * MLDSA_L)
+    invariant(ret == 0)
     /* vectors 0 .. i / MLDSA_L are completely sampled */
     invariant(forall(k1, 0, i / MLDSA_L, forall(l1, 0, MLDSA_L,
       array_bound(mat->vec[k1].vec[l1].coeffs, 0, MLDSA_N, 0, MLDSA_Q))))
@@ -137,26 +149,29 @@ void mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
   {
     uint8_t x = (uint8_t)(i / MLDSA_L);
     uint8_t y = (uint8_t)(i % MLDSA_L);
-    mld_polymat_expand_entry(&mat->vec[x].vec[y], seed_ext[0], y, x);
+    MLD_CHECK(mld_polymat_expand_entry(&mat->vec[x].vec[y], seed_ext[0], y, x));
     i++;
   }
 
+cleanup:
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(seed_ext, sizeof(seed_ext));
+  return ret;
 }
 
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_row_eager(mld_poly *t_row,
-                                                       mld_polymat_eager *mat,
-                                                       const mld_polyvecl *v,
-                                                       unsigned int i)
+int mld_polyvec_matrix_pointwise_montgomery_row_eager(mld_poly *t_row,
+                                                      mld_polymat_eager *mat,
+                                                      const mld_polyvecl *v,
+                                                      unsigned int i)
 {
   mld_polyvecl_pointwise_acc_montgomery(t_row, &mat->vec[i], v);
+  return 0;
 }
 
 #if !defined(MLD_CONFIG_NO_SIGN_API)
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
+int mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
     mld_polyveck *w, mld_polymat_eager *mat, const mld_yvec_eager *y,
     mld_yvec_scratch_eager *scratch)
 {
@@ -178,6 +193,7 @@ void mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
   }
 
   mld_polyveck_invntt_tomont(w);
+  return 0;
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API */
 
@@ -186,54 +202,62 @@ void mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
 #if defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 
 MLD_INTERNAL_API
-void mld_polyvec_matrix_expand_lazy(mld_polymat_lazy *mat,
-                                    const uint8_t rho[MLDSA_SEEDBYTES])
+int mld_polyvec_matrix_expand_lazy(mld_polymat_lazy *mat,
+                                   const uint8_t rho[MLDSA_SEEDBYTES])
 {
   mld_memcpy(mat->rho, rho, MLDSA_SEEDBYTES);
+  return 0;
 }
 
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_row_lazy(mld_poly *t_row,
-                                                      mld_polymat_lazy *mat,
-                                                      const mld_polyvecl *v,
-                                                      unsigned int i)
+int mld_polyvec_matrix_pointwise_montgomery_row_lazy(mld_poly *t_row,
+                                                     mld_polymat_lazy *mat,
+                                                     const mld_polyvecl *v,
+                                                     unsigned int i)
 {
   unsigned int l;
+  int ret;
   MLD_ALIGN uint8_t seed_ext[MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)];
   mld_memcpy(seed_ext, mat->rho, MLDSA_SEEDBYTES);
 
-  mld_polymat_expand_entry(t_row, seed_ext, 0, (uint8_t)i);
+  MLD_CHECK(mld_polymat_expand_entry(t_row, seed_ext, 0, (uint8_t)i));
   mld_poly_pointwise_montgomery(t_row, &v->vec[0]);
 
   for (l = 1; l < MLDSA_L; l++)
   __loop__(
-    assigns(l, object_whole(seed_ext),
+    assigns(l, ret, object_whole(seed_ext),
             memory_slice(t_row, sizeof(mld_poly)),
             memory_slice(mat, sizeof(mld_polymat_lazy)))
     invariant(l >= 1 && l <= MLDSA_L)
+    invariant(ret == 0)
     invariant(array_abs_bound(t_row->coeffs, 0, MLDSA_N, l * MLDSA_Q))
     decreases(MLDSA_L - l)
   )
   {
-    mld_polymat_expand_entry(&mat->cur, seed_ext, (uint8_t)l, (uint8_t)i);
+    MLD_CHECK(
+        mld_polymat_expand_entry(&mat->cur, seed_ext, (uint8_t)l, (uint8_t)i));
     mld_poly_pointwise_montgomery(&mat->cur, &v->vec[l]);
     mld_poly_add(t_row, &mat->cur);
   }
+
   mld_poly_reduce(t_row);
 
+cleanup:
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(seed_ext, sizeof(seed_ext));
+  return ret;
 }
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API || !MLD_CONFIG_NO_VERIFY_API */
 
 #if !defined(MLD_CONFIG_NO_SIGN_API)
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
+int mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
     mld_polyveck *w, mld_polymat_lazy *mat, const mld_yvec_lazy *y,
     mld_yvec_scratch_lazy *scratch)
 {
   unsigned int k, l;
+  int ret = 0;
   MLD_ALIGN uint8_t seed_ext[MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)];
 
   mld_memcpy(seed_ext, mat->rho, MLDSA_SEEDBYTES);
@@ -241,11 +265,12 @@ void mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
   /* Column-by-column: sample y[l], NTT, accumulate column l of A into w. */
   for (l = 0; l < MLDSA_L; l++)
   __loop__(
-    assigns(k, l, object_whole(seed_ext),
+    assigns(k, l, ret, object_whole(seed_ext),
             memory_slice(w, sizeof(mld_polyveck)),
             memory_slice(mat, sizeof(mld_polymat_lazy)),
             memory_slice(scratch, sizeof(mld_yvec_scratch_lazy)))
     invariant(l <= MLDSA_L)
+    invariant(ret == 0)
     invariant(l == 0 ||
               forall(k0, 0, MLDSA_K,
                      array_abs_bound(w->vec[k0].coeffs, 0, MLDSA_N,
@@ -253,14 +278,15 @@ void mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
     decreases(MLDSA_L - l)
   )
   {
-    mld_yvec_get_poly_lazy(scratch, y, l);
+    MLD_CHECK(mld_yvec_get_poly_lazy(scratch, y, l));
     mld_poly_ntt(scratch);
     for (k = 0; k < MLDSA_K; k++)
     __loop__(
-      assigns(k, object_whole(seed_ext),
+      assigns(k, ret, object_whole(seed_ext),
               memory_slice(w, sizeof(mld_polyveck)),
               memory_slice(mat, sizeof(mld_polymat_lazy)))
       invariant(k <= MLDSA_K)
+      invariant(ret == 0)
       invariant(l != 0 ||
                 forall(k1, 0, k, MLDSA_K,
                        array_abs_bound(w->vec[k1].coeffs, 0, MLDSA_N, MLDSA_Q)))
@@ -277,22 +303,27 @@ void mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
     {
       if (l == 0)
       {
-        mld_polymat_expand_entry(&w->vec[k], seed_ext, 0, (uint8_t)k);
+        MLD_CHECK(
+            mld_polymat_expand_entry(&w->vec[k], seed_ext, 0, (uint8_t)k));
         mld_poly_pointwise_montgomery(&w->vec[k], scratch);
       }
       else
       {
-        mld_polymat_expand_entry(&mat->cur, seed_ext, (uint8_t)l, (uint8_t)k);
+        MLD_CHECK(mld_polymat_expand_entry(&mat->cur, seed_ext, (uint8_t)l,
+                                           (uint8_t)k));
         mld_poly_pointwise_montgomery(&mat->cur, scratch);
         mld_poly_add(&w->vec[k], &mat->cur);
       }
     }
   }
 
-  /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
-  mld_zeroize(seed_ext, sizeof(seed_ext));
   mld_polyveck_reduce(w);
   mld_polyveck_invntt_tomont(w);
+
+cleanup:
+  /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
+  mld_zeroize(seed_ext, sizeof(seed_ext));
+  return ret;
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API */
 
