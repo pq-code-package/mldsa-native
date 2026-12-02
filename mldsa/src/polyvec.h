@@ -48,17 +48,22 @@ typedef struct
  * @param[out] v     Pointer to output vector.
  * @param[in]  seed  Byte array with seed of length MLDSA_CRHBYTES.
  * @param      kappa Base counter; component i uses kappa + i.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_polyvecl_uniform_gamma1(mld_polyvecl *v,
-                                 const uint8_t seed[MLDSA_CRHBYTES],
-                                 uint16_t kappa)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_polyvecl_uniform_gamma1(mld_polyvecl *v,
+                                const uint8_t seed[MLDSA_CRHBYTES],
+                                uint16_t kappa)
 __contract__(
   requires(memory_no_alias(v, sizeof(mld_polyvecl)))
   requires(memory_no_alias(seed, MLDSA_CRHBYTES))
   requires(kappa <= MLD_MAX_KAPPA)
   assigns(memory_slice(v, sizeof(mld_polyvecl)))
-  ensures(forall(k0, 0, MLDSA_L,
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(k0, 0, MLDSA_L,
     array_bound(v->vec[k0].coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1)))
 );
 #endif /* !MLD_CONFIG_NO_SIGN_API && (!MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST) \

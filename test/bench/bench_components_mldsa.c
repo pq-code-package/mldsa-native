@@ -81,8 +81,8 @@ static int bench(void)
                                               &polyvecl_b))
 #endif
   BENCH("polyvec_matrix_pointwise_montgomery_row",
-        mld_polyvec_matrix_pointwise_montgomery_row(&poly_out, &polymat,
-                                                    &polyvecl_b, 0))
+        CHECK(mld_polyvec_matrix_pointwise_montgomery_row(&poly_out, &polymat,
+                                                          &polyvecl_b, 0) == 0))
 
   /* polyz_unpack */
   BENCH("polyz_unpack", mld_polyz_unpack(&poly_out, (const uint8_t *)data0))
@@ -93,7 +93,7 @@ static int bench(void)
     CHECK(mld_randombytes(seed, MLDSA_SEEDBYTES) == 0);
     seed[MLDSA_SEEDBYTES] = 0;
     seed[MLDSA_SEEDBYTES + 1] = 0;
-    BENCH("poly_uniform", mld_poly_uniform(&poly_out, seed))
+    BENCH("poly_uniform", CHECK(mld_poly_uniform(&poly_out, seed) == 0))
   }
 
   BENCH("poly_caddq", mld_poly_caddq((mld_poly *)data0));
@@ -103,10 +103,10 @@ static int bench(void)
     !defined(MLD_CONFIG_NO_KEYPAIR_API)
   {
     MLD_ALIGN mld_poly poly_eta0, poly_eta1, poly_eta2, poly_eta3;
-    BENCH(
-        "poly_uniform_eta_4x",
-        mld_poly_uniform_eta_4x(&poly_eta0, &poly_eta1, &poly_eta2, &poly_eta3,
-                                (const uint8_t *)data0, 0, 1, 2, 3))
+    BENCH("poly_uniform_eta_4x",
+          CHECK(mld_poly_uniform_eta_4x(&poly_eta0, &poly_eta1, &poly_eta2,
+                                        &poly_eta3, (const uint8_t *)data0, 0,
+                                        1, 2, 3) == 0))
   }
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY && !MLD_CONFIG_NO_KEYPAIR_API */
 

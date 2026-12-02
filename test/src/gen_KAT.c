@@ -88,12 +88,13 @@ int main(void)
    * KAT test to only use deterministic randomness derived using SHAKE.
    */
 
-  mld_shake256(coins, sizeof(coins), seed, sizeof(seed));
+  CHECK_ERR(mld_shake256(coins, sizeof(coins), seed, sizeof(seed)), 0);
 
   for (i = 0; i < MAXMLEN; i = (i == 0) ? i + 1 : i << 2)
   {
     /* mld_shake256 does not allow its input and output to overlap. */
-    mld_shake256(next_coins, sizeof(next_coins), coins, sizeof(coins));
+    CHECK_ERR(
+        mld_shake256(next_coins, sizeof(next_coins), coins, sizeof(coins)), 0);
     memcpy(coins, next_coins, sizeof(coins));
     m = coins + MLDSA_SEEDBYTES + MLDSA_RNDBYTES;
 
