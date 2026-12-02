@@ -10,6 +10,15 @@
 #include "../cbmc.h"
 #include "../common.h"
 
+/*
+ * All functions in this header and in fips202x4.h return 0 on success and a
+ * non-zero value on failure. The FIPS202 implementation shipped with
+ * mldsa-native never fails. A custom implementation may fail if
+ * MLD_CONFIG_FIPS202_CAN_FAIL is set. Whether a call fails must not depend on
+ * the contents of its input and output buffers or of the FIPS202 state, as
+ * these can be secret; it may depend on the lengths.
+ */
+
 #define SHAKE128_RATE 168
 #define SHAKE256_RATE 136
 #define SHA3_256_RATE 136
@@ -40,7 +49,8 @@ typedef struct
  * @param[out] state Pointer to (uninitialized) state.
  */
 MLD_INTERNAL_API
-void mld_shake128_init(mld_shake128ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128_init(mld_shake128ctx *state)
 __contract__(
   requires(memory_no_alias(state, sizeof(mld_shake128ctx)))
   assigns(memory_slice(state, sizeof(mld_shake128ctx)))
@@ -57,8 +67,8 @@ __contract__(
  * @param         inlen Length of input in bytes.
  */
 MLD_INTERNAL_API
-void mld_shake128_absorb(mld_shake128ctx *state, const uint8_t *in,
-                         size_t inlen)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128_absorb(mld_shake128ctx *state, const uint8_t *in, size_t inlen)
 __contract__(
   requires(inlen <= MLD_MAX_BUFFER_SIZE)
   requires(memory_no_alias(state, sizeof(mld_shake128ctx)))
@@ -75,7 +85,8 @@ __contract__(
  * @param[in,out] state Pointer to state.
  */
 MLD_INTERNAL_API
-void mld_shake128_finalize(mld_shake128ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128_finalize(mld_shake128ctx *state)
 __contract__(
   requires(memory_no_alias(state, sizeof(mld_shake128ctx)))
   requires(state->pos <= SHAKE128_RATE)
@@ -93,7 +104,8 @@ __contract__(
  * @param[in,out] state  Pointer to input/output state.
  */
 MLD_INTERNAL_API
-void mld_shake128_squeeze(uint8_t *out, size_t outlen, mld_shake128ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128_squeeze(uint8_t *out, size_t outlen, mld_shake128ctx *state)
 __contract__(
   requires(outlen <= 8 * SHAKE128_RATE /* somewhat arbitrary bound */)
   requires(memory_no_alias(state, sizeof(mld_shake128ctx)))
@@ -111,7 +123,8 @@ __contract__(
  * @param[in,out] state Pointer to state.
  */
 MLD_INTERNAL_API
-void mld_shake128_release(mld_shake128ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128_release(mld_shake128ctx *state)
 __contract__(
   requires(memory_no_alias(state, sizeof(mld_shake128ctx)))
   assigns(memory_slice(state, sizeof(mld_shake128ctx)))
@@ -124,7 +137,8 @@ __contract__(
  * @param[out] state Pointer to (uninitialized) state.
  */
 MLD_INTERNAL_API
-void mld_shake256_init(mld_shake256ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256_init(mld_shake256ctx *state)
 __contract__(
   requires(memory_no_alias(state, sizeof(mld_shake256ctx)))
   assigns(memory_slice(state, sizeof(mld_shake256ctx)))
@@ -141,8 +155,8 @@ __contract__(
  * @param         inlen Length of input in bytes.
  */
 MLD_INTERNAL_API
-void mld_shake256_absorb(mld_shake256ctx *state, const uint8_t *in,
-                         size_t inlen)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256_absorb(mld_shake256ctx *state, const uint8_t *in, size_t inlen)
 __contract__(
   requires(inlen <= MLD_MAX_BUFFER_SIZE)
   requires(memory_no_alias(state, sizeof(mld_shake256ctx)))
@@ -159,7 +173,8 @@ __contract__(
  * @param[in,out] state Pointer to state.
  */
 MLD_INTERNAL_API
-void mld_shake256_finalize(mld_shake256ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256_finalize(mld_shake256ctx *state)
 __contract__(
   requires(memory_no_alias(state, sizeof(mld_shake256ctx)))
   requires(state->pos <= SHAKE256_RATE)
@@ -177,7 +192,8 @@ __contract__(
  * @param[in,out] state  Pointer to input/output state.
  */
 MLD_INTERNAL_API
-void mld_shake256_squeeze(uint8_t *out, size_t outlen, mld_shake256ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256_squeeze(uint8_t *out, size_t outlen, mld_shake256ctx *state)
 __contract__(
   requires(outlen <= 8 * SHAKE256_RATE /* somewhat arbitrary bound */)
   requires(memory_no_alias(state, sizeof(mld_shake256ctx)))
@@ -195,7 +211,8 @@ __contract__(
  * @param[in,out] state Pointer to state.
  */
 MLD_INTERNAL_API
-void mld_shake256_release(mld_shake256ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256_release(mld_shake256ctx *state)
 __contract__(
   requires(memory_no_alias(state, sizeof(mld_shake256ctx)))
   assigns(memory_slice(state, sizeof(mld_shake256ctx)))
@@ -212,7 +229,8 @@ __contract__(
  * @param      inlen  Length of input in bytes.
  */
 MLD_INTERNAL_API
-void mld_shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen)
 __contract__(
   requires(inlen <= MLD_MAX_BUFFER_SIZE)
   requires(outlen <= 8 * SHAKE256_RATE /* somewhat arbitrary bound */)

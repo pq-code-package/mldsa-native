@@ -90,12 +90,16 @@ __contract__(
  * @param      nonce1 Second nonce.
  * @param      nonce2 Third nonce.
  * @param      nonce3 Fourth nonce.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
-                             mld_poly *r3, const uint8_t seed[MLDSA_CRHBYTES],
-                             uint8_t nonce0, uint8_t nonce1, uint8_t nonce2,
-                             uint8_t nonce3)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
+                            mld_poly *r3, const uint8_t seed[MLDSA_CRHBYTES],
+                            uint8_t nonce0, uint8_t nonce1, uint8_t nonce2,
+                            uint8_t nonce3)
 __contract__(
   requires(memory_no_alias(r0, sizeof(mld_poly)))
   requires(memory_no_alias(r1, sizeof(mld_poly)))
@@ -106,10 +110,11 @@ __contract__(
   assigns(memory_slice(r1, sizeof(mld_poly)))
   assigns(memory_slice(r2, sizeof(mld_poly)))
   assigns(memory_slice(r3, sizeof(mld_poly)))
-  ensures(array_abs_bound(r0->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
-  ensures(array_abs_bound(r1->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
-  ensures(array_abs_bound(r2->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
-  ensures(array_abs_bound(r3->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_abs_bound(r0->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
+  ensures(return_value == 0 ==> array_abs_bound(r1->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
+  ensures(return_value == 0 ==> array_abs_bound(r2->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
+  ensures(return_value == 0 ==> array_abs_bound(r3->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
 );
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY */
 
@@ -125,15 +130,20 @@ __contract__(
  * @param[out] r     Pointer to output polynomial.
  * @param[in]  seed  Byte array with seed of length MLDSA_CRHBYTES.
  * @param      nonce Nonce.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
-                          uint8_t nonce)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
+                         uint8_t nonce)
 __contract__(
   requires(memory_no_alias(r, sizeof(mld_poly)))
   requires(memory_no_alias(seed, MLDSA_CRHBYTES))
   assigns(memory_slice(r, sizeof(mld_poly)))
-  ensures(array_abs_bound(r->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_abs_bound(r->coeffs, 0, MLDSA_N, MLDSA_ETA + 1))
 );
 #endif /* MLD_CONFIG_SERIAL_FIPS202_ONLY */
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API */
@@ -154,15 +164,20 @@ __contract__(
  * @param[out] a     Pointer to output polynomial.
  * @param[in]  seed  Byte array with seed of length MLDSA_CRHBYTES.
  * @param      nonce 16-bit nonce.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
-                             uint16_t nonce)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
+                            uint16_t nonce)
 __contract__(
   requires(memory_no_alias(a, sizeof(mld_poly)))
   requires(memory_no_alias(seed, MLDSA_CRHBYTES))
   assigns(memory_slice(a, sizeof(mld_poly)))
-  ensures(array_bound(a->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_bound(a->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
 );
 #endif /* MLD_CONFIG_PARAMETER_SET == 65 || MLD_CONFIG_SERIAL_FIPS202_ONLY || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
@@ -187,13 +202,16 @@ __contract__(
  * @param      nonce1 Second 16-bit nonce.
  * @param      nonce2 Third 16-bit nonce.
  * @param      nonce3 Fourth 16-bit nonce.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
-                                mld_poly *r3,
-                                const uint8_t seed[MLDSA_CRHBYTES],
-                                uint16_t nonce0, uint16_t nonce1,
-                                uint16_t nonce2, uint16_t nonce3)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
+                               mld_poly *r3, const uint8_t seed[MLDSA_CRHBYTES],
+                               uint16_t nonce0, uint16_t nonce1,
+                               uint16_t nonce2, uint16_t nonce3)
 __contract__(
   requires(memory_no_alias(r0, sizeof(mld_poly)))
   requires(memory_no_alias(r1, sizeof(mld_poly)))
@@ -204,10 +222,11 @@ __contract__(
   assigns(memory_slice(r1, sizeof(mld_poly)))
   assigns(memory_slice(r2, sizeof(mld_poly)))
   assigns(memory_slice(r3, sizeof(mld_poly)))
-  ensures(array_bound(r0->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
-  ensures(array_bound(r1->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
-  ensures(array_bound(r2->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
-  ensures(array_bound(r3->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_bound(r0->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+  ensures(return_value == 0 ==> array_bound(r1->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+  ensures(return_value == 0 ==> array_bound(r2->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+  ensures(return_value == 0 ==> array_bound(r3->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
 );
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY && (!MLD_CONFIG_REDUCE_RAM || \
           MLD_UNIT_TEST) */
@@ -223,15 +242,20 @@ __contract__(
  *
  * @param[out] c    Pointer to output polynomial.
  * @param[in]  seed Byte array containing seed of length MLDSA_CTILDEBYTES.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
 __contract__(
   requires(memory_no_alias(c, sizeof(mld_poly)))
   requires(memory_no_alias(seed, MLDSA_CTILDEBYTES))
   assigns(memory_slice(c, sizeof(mld_poly)))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
   /* All coefficients of c are -1, 0 or +1 */
-  ensures(array_bound(c->coeffs, 0, MLDSA_N, -1, 2))
+  ensures(return_value == 0 ==> array_bound(c->coeffs, 0, MLDSA_N, -1, 2))
 );
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API */
 

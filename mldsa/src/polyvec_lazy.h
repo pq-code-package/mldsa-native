@@ -349,51 +349,64 @@ __contract__(
 
 #if !defined(MLD_CONFIG_NO_SIGN_API) && \
     (!defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST))
-static MLD_INLINE void mld_yvec_init_eager(
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_yvec_init_eager(
     mld_yvec_eager *y, const uint8_t rhoprime[MLDSA_CRHBYTES], uint16_t kappa)
 __contract__(
   requires(memory_no_alias(y, sizeof(mld_yvec_eager)))
   requires(memory_no_alias(rhoprime, MLDSA_CRHBYTES))
   requires(kappa <= MLD_MAX_KAPPA)
   assigns(memory_slice(y, sizeof(mld_yvec_eager)))
-  ensures(forall(k1, 0, MLDSA_L,
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(k1, 0, MLDSA_L,
     array_bound(y->vec.vec[k1].coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1)))
 )
 {
-  mld_polyvecl_uniform_gamma1(&y->vec, rhoprime, kappa);
+  return mld_polyvecl_uniform_gamma1(&y->vec, rhoprime, kappa);
 }
 
-static MLD_INLINE void mld_yvec_get_poly_eager(mld_poly *buf,
-                                               const mld_yvec_eager *y,
-                                               unsigned int i)
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_yvec_get_poly_eager(mld_poly *buf,
+                                              const mld_yvec_eager *y,
+                                              unsigned int i)
 __contract__(
   requires(memory_no_alias(buf, sizeof(mld_poly)))
   requires(memory_no_alias(y, sizeof(mld_yvec_eager)))
   requires(i < MLDSA_L)
   requires(array_bound(y->vec.vec[i].coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
   assigns(memory_slice(buf, sizeof(mld_poly)))
+  ensures(return_value == 0)
   ensures(array_bound(buf->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
-) { *buf = y->vec.vec[i]; }
+)
+{
+  *buf = y->vec.vec[i];
+  return 0;
+}
 #endif /* !MLD_CONFIG_NO_SIGN_API && (!MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST) \
         */
 #if !defined(MLD_CONFIG_NO_SIGN_API) && \
     (defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST))
-static MLD_INLINE void mld_yvec_init_lazy(
-    mld_yvec_lazy *y, const uint8_t rhoprime[MLDSA_CRHBYTES], uint16_t kappa)
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_yvec_init_lazy(mld_yvec_lazy *y,
+                                         const uint8_t rhoprime[MLDSA_CRHBYTES],
+                                         uint16_t kappa)
 __contract__(
   requires(memory_no_alias(y, sizeof(mld_yvec_lazy)))
   assigns(memory_slice(y, sizeof(mld_yvec_lazy)))
+  ensures(return_value == 0)
   ensures(y->rhoprime == old(rhoprime))
   ensures(y->kappa == old(kappa))
 )
 {
   y->rhoprime = rhoprime;
   y->kappa = kappa;
+  return 0;
 }
 
-static MLD_INLINE void mld_yvec_get_poly_lazy(mld_poly *buf,
-                                              const mld_yvec_lazy *y,
-                                              unsigned int i)
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_yvec_get_poly_lazy(mld_poly *buf,
+                                             const mld_yvec_lazy *y,
+                                             unsigned int i)
 __contract__(
   requires(memory_no_alias(buf, sizeof(mld_poly)))
   requires(memory_no_alias(y, sizeof(mld_yvec_lazy)))
@@ -401,12 +414,13 @@ __contract__(
   requires(memory_no_alias(y->rhoprime, MLDSA_CRHBYTES))
   requires(y->kappa <= MLD_MAX_KAPPA)
   assigns(memory_slice(buf, sizeof(mld_poly)))
-  ensures(array_bound(buf->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_bound(buf->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
 )
 {
   /* Safety: y->kappa <= MLD_MAX_KAPPA and i < MLDSA_L, so y->kappa + i
    * fits in uint16_t. See MLD_MAX_KAPPA comment in params.h. */
-  mld_poly_uniform_gamma1(buf, y->rhoprime, (uint16_t)(y->kappa + i));
+  return mld_poly_uniform_gamma1(buf, y->rhoprime, (uint16_t)(y->kappa + i));
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API && (MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST) \
         */
@@ -455,15 +469,20 @@ __contract__(
  *
  * @param[out] mat Pointer to output matrix.
  * @param[in]  rho Byte array containing seed rho.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
-                                     const uint8_t rho[MLDSA_SEEDBYTES])
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_polyvec_matrix_expand_eager(mld_polymat_eager *mat,
+                                    const uint8_t rho[MLDSA_SEEDBYTES])
 __contract__(
   requires(memory_no_alias(mat, sizeof(mld_polymat_eager)))
   requires(memory_no_alias(rho, MLDSA_SEEDBYTES))
   assigns(memory_slice(mat, sizeof(mld_polymat_eager)))
-  ensures(forall(k1, 0, MLDSA_K, forall(l1, 0, MLDSA_L,
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(k1, 0, MLDSA_K, forall(l1, 0, MLDSA_L,
     array_bound(mat->vec[k1].vec[l1].coeffs, 0, MLDSA_N, 0, MLDSA_Q))))
 );
 
@@ -478,12 +497,14 @@ __contract__(
  * @param[in]  mat   Pointer to input matrix.
  * @param[in]  v     Pointer to input vector v.
  * @param      i     Row index, 0 <= i < MLDSA_K.
+ *
+ * @return Always 0. The return value matches the lazy variant, which can fail.
  */
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_row_eager(mld_poly *t_row,
-                                                       mld_polymat_eager *mat,
-                                                       const mld_polyvecl *v,
-                                                       unsigned int i)
+int mld_polyvec_matrix_pointwise_montgomery_row_eager(mld_poly *t_row,
+                                                      mld_polymat_eager *mat,
+                                                      const mld_polyvecl *v,
+                                                      unsigned int i)
 __contract__(
   requires(memory_no_alias(t_row, sizeof(mld_poly)))
   requires(memory_no_alias(mat, sizeof(mld_polymat_eager)))
@@ -494,6 +515,7 @@ __contract__(
   requires(forall(l2, 0, MLDSA_L,
                   array_abs_bound(v->vec[l2].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
   assigns(memory_slice(t_row, sizeof(mld_poly)))
+  ensures(return_value == 0)
   ensures(array_abs_bound(t_row->coeffs, 0, MLDSA_N, MLDSA_Q))
 );
 
@@ -509,9 +531,12 @@ __contract__(
  * @param[in]  mat     Pointer to input matrix.
  * @param[in]  y       Pointer to (non-NTT) y vector.
  * @param[out] scratch Scratch polyvecl for NTT'd copy of y.
+ *
+ * @return Always 0. The return value matches the lazy variant, which can fail.
  */
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
     mld_polyveck *w, mld_polymat_eager *mat, const mld_yvec_eager *y,
     mld_yvec_scratch_eager *scratch)
 __contract__(
@@ -525,6 +550,7 @@ __contract__(
     array_bound(y->vec.vec[l2].coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1)))
   assigns(memory_slice(w, sizeof(mld_polyveck)))
   assigns(memory_slice(scratch, sizeof(mld_yvec_scratch_eager)))
+  ensures(return_value == 0)
   ensures(forall(k0, 0, MLDSA_K,
     array_abs_bound(w->vec[k0].coeffs, 0, MLDSA_N, MLD_INTT_BOUND)))
 );
@@ -533,12 +559,14 @@ __contract__(
 
 #if defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 MLD_INTERNAL_API
-void mld_polyvec_matrix_expand_lazy(mld_polymat_lazy *mat,
-                                    const uint8_t rho[MLDSA_SEEDBYTES])
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_polyvec_matrix_expand_lazy(mld_polymat_lazy *mat,
+                                   const uint8_t rho[MLDSA_SEEDBYTES])
 __contract__(
   requires(memory_no_alias(mat, sizeof(mld_polymat_lazy)))
   requires(memory_no_alias(rho, MLDSA_SEEDBYTES))
   assigns(memory_slice(mat, sizeof(mld_polymat_lazy)))
+  ensures(return_value == 0)
 );
 
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
@@ -554,12 +582,16 @@ __contract__(
  * @param[in,out] mat   Pointer to input matrix (seed + scratch).
  * @param[in]     v     Pointer to input vector v.
  * @param         i     Row index, 0 <= i < MLDSA_K.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_row_lazy(mld_poly *t_row,
-                                                      mld_polymat_lazy *mat,
-                                                      const mld_polyvecl *v,
-                                                      unsigned int i)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_polyvec_matrix_pointwise_montgomery_row_lazy(mld_poly *t_row,
+                                                     mld_polymat_lazy *mat,
+                                                     const mld_polyvecl *v,
+                                                     unsigned int i)
 __contract__(
   requires(memory_no_alias(t_row, sizeof(mld_poly)))
   requires(memory_no_alias(mat, sizeof(mld_polymat_lazy)))
@@ -569,7 +601,8 @@ __contract__(
                   array_abs_bound(v->vec[l1].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
   assigns(memory_slice(t_row, sizeof(mld_poly)))
   assigns(memory_slice(mat, sizeof(mld_polymat_lazy)))
-  ensures(array_abs_bound(t_row->coeffs, 0, MLDSA_N, MLDSA_Q))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_abs_bound(t_row->coeffs, 0, MLDSA_N, MLDSA_Q))
 );
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API || !MLD_CONFIG_NO_VERIFY_API */
 
@@ -585,9 +618,13 @@ __contract__(
  * @param[in,out] mat     Pointer to input matrix.
  * @param[in]     y       Pointer to y seed/kappa.
  * @param[out]    scratch Scratch for the NTT of the current element of y.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
     mld_polyveck *w, mld_polymat_lazy *mat, const mld_yvec_lazy *y,
     mld_yvec_scratch_lazy *scratch)
 __contract__(
@@ -600,7 +637,8 @@ __contract__(
   assigns(memory_slice(w, sizeof(mld_polyveck)))
   assigns(memory_slice(mat, sizeof(mld_polymat_lazy)))
   assigns(memory_slice(scratch, sizeof(mld_yvec_scratch_lazy)))
-  ensures(forall(k0, 0, MLDSA_K,
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(k0, 0, MLDSA_K,
     array_abs_bound(w->vec[k0].coeffs, 0, MLDSA_N, MLD_INTT_BOUND)))
 );
 #endif /* !MLD_CONFIG_NO_SIGN_API */

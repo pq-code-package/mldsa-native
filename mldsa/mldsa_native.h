@@ -244,6 +244,9 @@ extern "C"
  *                                         cannot be enabled simultaneously.
  * @retval MLD_ERR_PCT_FAIL                MLD_CONFIG_KEYGEN_PCT is enabled and
  *                                         the PCT check failed.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -288,6 +291,9 @@ int MLD_API_NAMESPACE(keypair_internal)(
  *                                         cannot be enabled simultaneously.
  * @retval MLD_ERR_PCT_FAIL                MLD_CONFIG_KEYGEN_PCT is enabled and
  *                                         the PCT check failed.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -345,6 +351,9 @@ int MLD_API_NAMESPACE(keypair)(
  *                                         iterations.
  * @retval MLD_ERR_SIGNING_PAUSED          A MLD_CONFIG_SIGN_HOOK_ATTEMPT hook
  *                                         paused signing; re-invoke to resume.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -399,6 +408,9 @@ int MLD_API_NAMESPACE(signature_internal)(
  *                                         removes this function.
  * @retval MLD_ERR_INVALID_ARG             The context string exceeded 255
  *                                         bytes.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -445,6 +457,9 @@ int MLD_API_NAMESPACE(signature)(
  *                                         signing hooks require
  *                                         MLD_CONFIG_NO_RANDOMIZED_API, which
  *                                         removes this function.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -492,6 +507,9 @@ int MLD_API_NAMESPACE(signature_extmu)(
  *                                   used and an allocation via
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -529,6 +547,9 @@ int MLD_API_NAMESPACE(verify_internal)(
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
  * @retval MLD_ERR_INVALID_ARG       The context string exceeded 255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -564,6 +585,9 @@ int MLD_API_NAMESPACE(verify)(
  *                                   used and an allocation via
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -632,6 +656,9 @@ int MLD_API_NAMESPACE(verify_extmu)(
  *                                         phlen did not match the output
  *                                         length of hashalg, or the context
  *                                         string exceeded 255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -690,6 +717,9 @@ int MLD_API_NAMESPACE(signature_pre_hash_internal)(
  *                                   did not match the output length of
  *                                   hashalg, or the context string exceeded
  *                                   255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -741,6 +771,9 @@ int MLD_API_NAMESPACE(verify_pre_hash_internal)(
  *                                         paused signing; re-invoke to resume.
  * @retval MLD_ERR_INVALID_ARG             The context string exceeded 255
  *                                         bytes.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -782,6 +815,9 @@ int MLD_API_NAMESPACE(signature_pre_hash_shake256)(
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
  * @retval MLD_ERR_INVALID_ARG       The context string exceeded 255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE
@@ -867,6 +903,9 @@ size_t MLD_API_NAMESPACE(prepare_domain_separation_prefix)(
  * @retval MLD_ERR_OUT_OF_MEMORY MLD_CONFIG_CUSTOM_ALLOC_FREE was used and an
  *                               allocation via MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_KEY   Secret key validation failed.
+ * @retval MLD_ERR_FIPS202_FAIL MLD_CONFIG_FIPS202_CAN_FAIL was used and the
+ *                              custom FIPS202 implementation reported a
+ *                              failure.
  */
 MLD_API_QUALIFIER
 MLD_API_MUST_CHECK_RETURN_VALUE

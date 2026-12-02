@@ -3,7 +3,7 @@
 
 #include "sign.h"
 
-static void mld_sample_pack_s1_s2(
+static int mld_sample_pack_s1_s2(
     uint8_t s1_packed[MLDSA_L * MLDSA_POLYETA_PACKEDBYTES],
     uint8_t s2_packed[MLDSA_K * MLDSA_POLYETA_PACKEDBYTES], mld_polyvecl *s1,
     const uint8_t seed[MLDSA_CRHBYTES]);

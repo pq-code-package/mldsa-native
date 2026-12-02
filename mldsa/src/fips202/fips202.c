@@ -186,84 +186,108 @@ __contract__(
 }
 
 MLD_INTERNAL_API
-void mld_shake128_init(mld_shake128ctx *state)
+int mld_shake128_init(mld_shake128ctx *state)
 {
   keccak_init(state->s);
   state->pos = 0;
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake128_absorb(mld_shake128ctx *state, const uint8_t *in,
-                         size_t inlen)
+int mld_shake128_absorb(mld_shake128ctx *state, const uint8_t *in, size_t inlen)
 {
   state->pos = keccak_absorb(state->s, state->pos, SHAKE128_RATE, in, inlen);
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake128_finalize(mld_shake128ctx *state)
+int mld_shake128_finalize(mld_shake128ctx *state)
 {
   keccak_finalize(state->s, state->pos, SHAKE128_RATE, 0x1F);
   state->pos = SHAKE128_RATE;
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake128_squeeze(uint8_t *out, size_t outlen, mld_shake128ctx *state)
+int mld_shake128_squeeze(uint8_t *out, size_t outlen, mld_shake128ctx *state)
 {
   state->pos = keccak_squeeze(out, outlen, state->s, state->pos, SHAKE128_RATE);
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake128_release(mld_shake128ctx *state)
+int mld_shake128_release(mld_shake128ctx *state)
 {
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(state, sizeof(mld_shake128ctx));
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake256_init(mld_shake256ctx *state)
+int mld_shake256_init(mld_shake256ctx *state)
 {
   keccak_init(state->s);
   state->pos = 0;
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake256_absorb(mld_shake256ctx *state, const uint8_t *in,
-                         size_t inlen)
+int mld_shake256_absorb(mld_shake256ctx *state, const uint8_t *in, size_t inlen)
 {
   state->pos = keccak_absorb(state->s, state->pos, SHAKE256_RATE, in, inlen);
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake256_finalize(mld_shake256ctx *state)
+int mld_shake256_finalize(mld_shake256ctx *state)
 {
   keccak_finalize(state->s, state->pos, SHAKE256_RATE, 0x1F);
   state->pos = SHAKE256_RATE;
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake256_squeeze(uint8_t *out, size_t outlen, mld_shake256ctx *state)
+int mld_shake256_squeeze(uint8_t *out, size_t outlen, mld_shake256ctx *state)
 {
   state->pos = keccak_squeeze(out, outlen, state->s, state->pos, SHAKE256_RATE);
+  return 0;
 }
 
 MLD_INTERNAL_API
-void mld_shake256_release(mld_shake256ctx *state)
+int mld_shake256_release(mld_shake256ctx *state)
 {
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(state, sizeof(mld_shake256ctx));
+  return 0;
 }
 
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API) || !defined(MLD_CONFIG_CORE_API_ONLY)
 MLD_INTERNAL_API
-void mld_shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen)
+int mld_shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen)
 {
   mld_shake256ctx state;
+  int ret, ret_release;
 
-  mld_shake256_init(&state);
-  mld_shake256_absorb(&state, in, inlen);
-  mld_shake256_finalize(&state);
-  mld_shake256_squeeze(out, outlen, &state);
-  mld_shake256_release(&state);
+  ret = mld_shake256_init(&state);
+  if (ret == 0)
+  {
+    ret = mld_shake256_absorb(&state, in, inlen);
+  }
+  if (ret == 0)
+  {
+    ret = mld_shake256_finalize(&state);
+  }
+  if (ret == 0)
+  {
+    ret = mld_shake256_squeeze(out, outlen, &state);
+  }
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_shake256_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
+  return ret;
 }
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API || !MLD_CONFIG_CORE_API_ONLY */
 
