@@ -115,6 +115,7 @@ source code and documentation.
   - [test/configs/low_signing_bound_config.h](test/configs/low_signing_bound_config.h)
   - [test/configs/no_asm_config.h](test/configs/no_asm_config.h)
   - [test/configs/test_alloc_config.h](test/configs/test_alloc_config.h)
+  - [test/configs/test_fips202_fail_config.h](test/configs/test_fips202_fail_config.h)
   - [test/configs/test_sign_hook_config.h](test/configs/test_sign_hook_config.h)
 
 ### `FIPS202`
@@ -180,6 +181,7 @@ source code and documentation.
   - [test/configs/low_signing_bound_config.h](test/configs/low_signing_bound_config.h)
   - [test/configs/no_asm_config.h](test/configs/no_asm_config.h)
   - [test/configs/test_alloc_config.h](test/configs/test_alloc_config.h)
+  - [test/configs/test_fips202_fail_config.h](test/configs/test_fips202_fail_config.h)
   - [test/configs/test_sign_hook_config.h](test/configs/test_sign_hook_config.h)
   - [test/src/test_sign_hook.c](test/src/test_sign_hook.c)
 
@@ -220,6 +222,7 @@ source code and documentation.
   - [test/configs/low_signing_bound_config.h](test/configs/low_signing_bound_config.h)
   - [test/configs/no_asm_config.h](test/configs/no_asm_config.h)
   - [test/configs/test_alloc_config.h](test/configs/test_alloc_config.h)
+  - [test/configs/test_fips202_fail_config.h](test/configs/test_fips202_fail_config.h)
   - [test/configs/test_sign_hook_config.h](test/configs/test_sign_hook_config.h)
   - [test/src/test_sign_hook.c](test/src/test_sign_hook.c)
 
