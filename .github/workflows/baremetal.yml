@@ -26,6 +26,7 @@ jobs:
            alloc: false
            unit: false
            rng_fail: false
+           fips202_fail: false
            bench: false
            opt: no_opt
     runs-on: ${{ matrix.target.runner }}
@@ -49,6 +50,7 @@ jobs:
           alloc: ${{ matrix.target.alloc }}
           unit: ${{ matrix.target.unit }}
           rng_fail: ${{ matrix.target.rng_fail }}
+          fips202_fail: ${{ matrix.target.fips202_fail }}
       - name: Baremetal bench
         if: ${{ matrix.target.bench }}
         uses: ./.github/actions/bench
