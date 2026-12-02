@@ -31,6 +31,14 @@
 #define mld_xof256_squeezeblocks(OUT, OUTBLOCKS, STATE) \
   mld_shake256_squeeze(OUT, (OUTBLOCKS) * SHAKE256_RATE, STATE)
 
+#define mld_xof256_absorb(CTX, IN, INBYTES) \
+  mld_shake256_absorb(CTX, IN, INBYTES)
+#define mld_xof256_finalize(CTX) mld_shake256_finalize(CTX)
+#define mld_xof256_squeeze(OUT, OUTLEN, CTX) \
+  mld_shake256_squeeze(OUT, OUTLEN, CTX)
+#define mld_xof256(OUT, OUTLEN, IN, INBYTES) \
+  mld_shake256(OUT, OUTLEN, IN, INBYTES)
+
 #define mld_xof128_ctx mld_shake128ctx
 #define mld_xof128_init(CTX) mld_shake128_init(CTX)
 

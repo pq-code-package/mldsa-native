@@ -439,8 +439,8 @@ int mld_sign_keypair_internal(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
   mld_memcpy(inbuf, seed, MLDSA_SEEDBYTES);
   inbuf[MLDSA_SEEDBYTES + 0] = MLDSA_K;
   inbuf[MLDSA_SEEDBYTES + 1] = MLDSA_L;
-  mld_shake256(seedbuf, 2 * MLDSA_SEEDBYTES + MLDSA_CRHBYTES, inbuf,
-               MLDSA_SEEDBYTES + 2);
+  mld_xof256(seedbuf, 2 * MLDSA_SEEDBYTES + MLDSA_CRHBYTES, inbuf,
+             MLDSA_SEEDBYTES + 2);
   rho = seedbuf;
   rhoprime = rho + MLDSA_SEEDBYTES;
   key = rhoprime + MLDSA_CRHBYTES;
@@ -468,7 +468,7 @@ int mld_sign_keypair_internal(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
   }
 
   /* Compute tr = H(pk) */
-  mld_shake256(tr, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
+  mld_xof256(tr, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
 
   /* Pack remaining secret key components (s1, s2 and t0 already packed) */
   mld_pack_sk_rho_key_tr(sk, rho, tr, key);
@@ -566,19 +566,19 @@ __contract__(
 )
 {
   mld_shake256ctx state;
-  mld_shake256_init(&state);
-  mld_shake256_absorb(&state, in1, in1len);
+  mld_xof256_init(&state);
+  mld_xof256_absorb(&state, in1, in1len);
   if (in2len != 0)
   {
-    mld_shake256_absorb(&state, in2, in2len);
+    mld_xof256_absorb(&state, in2, in2len);
   }
   if (in3len != 0)
   {
-    mld_shake256_absorb(&state, in3, in3len);
+    mld_xof256_absorb(&state, in3, in3len);
   }
-  mld_shake256_finalize(&state);
-  mld_shake256_squeeze(out, outlen, &state);
-  mld_shake256_release(&state);
+  mld_xof256_finalize(&state);
+  mld_xof256_squeeze(out, outlen, &state);
+  mld_xof256_release(&state);
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(&state, sizeof(state));
@@ -1530,7 +1530,7 @@ int mld_sign_signature_pre_hash_shake256(
 {
   MLD_ALIGN uint8_t ph[64];
   int ret;
-  mld_shake256(ph, sizeof(ph), m, mlen);
+  mld_xof256(ph, sizeof(ph), m, mlen);
   ret = mld_sign_signature_pre_hash_internal(sig, ph, sizeof(ph), ctx, ctxlen,
                                              rnd, sk, MLD_PREHASH_SHAKE_256,
                                              context);
@@ -1551,7 +1551,7 @@ int mld_sign_verify_pre_hash_shake256(
 {
   MLD_ALIGN uint8_t ph[64];
   int ret;
-  mld_shake256(ph, sizeof(ph), m, mlen);
+  mld_xof256(ph, sizeof(ph), m, mlen);
   ret = mld_sign_verify_pre_hash_internal(sig, ph, sizeof(ph), ctx, ctxlen, pk,
                                           MLD_PREHASH_SHAKE_256, context);
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
@@ -1744,7 +1744,7 @@ int mld_sign_pk_from_sk(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
                        MLDSA_K * MLDSA_POLYT0_PACKEDBYTES);
 
   /* Compute tr_computed = H(pk) and compare to the stored tr */
-  mld_shake256(tr_computed, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
+  mld_xof256(tr_computed, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
   cmp1 = mld_ct_memcmp((const uint8_t *)tr, (const uint8_t *)tr_computed,
                        MLDSA_TRBYTES);
   check = mld_value_barrier_u8(cmp0 | cmp1 | chk1 | chk2);
