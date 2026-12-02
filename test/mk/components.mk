@@ -30,7 +30,8 @@ UNIT_TESTS = test_unit
 ALLOC_TESTS = test_alloc
 SIGN_HOOK_TESTS = test_sign_hook
 RNG_FAIL_TESTS = test_rng_fail
-ALL_TESTS = $(BASIC_TESTS) $(ACVP_TESTS) $(WYCHEPROOF_TESTS) $(BENCH_TESTS) $(UNIT_TESTS) $(ALLOC_TESTS) $(SIGN_HOOK_TESTS) $(RNG_FAIL_TESTS)
+FIPS202_FAIL_TESTS = test_fips202_fail
+ALL_TESTS = $(BASIC_TESTS) $(ACVP_TESTS) $(WYCHEPROOF_TESTS) $(BENCH_TESTS) $(UNIT_TESTS) $(ALLOC_TESTS) $(SIGN_HOOK_TESTS) $(RNG_FAIL_TESTS) $(FIPS202_FAIL_TESTS)
 
 MLDSA44_DIR = $(BUILD_DIR)/mldsa44
 MLDSA65_DIR = $(BUILD_DIR)/mldsa65
@@ -47,6 +48,10 @@ MLDSA87_UNIT_OBJS = $(call MAKE_OBJS,$(MLDSA87_DIR)/unit,$(LIB_SRCS))
 MLDSA44_ALLOC_OBJS = $(call MAKE_OBJS,$(MLDSA44_DIR)/alloc,$(LIB_SRCS))
 MLDSA65_ALLOC_OBJS = $(call MAKE_OBJS,$(MLDSA65_DIR)/alloc,$(LIB_SRCS))
 MLDSA87_ALLOC_OBJS = $(call MAKE_OBJS,$(MLDSA87_DIR)/alloc,$(LIB_SRCS))
+
+MLDSA44_FIPS202_FAIL_OBJS = $(call MAKE_OBJS,$(MLDSA44_DIR)/fips202_fail,$(LIB_SRCS))
+MLDSA65_FIPS202_FAIL_OBJS = $(call MAKE_OBJS,$(MLDSA65_DIR)/fips202_fail,$(LIB_SRCS))
+MLDSA87_FIPS202_FAIL_OBJS = $(call MAKE_OBJS,$(MLDSA87_DIR)/fips202_fail,$(LIB_SRCS))
 
 MLDSA44_SIGN_HOOK_OBJS = $(call MAKE_OBJS,$(MLDSA44_DIR)/sign_hook,$(SOURCES) $(FIPS202_SRCS))
 MLDSA65_SIGN_HOOK_OBJS = $(call MAKE_OBJS,$(MLDSA65_DIR)/sign_hook,$(SOURCES) $(FIPS202_SRCS))
@@ -65,6 +70,10 @@ $(BUILD_DIR)/libmldsa87_unit.a: $(MLDSA87_UNIT_OBJS)
 $(BUILD_DIR)/libmldsa44_alloc.a: $(MLDSA44_ALLOC_OBJS)
 $(BUILD_DIR)/libmldsa65_alloc.a: $(MLDSA65_ALLOC_OBJS)
 $(BUILD_DIR)/libmldsa87_alloc.a: $(MLDSA87_ALLOC_OBJS)
+
+$(BUILD_DIR)/libmldsa44_fips202_fail.a: $(MLDSA44_FIPS202_FAIL_OBJS)
+$(BUILD_DIR)/libmldsa65_fips202_fail.a: $(MLDSA65_FIPS202_FAIL_OBJS)
+$(BUILD_DIR)/libmldsa87_fips202_fail.a: $(MLDSA87_FIPS202_FAIL_OBJS)
 
 # Sign-hook test libraries with the sign-hook config
 $(BUILD_DIR)/libmldsa44_sign_hook.a: $(MLDSA44_SIGN_HOOK_OBJS)
@@ -107,6 +116,10 @@ $(MLDSA44_DIR)/bin/test_alloc44: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/t
 $(MLDSA65_DIR)/bin/test_alloc65: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_alloc_config.h\"
 $(MLDSA87_DIR)/bin/test_alloc87: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_alloc_config.h\"
 
+$(MLDSA44_DIR)/bin/test_fips202_fail44: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_fips202_fail_config.h\"
+$(MLDSA65_DIR)/bin/test_fips202_fail65: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_fips202_fail_config.h\"
+$(MLDSA87_DIR)/bin/test_fips202_fail87: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_fips202_fail_config.h\"
+
 $(MLDSA44_DIR)/bin/test_sign_hook44: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_sign_hook_config.h\"
 $(MLDSA65_DIR)/bin/test_sign_hook65: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_sign_hook_config.h\"
 $(MLDSA87_DIR)/bin/test_sign_hook87: CFLAGS += -DMLD_CONFIG_FILE=\"../test/configs/test_sign_hook_config.h\"
@@ -139,6 +152,7 @@ $(foreach scheme,mldsa44 mldsa65 mldsa87, \
 	$(eval $(call ADD_SOURCE,$(scheme),test_unit,src,,_unit)) \
 	$(eval $(call ADD_SOURCE,$(scheme),test_alloc,src,,_alloc)) \
 	$(eval $(call ADD_SOURCE,$(scheme),test_sign_hook,src,,_sign_hook)) \
+	$(eval $(call ADD_SOURCE,$(scheme),test_fips202_fail,src,,_fips202_fail)) \
 )
 
 # The set of test binaries, per parameter set.

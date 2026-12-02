@@ -652,3 +652,13 @@ configs:
           #endif /* !__ASSEMBLER__ */
       MLD_CONFIG_FILE:
         comment: "/* No need to set this -- we _are_ already in a custom config */"
+
+  - path: test/configs/test_fips202_fail_config.h
+    description: "Using a custom FIPS202 implementation that can be made fail at specific invocation"
+    defines:
+      MLD_CONFIG_NAMESPACE_PREFIX: mld
+      MLD_CONFIG_FIPS202_CUSTOM_HEADER: "\"../test/fips202_fail/fips202.h\""
+      MLD_CONFIG_FIPS202X4_CUSTOM_HEADER: "\"../test/fips202_fail/fips202x4.h\""
+      MLD_CONFIG_FIPS202_CAN_FAIL: true
+      MLD_CONFIG_FILE:
+        comment: "/* No need to set this -- we _are_ already in a custom config */"
