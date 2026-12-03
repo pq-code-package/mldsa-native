@@ -158,6 +158,7 @@
 #undef MLD_API_QUALIFIER
 #undef MLD_DOMAIN_SEPARATION_MAX_BYTES
 #undef MLD_ERR_FAIL
+#undef MLD_ERR_FIPS202_FAIL
 #undef MLD_ERR_INVALID_ARG
 #undef MLD_ERR_INVALID_KEY
 #undef MLD_ERR_INVALID_SIGNATURE
@@ -218,6 +219,7 @@
 #undef MLD_CT_TESTING_SECRET
 #undef MLD_EMPTY_CU
 #undef MLD_ERR_FAIL
+#undef MLD_ERR_FIPS202_FAIL
 #undef MLD_ERR_INVALID_ARG
 #undef MLD_ERR_INVALID_KEY
 #undef MLD_ERR_INVALID_SIGNATURE
@@ -507,6 +509,8 @@
 #undef MLD_REDUCE32_RANGE_MAX
 #undef MLD_REDUCE_H
 /* mldsa/src/symmetric.h */
+#undef MLD_FIPS202X4_CALL
+#undef MLD_FIPS202_CALL
 #undef MLD_STREAM128_BLOCKBYTES
 #undef MLD_STREAM256_BLOCKBYTES
 #undef MLD_SYMMETRIC_H
@@ -520,10 +524,14 @@
 #undef mld_xof128_x4_init
 #undef mld_xof128_x4_release
 #undef mld_xof128_x4_squeezeblocks
+#undef mld_xof256
+#undef mld_xof256_absorb
 #undef mld_xof256_absorb_once
 #undef mld_xof256_ctx
+#undef mld_xof256_finalize
 #undef mld_xof256_init
 #undef mld_xof256_release
+#undef mld_xof256_squeeze
 #undef mld_xof256_squeezeblocks
 #undef mld_xof256_x4_absorb
 #undef mld_xof256_x4_ctx

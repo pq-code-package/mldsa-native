@@ -1408,8 +1408,8 @@ static int test_polyvec_lazy_eager(void)
   for (t = 0; t < NUM_RANDOM_TESTS_SLOW; t++)
   {
     randombytes(rho, MLDSA_SEEDBYTES);
-    mld_polyvec_matrix_expand_eager(mat_eager, rho);
-    mld_polyvec_matrix_expand_lazy(mat_lazy, rho);
+    CHECK_ERR(mld_polyvec_matrix_expand_eager(mat_eager, rho), 0);
+    CHECK_ERR(mld_polyvec_matrix_expand_lazy(mat_lazy, rho), 0);
 
     randombytes((uint8_t *)v, sizeof(mld_polyvecl));
     for (i = 0; i < MLDSA_L; i++)
@@ -1422,10 +1422,12 @@ static int test_polyvec_lazy_eager(void)
 
     for (i = 0; i < MLDSA_K; i++)
     {
-      mld_polyvec_matrix_pointwise_montgomery_row_eager(poly_eager, mat_eager,
-                                                        v, i);
-      mld_polyvec_matrix_pointwise_montgomery_row_lazy(poly_lazy, mat_lazy, v,
-                                                       i);
+      CHECK_ERR(mld_polyvec_matrix_pointwise_montgomery_row_eager(
+                    poly_eager, mat_eager, v, i),
+                0);
+      CHECK_ERR(mld_polyvec_matrix_pointwise_montgomery_row_lazy(
+                    poly_lazy, mat_lazy, v, i),
+                0);
       /* Compare mod q */
       mld_poly_caddq(poly_eager);
       mld_poly_caddq(poly_lazy);
@@ -1441,24 +1443,26 @@ static int test_polyvec_lazy_eager(void)
   {
     randombytes(rhoprime, MLDSA_CRHBYTES);
 
-    mld_yvec_init_eager(y_eager, rhoprime, 0);
-    mld_yvec_init_lazy(y_lazy, rhoprime, 0);
+    CHECK_ERR(mld_yvec_init_eager(y_eager, rhoprime, 0), 0);
+    CHECK_ERR(mld_yvec_init_lazy(y_lazy, rhoprime, 0), 0);
 
     for (i = 0; i < MLDSA_L; i++)
     {
-      mld_yvec_get_poly_eager(poly_eager, y_eager, i);
-      mld_yvec_get_poly_lazy(poly_lazy, y_lazy, i);
+      CHECK_ERR(mld_yvec_get_poly_eager(poly_eager, y_eager, i), 0);
+      CHECK_ERR(mld_yvec_get_poly_lazy(poly_lazy, y_lazy, i), 0);
       CHECK(memcmp(poly_eager, poly_lazy, sizeof(mld_poly)) == 0);
     }
 
     randombytes(rho, MLDSA_SEEDBYTES);
-    mld_polyvec_matrix_expand_eager(mat_eager, rho);
-    mld_polyvec_matrix_expand_lazy(mat_lazy, rho);
+    CHECK_ERR(mld_polyvec_matrix_expand_eager(mat_eager, rho), 0);
+    CHECK_ERR(mld_polyvec_matrix_expand_lazy(mat_lazy, rho), 0);
 
-    mld_polyvec_matrix_pointwise_montgomery_yvec_eager(w_eager, mat_eager,
-                                                       y_eager, scratch_eager);
-    mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(w_lazy, mat_lazy, y_lazy,
-                                                      scratch_lazy);
+    CHECK_ERR(mld_polyvec_matrix_pointwise_montgomery_yvec_eager(
+                  w_eager, mat_eager, y_eager, scratch_eager),
+              0);
+    CHECK_ERR(mld_polyvec_matrix_pointwise_montgomery_yvec_lazy(
+                  w_lazy, mat_lazy, y_lazy, scratch_lazy),
+              0);
 
     /* Compare mod q */
     mld_polyveck_reduce(w_eager);

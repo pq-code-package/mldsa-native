@@ -33,9 +33,10 @@ typedef struct
 #if !defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 #define mld_shake128x4_absorb_once MLD_NAMESPACE(shake128x4_absorb_once)
 MLD_INTERNAL_API
-void mld_shake128x4_absorb_once(mld_shake128x4ctx *state, const uint8_t *in0,
-                                const uint8_t *in1, const uint8_t *in2,
-                                const uint8_t *in3, size_t inlen)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128x4_absorb_once(mld_shake128x4ctx *state, const uint8_t *in0,
+                               const uint8_t *in1, const uint8_t *in2,
+                               const uint8_t *in3, size_t inlen)
 __contract__(
   requires(inlen <= MLD_MAX_BUFFER_SIZE)
   requires(memory_no_alias(state, sizeof(mld_shake128x4ctx)))
@@ -48,9 +49,10 @@ __contract__(
 
 #define mld_shake128x4_squeezeblocks MLD_NAMESPACE(shake128x4_squeezeblocks)
 MLD_INTERNAL_API
-void mld_shake128x4_squeezeblocks(uint8_t *out0, uint8_t *out1, uint8_t *out2,
-                                  uint8_t *out3, size_t nblocks,
-                                  mld_shake128x4ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128x4_squeezeblocks(uint8_t *out0, uint8_t *out1, uint8_t *out2,
+                                 uint8_t *out3, size_t nblocks,
+                                 mld_shake128x4ctx *state)
 __contract__(
   requires(nblocks <= 8 /* somewhat arbitrary bound */)
   requires(memory_no_alias(state, sizeof(mld_shake128x4ctx)))
@@ -67,11 +69,13 @@ __contract__(
 
 #define mld_shake128x4_init MLD_NAMESPACE(shake128x4_init)
 MLD_INTERNAL_API
-void mld_shake128x4_init(mld_shake128x4ctx *state);
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128x4_init(mld_shake128x4ctx *state);
 
 #define mld_shake128x4_release MLD_NAMESPACE(shake128x4_release)
 MLD_INTERNAL_API
-void mld_shake128x4_release(mld_shake128x4ctx *state);
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake128x4_release(mld_shake128x4ctx *state);
 #endif /* !MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API) || \
@@ -79,9 +83,10 @@ void mld_shake128x4_release(mld_shake128x4ctx *state);
      (!defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)))
 #define mld_shake256x4_absorb_once MLD_NAMESPACE(shake256x4_absorb_once)
 MLD_INTERNAL_API
-void mld_shake256x4_absorb_once(mld_shake256x4ctx *state, const uint8_t *in0,
-                                const uint8_t *in1, const uint8_t *in2,
-                                const uint8_t *in3, size_t inlen)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256x4_absorb_once(mld_shake256x4ctx *state, const uint8_t *in0,
+                               const uint8_t *in1, const uint8_t *in2,
+                               const uint8_t *in3, size_t inlen)
 __contract__(
   requires(inlen <= MLD_MAX_BUFFER_SIZE)
   requires(memory_no_alias(state, sizeof(mld_shake256x4ctx)))
@@ -94,9 +99,10 @@ __contract__(
 
 #define mld_shake256x4_squeezeblocks MLD_NAMESPACE(shake256x4_squeezeblocks)
 MLD_INTERNAL_API
-void mld_shake256x4_squeezeblocks(uint8_t *out0, uint8_t *out1, uint8_t *out2,
-                                  uint8_t *out3, size_t nblocks,
-                                  mld_shake256x4ctx *state)
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256x4_squeezeblocks(uint8_t *out0, uint8_t *out1, uint8_t *out2,
+                                 uint8_t *out3, size_t nblocks,
+                                 mld_shake256x4ctx *state)
 __contract__(
   requires(nblocks <= 8 /* somewhat arbitrary bound */)
   requires(memory_no_alias(state, sizeof(mld_shake256x4ctx)))
@@ -113,11 +119,13 @@ __contract__(
 
 #define mld_shake256x4_init MLD_NAMESPACE(shake256x4_init)
 MLD_INTERNAL_API
-void mld_shake256x4_init(mld_shake256x4ctx *state);
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256x4_init(mld_shake256x4ctx *state);
 
 #define mld_shake256x4_release MLD_NAMESPACE(shake256x4_release)
 MLD_INTERNAL_API
-void mld_shake256x4_release(mld_shake256x4ctx *state);
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_shake256x4_release(mld_shake256x4ctx *state);
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API || (!MLD_CONFIG_NO_SIGN_API && \
           (!MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST)) */
 

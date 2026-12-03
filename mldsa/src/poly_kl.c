@@ -322,10 +322,11 @@ __contract__(
 
 #if !defined(MLD_CONFIG_SERIAL_FIPS202_ONLY)
 MLD_INTERNAL_API
-void mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
-                             mld_poly *r3, const uint8_t seed[MLDSA_CRHBYTES],
-                             uint8_t nonce0, uint8_t nonce1, uint8_t nonce2,
-                             uint8_t nonce3)
+/* NOLINTNEXTLINE(readability-function-cognitive-complexity) */
+int mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
+                            mld_poly *r3, const uint8_t seed[MLDSA_CRHBYTES],
+                            uint8_t nonce0, uint8_t nonce1, uint8_t nonce2,
+                            uint8_t nonce3)
 {
   /* Temporary buffers for XOF output before rejection sampling */
   MLD_ALIGN uint8_t buf[4][MLD_ALIGN_UP(MLD_POLY_UNIFORM_ETA_NBLOCKS *
@@ -337,6 +338,7 @@ void mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
   unsigned ctr[4];
   mld_xof256_x4_ctx state;
   unsigned buflen;
+  int ret, ret_release;
 
   mld_memcpy(extseed[0], seed, MLDSA_CRHBYTES);
   mld_memcpy(extseed[1], seed, MLDSA_CRHBYTES);
@@ -351,14 +353,27 @@ void mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
   extseed[2][MLDSA_CRHBYTES + 1] = 0;
   extseed[3][MLDSA_CRHBYTES + 1] = 0;
 
-  mld_xof256_x4_init(&state);
-  mld_xof256_x4_absorb(&state, extseed, MLDSA_CRHBYTES + 2);
+  ret = mld_xof256_x4_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof256_x4_absorb(&state, extseed, MLDSA_CRHBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /*
    * Initially, squeeze heuristic number of MLD_POLY_UNIFORM_ETA_NBLOCKS.
    * This should generate the coefficients with high probability.
    */
-  mld_xof256_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_ETA_NBLOCKS, &state);
+  ret = mld_xof256_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_ETA_NBLOCKS, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   buflen = MLD_POLY_UNIFORM_ETA_NBLOCKS * MLD_STREAM256_BLOCKBYTES;
 
   ctr[0] = mld_rej_eta(r0->coeffs, MLDSA_N, 0, buf[0], buflen);
@@ -371,14 +386,15 @@ void mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
    * one more block at a time until we're done.
    */
   buflen = MLD_STREAM256_BLOCKBYTES;
-  while (ctr[0] < MLDSA_N || ctr[1] < MLDSA_N || ctr[2] < MLDSA_N ||
-         ctr[3] < MLDSA_N)
+  while (ret == 0 && (ctr[0] < MLDSA_N || ctr[1] < MLDSA_N ||
+                      ctr[2] < MLDSA_N || ctr[3] < MLDSA_N))
   __loop__(
-    assigns(ctr, state, memory_slice(r0, sizeof(mld_poly)),
+    assigns(ret, ctr, state, memory_slice(r0, sizeof(mld_poly)),
             memory_slice(r1, sizeof(mld_poly)), memory_slice(r2, sizeof(mld_poly)),
             memory_slice(r3, sizeof(mld_poly)), object_whole(buf[0]),
             object_whole(buf[1]), object_whole(buf[2]),
             object_whole(buf[3]))
+    invariant(ret == 0 || ret == MLD_ERR_FIPS202_FAIL)
     invariant(ctr[0] <= MLDSA_N && ctr[1] <= MLDSA_N)
     invariant(ctr[2] <= MLDSA_N && ctr[3] <= MLDSA_N)
     invariant(array_abs_bound(r0->coeffs, 0, ctr[0], MLDSA_N, MLDSA_ETA + 1))
@@ -386,29 +402,42 @@ void mld_poly_uniform_eta_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
     invariant(array_abs_bound(r2->coeffs, 0, ctr[2], MLDSA_N, MLDSA_ETA + 1))
     invariant(array_abs_bound(r3->coeffs, 0, ctr[3], MLDSA_N, MLDSA_ETA + 1)))
   {
-    mld_xof256_x4_squeezeblocks(buf, 1, &state);
-    ctr[0] = mld_rej_eta(r0->coeffs, MLDSA_N, ctr[0], buf[0], buflen);
-    ctr[1] = mld_rej_eta(r1->coeffs, MLDSA_N, ctr[1], buf[1], buflen);
-    ctr[2] = mld_rej_eta(r2->coeffs, MLDSA_N, ctr[2], buf[2], buflen);
-    ctr[3] = mld_rej_eta(r3->coeffs, MLDSA_N, ctr[3], buf[3], buflen);
+    ret = mld_xof256_x4_squeezeblocks(buf, 1, &state);
+    if (ret == 0)
+    {
+      ctr[0] = mld_rej_eta(r0->coeffs, MLDSA_N, ctr[0], buf[0], buflen);
+      ctr[1] = mld_rej_eta(r1->coeffs, MLDSA_N, ctr[1], buf[1], buflen);
+      ctr[2] = mld_rej_eta(r2->coeffs, MLDSA_N, ctr[2], buf[2], buflen);
+      ctr[3] = mld_rej_eta(r3->coeffs, MLDSA_N, ctr[3], buf[3], buflen);
+    }
   }
 
-  mld_xof256_x4_release(&state);
+  if (ret == 0)
+  {
+    mld_assert_abs_bound(r0->coeffs, MLDSA_N, MLDSA_ETA + 1);
+    mld_assert_abs_bound(r1->coeffs, MLDSA_N, MLDSA_ETA + 1);
+    mld_assert_abs_bound(r2->coeffs, MLDSA_N, MLDSA_ETA + 1);
+    mld_assert_abs_bound(r3->coeffs, MLDSA_N, MLDSA_ETA + 1);
+  }
 
-  mld_assert_abs_bound(r0->coeffs, MLDSA_N, MLDSA_ETA + 1);
-  mld_assert_abs_bound(r1->coeffs, MLDSA_N, MLDSA_ETA + 1);
-  mld_assert_abs_bound(r2->coeffs, MLDSA_N, MLDSA_ETA + 1);
-  mld_assert_abs_bound(r3->coeffs, MLDSA_N, MLDSA_ETA + 1);
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof256_x4_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
   mld_zeroize(extseed, sizeof(extseed));
+  return ret;
 }
 #else  /* !MLD_CONFIG_SERIAL_FIPS202_ONLY */
 
 MLD_INTERNAL_API
-void mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
-                          uint8_t nonce)
+int mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
+                         uint8_t nonce)
 {
   /* Temporary buffer for XOF output before rejection sampling */
   MLD_ALIGN uint8_t
@@ -419,19 +448,33 @@ void mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
   unsigned ctr;
   mld_xof256_ctx state;
   unsigned buflen;
+  int ret, ret_release;
 
   mld_memcpy(extseed, seed, MLDSA_CRHBYTES);
   extseed[MLDSA_CRHBYTES] = nonce;
   extseed[MLDSA_CRHBYTES + 1] = 0;
 
-  mld_xof256_init(&state);
-  mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2);
+  ret = mld_xof256_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /*
    * Initially, squeeze heuristic number of MLD_POLY_UNIFORM_ETA_NBLOCKS.
    * This should generate the coefficients with high probability.
    */
-  mld_xof256_squeezeblocks(buf, MLD_POLY_UNIFORM_ETA_NBLOCKS, &state);
+  ret = mld_xof256_squeezeblocks(buf, MLD_POLY_UNIFORM_ETA_NBLOCKS, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   buflen = MLD_POLY_UNIFORM_ETA_NBLOCKS * MLD_STREAM256_BLOCKBYTES;
 
   ctr = mld_rej_eta(r->coeffs, MLDSA_N, 0, buf, buflen);
@@ -441,25 +484,39 @@ void mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
    * one more block at a time until we're done.
    */
   buflen = MLD_STREAM256_BLOCKBYTES;
-  while (ctr < MLDSA_N)
+  while (ret == 0 && ctr < MLDSA_N)
   __loop__(
-    assigns(ctr, object_whole(&state),
+    assigns(ret, ctr, object_whole(&state),
       object_whole(buf), memory_slice(r, sizeof(mld_poly)))
+    invariant(ret == 0 || ret == MLD_ERR_FIPS202_FAIL)
     invariant(ctr <= MLDSA_N)
     invariant(state.pos <= SHAKE256_RATE)
     invariant(array_abs_bound(r->coeffs, 0, ctr, MLDSA_ETA + 1)))
   {
-    mld_xof256_squeezeblocks(buf, 1, &state);
-    ctr = mld_rej_eta(r->coeffs, MLDSA_N, ctr, buf, buflen);
+    ret = mld_xof256_squeezeblocks(buf, 1, &state);
+    if (ret == 0)
+    {
+      ctr = mld_rej_eta(r->coeffs, MLDSA_N, ctr, buf, buflen);
+    }
   }
 
-  mld_xof256_release(&state);
+  if (ret == 0)
+  {
+    mld_assert_abs_bound(r->coeffs, MLDSA_N, MLDSA_ETA + 1);
+  }
 
-  mld_assert_abs_bound(r->coeffs, MLDSA_N, MLDSA_ETA + 1);
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof256_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
   mld_zeroize(extseed, sizeof(extseed));
+  return ret;
 }
 #endif /* MLD_CONFIG_SERIAL_FIPS202_ONLY */
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API */
@@ -473,31 +530,52 @@ void mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
     defined(MLD_CONFIG_SERIAL_FIPS202_ONLY) ||     \
     defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 MLD_INTERNAL_API
-void mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
-                             uint16_t nonce)
+int mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
+                            uint16_t nonce)
 {
   MLD_ALIGN uint8_t
       buf[MLD_POLY_UNIFORM_GAMMA1_NBLOCKS * MLD_STREAM256_BLOCKBYTES];
   MLD_ALIGN uint8_t extseed[MLDSA_CRHBYTES + 2];
   mld_xof256_ctx state;
+  int ret, ret_release;
 
   mld_memcpy(extseed, seed, MLDSA_CRHBYTES);
   extseed[MLDSA_CRHBYTES] = (uint8_t)(nonce & 0xFF);
   extseed[MLDSA_CRHBYTES + 1] = (uint8_t)(nonce >> 8);
 
-  mld_xof256_init(&state);
-  mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2);
+  ret = mld_xof256_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
-  mld_xof256_squeezeblocks(buf, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
+  ret = mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof256_squeezeblocks(buf, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   mld_polyz_unpack(a, buf);
 
-  mld_xof256_release(&state);
-
   mld_assert_bound(a->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
+
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof256_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
   mld_zeroize(extseed, sizeof(extseed));
+  return ret;
 }
 #endif /* MLD_CONFIG_PARAMETER_SET == 65 || MLD_CONFIG_SERIAL_FIPS202_ONLY || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
@@ -506,11 +584,10 @@ void mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
 #if !defined(MLD_CONFIG_SERIAL_FIPS202_ONLY) && \
     (!defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST))
 MLD_INTERNAL_API
-void mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
-                                mld_poly *r3,
-                                const uint8_t seed[MLDSA_CRHBYTES],
-                                uint16_t nonce0, uint16_t nonce1,
-                                uint16_t nonce2, uint16_t nonce3)
+int mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
+                               mld_poly *r3, const uint8_t seed[MLDSA_CRHBYTES],
+                               uint16_t nonce0, uint16_t nonce1,
+                               uint16_t nonce2, uint16_t nonce3)
 {
   /* Temporary buffers for XOF output before rejection sampling */
   MLD_ALIGN uint8_t buf[4][MLD_ALIGN_UP(MLD_POLY_UNIFORM_GAMMA1_NBLOCKS *
@@ -520,6 +597,7 @@ void mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
 
   /* Tracks the number of coefficients we have already sampled */
   mld_xof256_x4_ctx state;
+  int ret, ret_release;
 
   mld_memcpy(extseed[0], seed, MLDSA_CRHBYTES);
   mld_memcpy(extseed[1], seed, MLDSA_CRHBYTES);
@@ -534,24 +612,47 @@ void mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
   extseed[2][MLDSA_CRHBYTES + 1] = (uint8_t)(nonce2 >> 8);
   extseed[3][MLDSA_CRHBYTES + 1] = (uint8_t)(nonce3 >> 8);
 
-  mld_xof256_x4_init(&state);
-  mld_xof256_x4_absorb(&state, extseed, MLDSA_CRHBYTES + 2);
-  mld_xof256_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
+  ret = mld_xof256_x4_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof256_x4_absorb(&state, extseed, MLDSA_CRHBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret =
+      mld_xof256_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   mld_polyz_unpack(r0, buf[0]);
   mld_polyz_unpack(r1, buf[1]);
   mld_polyz_unpack(r2, buf[2]);
   mld_polyz_unpack(r3, buf[3]);
-  mld_xof256_x4_release(&state);
 
   mld_assert_bound(r0->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
   mld_assert_bound(r1->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
   mld_assert_bound(r2->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
   mld_assert_bound(r3->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
 
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof256_x4_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
+
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
   mld_zeroize(extseed, sizeof(extseed));
+  return ret;
 }
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY && (!MLD_CONFIG_REDUCE_RAM || \
           MLD_UNIT_TEST) */
@@ -559,18 +660,31 @@ void mld_poly_uniform_gamma1_4x(mld_poly *r0, mld_poly *r1, mld_poly *r2,
 
 #if !defined(MLD_CONFIG_NO_SIGN_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
 MLD_INTERNAL_API
-void mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
+/* NOLINTNEXTLINE(readability-function-cognitive-complexity) */
+int mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
 {
   unsigned int i, j, pos;
   uint64_t signs;
   uint64_t offset;
   MLD_ALIGN uint8_t buf[SHAKE256_RATE];
   mld_shake256ctx state;
+  int ret, ret_release;
 
-  mld_shake256_init(&state);
-  mld_shake256_absorb(&state, seed, MLDSA_CTILDEBYTES);
-  mld_shake256_finalize(&state);
-  mld_shake256_squeeze(buf, SHAKE256_RATE, &state);
+  ret = mld_xof256_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+  ret = mld_xof256_absorb_once(&state, seed, MLDSA_CTILDEBYTES);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+  ret = mld_xof256_squeezeblocks(buf, 1, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* Convert the first 8 bytes of buf[] into an unsigned 64-bit value.   */
   /* Each bit of that dictates the sign of the resulting challenge value */
@@ -588,11 +702,12 @@ void mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
 
   mld_memset(c, 0, sizeof(mld_poly));
 
-  for (i = MLDSA_N - MLDSA_TAU; i < MLDSA_N; i++)
+  for (i = MLDSA_N - MLDSA_TAU; ret == 0 && i < MLDSA_N; i++)
   __loop__(
-    assigns(i, j, object_whole(buf), state, pos, memory_slice(c, sizeof(mld_poly)), signs)
+    assigns(i, j, ret, object_whole(buf), state, pos, memory_slice(c, sizeof(mld_poly)), signs)
     invariant(i >= MLDSA_N - MLDSA_TAU)
     invariant(i <= MLDSA_N)
+    invariant(ret == 0 || ret == MLD_ERR_FIPS202_FAIL)
     invariant(pos >= 1)
     invariant(pos <= SHAKE256_RATE)
     invariant(array_bound(c->coeffs, 0, MLDSA_N, -1, 2))
@@ -604,42 +719,57 @@ void mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
      * clause. */
     do
     __loop__(
-      assigns(j, object_whole(buf), state, pos)
+      assigns(j, ret, object_whole(buf), state, pos)
+      invariant(ret == 0 || ret == MLD_ERR_FIPS202_FAIL)
       invariant(state.pos <= SHAKE256_RATE)
     )
     {
       if (pos >= SHAKE256_RATE)
       {
-        mld_shake256_squeeze(buf, SHAKE256_RATE, &state);
+        ret = mld_xof256_squeezeblocks(buf, 1, &state);
         pos = 0;
       }
       j = buf[pos++];
-    } while (j > i);
+    } while (ret == 0 && j > i);
 
-    c->coeffs[i] = c->coeffs[j];
+    if (ret == 0)
+    {
+      c->coeffs[i] = c->coeffs[j];
 
-    /* Reference: Compute coefficient value here in two steps to */
-    /* avoid mixing unsigned and signed arithmetic with implicit */
-    /* conversions, and so that CBMC can keep track of ranges    */
-    /* to complete type-safety proof here.                       */
+      /* Reference: Compute coefficient value here in two steps to */
+      /* avoid mixing unsigned and signed arithmetic with implicit */
+      /* conversions, and so that CBMC can keep track of ranges    */
+      /* to complete type-safety proof here.                       */
 
-    /* The least-significant bit of signs tells us if we want -1 or +1 */
-    offset = 2 * (signs & 1);
+      /* The least-significant bit of signs tells us if we want -1 or +1 */
+      offset = 2 * (signs & 1);
 
-    /* offset has value 0 or 2 here, so (1 - (int32_t) offset) has
-     * value -1 or +1 */
-    c->coeffs[j] = 1 - (int32_t)offset;
+      /* offset has value 0 or 2 here, so (1 - (int32_t) offset) has
+       * value -1 or +1 */
+      c->coeffs[j] = 1 - (int32_t)offset;
 
-    /* Move to the next bit of signs for next time */
-    signs >>= 1;
+      /* Move to the next bit of signs for next time */
+      signs >>= 1;
+    }
   }
 
-  mld_assert_bound(c->coeffs, MLDSA_N, -1, 2);
-  mld_shake256_release(&state);
+  if (ret == 0)
+  {
+    mld_assert_bound(c->coeffs, MLDSA_N, -1, 2);
+  }
+
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof256_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
   mld_zeroize(&signs, sizeof(signs));
+  return ret;
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API */
 

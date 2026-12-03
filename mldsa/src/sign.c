@@ -78,7 +78,8 @@ __contract__(
   ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY ||
           return_value == MLD_ERR_RNG_FAIL ||
           return_value == MLD_ERR_SIGNING_PAUSED ||
-          return_value == MLD_ERR_PCT_FAIL)
+          return_value == MLD_ERR_PCT_FAIL ||
+          return_value == MLD_ERR_FIPS202_FAIL)
 );
 
 #if defined(MLD_CONFIG_KEYGEN_PCT)
@@ -108,6 +109,9 @@ __contract__(
  * @retval MLD_ERR_SIGNING_PAUSED The PCT's signing step was paused by a
  *                                MLD_CONFIG_SIGN_HOOK_ATTEMPT hook.
  * @retval MLD_ERR_PCT_FAIL       The consistency check failed.
+ * @retval MLD_ERR_FIPS202_FAIL   MLD_CONFIG_FIPS202_CAN_FAIL was used and the
+ *                                custom FIPS202 implementation reported a
+ *                                failure.
  */
 static int mld_check_pct(uint8_t const pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
                          uint8_t const sk[MLDSA_CRYPTO_SECRETKEYBYTES],
@@ -201,8 +205,12 @@ static int mld_check_pct(uint8_t const pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
  *                       region of sk).
  * @param[out] s1        Unpacked s1.
  * @param[in]  seed      Byte array with seed of length MLDSA_CRHBYTES.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
-static void mld_sample_pack_s1_s2(
+MLD_MUST_CHECK_RETURN_VALUE
+static int mld_sample_pack_s1_s2(
     uint8_t s1_packed[MLDSA_L * MLDSA_POLYETA_PACKEDBYTES],
     uint8_t s2_packed[MLDSA_K * MLDSA_POLYETA_PACKEDBYTES], mld_polyvecl *s1,
     const uint8_t seed[MLDSA_CRHBYTES])
@@ -214,9 +222,11 @@ __contract__(
   assigns(memory_slice(s1_packed, MLDSA_L * MLDSA_POLYETA_PACKEDBYTES))
   assigns(memory_slice(s2_packed, MLDSA_K * MLDSA_POLYETA_PACKEDBYTES))
   assigns(memory_slice(s1, sizeof(mld_polyvecl)))
-  ensures(forall(l0, 0, MLDSA_L, array_abs_bound(s1->vec[l0].coeffs, 0, MLDSA_N, MLDSA_ETA + 1)))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(l0, 0, MLDSA_L, array_abs_bound(s1->vec[l0].coeffs, 0, MLDSA_N, MLDSA_ETA + 1)))
 )
 {
+  int ret;
 /* Polynomial i of s1 || s2 uses nonce i.
  * Safety: The nonces are at most 14 (MLDSA_L + MLDSA_K - 1), and, hence, the
  * casts are safe. */
@@ -224,76 +234,121 @@ __contract__(
   unsigned int i;
   for (i = 0; i < MLDSA_K; i++)
   {
-    mld_poly_uniform_eta(&s1->vec[0], seed, (uint8_t)(MLDSA_L + i));
+    ret = mld_poly_uniform_eta(&s1->vec[0], seed, (uint8_t)(MLDSA_L + i));
+    if (ret != 0)
+    {
+      return ret;
+    }
     mld_polyeta_pack(s2_packed + i * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   }
   for (i = 0; i < MLDSA_L; i++)
   {
-    mld_poly_uniform_eta(&s1->vec[i], seed, (uint8_t)i);
+    ret = mld_poly_uniform_eta(&s1->vec[i], seed, (uint8_t)i);
+    if (ret != 0)
+    {
+      return ret;
+    }
     mld_polyeta_pack(s1_packed + i * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[i]);
   }
 #else /* MLD_CONFIG_SERIAL_FIPS202_ONLY */
 /* Batches keep the nonce grouping of the serial path; s2 and don't-care
  * outputs go to s1 slots that are yet to be sampled. */
 #if MLD_CONFIG_PARAMETER_SET == 44
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 4, 5, 6, 7);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 4, 5, 6, 7);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s2_packed + 0 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s2_packed + 1 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s2_packed + 2 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s2_packed + 3 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 0, 1, 2, 3);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 0, 1, 2, 3);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s1_packed + 0 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s1_packed + 1 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s1_packed + 2 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s1_packed + 3 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
 #elif MLD_CONFIG_PARAMETER_SET == 65
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 7, 8, 9, 10);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 7, 8, 9, 10);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s2_packed + 2 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s2_packed + 3 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s2_packed + 4 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s2_packed + 5 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
-  mld_poly_uniform_eta_4x(&s1->vec[4], &s1->vec[0], &s1->vec[1],
-                          &s1->vec[2] /* irrelevant */, seed, 4, 5, 6,
-                          0xFF /* irrelevant */);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[4], &s1->vec[0], &s1->vec[1],
+                                &s1->vec[2] /* irrelevant */, seed, 4, 5, 6,
+                                0xFF /* irrelevant */);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s1_packed + 4 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[4]);
   mld_polyeta_pack(s2_packed + 0 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s2_packed + 1 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 0, 1, 2, 3);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 0, 1, 2, 3);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s1_packed + 0 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s1_packed + 1 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s1_packed + 2 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s1_packed + 3 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
 #elif MLD_CONFIG_PARAMETER_SET == 87
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 11, 12, 13, 14);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 11, 12, 13, 14);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s2_packed + 4 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s2_packed + 5 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s2_packed + 6 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s2_packed + 7 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 7, 8, 9, 10);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 7, 8, 9, 10);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s2_packed + 0 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s2_packed + 1 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s2_packed + 2 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s2_packed + 3 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
-  mld_poly_uniform_eta_4x(&s1->vec[4], &s1->vec[5], &s1->vec[6],
-                          &s1->vec[0] /* irrelevant */, seed, 4, 5, 6,
-                          0xFF /* irrelevant */);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[4], &s1->vec[5], &s1->vec[6],
+                                &s1->vec[0] /* irrelevant */, seed, 4, 5, 6,
+                                0xFF /* irrelevant */);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s1_packed + 4 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[4]);
   mld_polyeta_pack(s1_packed + 5 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[5]);
   mld_polyeta_pack(s1_packed + 6 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[6]);
-  mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2], &s1->vec[3],
-                          seed, 0, 1, 2, 3);
+  ret = mld_poly_uniform_eta_4x(&s1->vec[0], &s1->vec[1], &s1->vec[2],
+                                &s1->vec[3], seed, 0, 1, 2, 3);
+  if (ret != 0)
+  {
+    return ret;
+  }
   mld_polyeta_pack(s1_packed + 0 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[0]);
   mld_polyeta_pack(s1_packed + 1 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[1]);
   mld_polyeta_pack(s1_packed + 2 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[2]);
   mld_polyeta_pack(s1_packed + 3 * MLDSA_POLYETA_PACKEDBYTES, &s1->vec[3]);
 #endif /* MLD_CONFIG_PARAMETER_SET == 87 */
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY */
+  return 0;
 }
 
 /**
@@ -327,6 +382,8 @@ __contract__(
  * @return - 0: Success.
  *         - MLD_ERR_OUT_OF_MEMORY: If MLD_CONFIG_CUSTOM_ALLOC_FREE is used and
  *           an allocation via MLD_CUSTOM_ALLOC returned NULL.
+ *         - MLD_ERR_FIPS202_FAIL: If MLD_CONFIG_FIPS202_CAN_FAIL is used and
+ *           the custom FIPS202 implementation reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 static int mld_compute_pack_t0_t1(
@@ -346,7 +403,8 @@ __contract__(
     array_abs_bound(s1hat->vec[l1].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
   assigns(memory_slice(pk_t1, MLDSA_K * MLDSA_POLYT1_PACKEDBYTES))
   assigns(memory_slice(t0_packed, MLDSA_K * MLDSA_POLYT0_PACKEDBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY))
+  ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY ||
+          return_value == MLD_ERR_FIPS202_FAIL))
 {
   unsigned int k;
   int ret;
@@ -361,21 +419,30 @@ __contract__(
   }
 
   /* Expand matrix */
-  mld_polyvec_matrix_expand(mat, rho);
+  ret = mld_polyvec_matrix_expand(mat, rho);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   for (k = 0; k < MLDSA_K; k++)
   __loop__(
-    assigns(k, memory_slice(pk_t1, MLDSA_K * MLDSA_POLYT1_PACKEDBYTES),
+    assigns(k, ret, memory_slice(pk_t1, MLDSA_K * MLDSA_POLYT1_PACKEDBYTES),
             memory_slice(t0_packed, MLDSA_K * MLDSA_POLYT0_PACKEDBYTES),
             memory_slice(t0k, sizeof(mld_poly)),
             memory_slice(t1k, sizeof(mld_poly))
             MLD_IF_REDUCE_RAM(, memory_slice(mat, sizeof(mld_polymat))))
     invariant(k <= MLDSA_K)
+    invariant(ret == 0)
     decreases(MLDSA_K - k)
   )
   {
     /* t0k = (A * s1hat)_k in NTT domain */
-    mld_polyvec_matrix_pointwise_montgomery_row(t0k, mat, s1hat, k);
+    ret = mld_polyvec_matrix_pointwise_montgomery_row(t0k, mat, s1hat, k);
+    if (ret != 0)
+    {
+      break;
+    }
 
     /* t0k = invNTT(t0k) */
     mld_poly_invntt_tomont(t0k);
@@ -405,7 +472,6 @@ __contract__(
     mld_polyt0_pack(t0_packed + k * MLDSA_POLYT0_PACKEDBYTES, t0k);
   }
 
-  ret = 0;
 cleanup:
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   MLD_FREE(t1k, mld_poly, 1, context);
@@ -439,8 +505,12 @@ int mld_sign_keypair_internal(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
   mld_memcpy(inbuf, seed, MLDSA_SEEDBYTES);
   inbuf[MLDSA_SEEDBYTES + 0] = MLDSA_K;
   inbuf[MLDSA_SEEDBYTES + 1] = MLDSA_L;
-  mld_shake256(seedbuf, 2 * MLDSA_SEEDBYTES + MLDSA_CRHBYTES, inbuf,
-               MLDSA_SEEDBYTES + 2);
+  ret = mld_xof256(seedbuf, 2 * MLDSA_SEEDBYTES + MLDSA_CRHBYTES, inbuf,
+                   MLDSA_SEEDBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   rho = seedbuf;
   rhoprime = rho + MLDSA_SEEDBYTES;
   key = rhoprime + MLDSA_CRHBYTES;
@@ -449,8 +519,12 @@ int mld_sign_keypair_internal(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
   MLD_CT_TESTING_DECLASSIFY(rho, MLDSA_SEEDBYTES);
 
   /* Sample s1 and s2 into their packed regions of sk, keeping s1 unpacked. */
-  mld_sample_pack_s1_s2(sk + MLDSA_SK_S1_OFFSET, sk + MLDSA_SK_S2_OFFSET, s1,
-                        rhoprime);
+  ret = mld_sample_pack_s1_s2(sk + MLDSA_SK_S1_OFFSET, sk + MLDSA_SK_S2_OFFSET,
+                              s1, rhoprime);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* NTT s1 in place to use as s1hat */
   mld_polyvecl_ntt(s1);
@@ -468,7 +542,11 @@ int mld_sign_keypair_internal(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
   }
 
   /* Compute tr = H(pk) */
-  mld_shake256(tr, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
+  ret = mld_xof256(tr, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* Pack remaining secret key components (s1, s2 and t0 already packed) */
   mld_pack_sk_rho_key_tr(sk, rho, tr, key);
@@ -549,10 +627,14 @@ cleanup:
  * @param[in]  in3    Pointer to input block 3. May be NULL if in3len == 0,
  *                    in which case this block is ignored.
  * @param      in3len Length of input in3 in bytes.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
-static void mld_H(uint8_t *out, size_t outlen, const uint8_t *in1,
-                  size_t in1len, const uint8_t *in2, size_t in2len,
-                  const uint8_t *in3, size_t in3len)
+MLD_MUST_CHECK_RETURN_VALUE
+static int mld_H(uint8_t *out, size_t outlen, const uint8_t *in1, size_t in1len,
+                 const uint8_t *in2, size_t in2len, const uint8_t *in3,
+                 size_t in3len)
 __contract__(
   requires(in1len <= MLD_MAX_BUFFER_SIZE)
   requires(in2len <= MLD_MAX_BUFFER_SIZE)
@@ -563,25 +645,56 @@ __contract__(
   requires(in3len == 0 || memory_no_alias(in3, in3len))
   requires(memory_no_alias(out, outlen))
   assigns(memory_slice(out, outlen))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
 )
 {
   mld_shake256ctx state;
-  mld_shake256_init(&state);
-  mld_shake256_absorb(&state, in1, in1len);
+  int ret, ret_release;
+
+  ret = mld_xof256_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+  ret = mld_xof256_absorb(&state, in1, in1len);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   if (in2len != 0)
   {
-    mld_shake256_absorb(&state, in2, in2len);
+    ret = mld_xof256_absorb(&state, in2, in2len);
+    if (ret != 0)
+    {
+      goto cleanup;
+    }
   }
   if (in3len != 0)
   {
-    mld_shake256_absorb(&state, in3, in3len);
+    ret = mld_xof256_absorb(&state, in3, in3len);
+    if (ret != 0)
+    {
+      goto cleanup;
+    }
   }
-  mld_shake256_finalize(&state);
-  mld_shake256_squeeze(out, outlen, &state);
-  mld_shake256_release(&state);
+  ret = mld_xof256_finalize(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+  ret = mld_xof256_squeeze(out, outlen, &state);
+
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof256_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(&state, sizeof(state));
+  return ret;
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API */
 
@@ -608,6 +721,8 @@ __contract__(
  *         - MLD_ERR_FAIL: z rejected (norm check failed).
  *         - MLD_ERR_OUT_OF_MEMORY: If MLD_CONFIG_CUSTOM_ALLOC_FREE is used and
  *           an allocation via MLD_CUSTOM_ALLOC returned NULL.
+ *         - MLD_ERR_FIPS202_FAIL: If MLD_CONFIG_FIPS202_CAN_FAIL is used and
+ *           the custom FIPS202 implementation reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 static int mld_compute_pack_z(uint8_t sig[MLDSA_CRYPTO_BYTES],
@@ -635,14 +750,16 @@ __contract__(
   assigns(memory_slice(z, sizeof(mld_poly)))
   assigns(memory_slice(tmp, sizeof(mld_poly)))
   ensures(return_value == 0 || return_value == MLD_ERR_FAIL ||
-          return_value == MLD_ERR_OUT_OF_MEMORY)
+          return_value == MLD_ERR_OUT_OF_MEMORY ||
+          return_value == MLD_ERR_FIPS202_FAIL)
 )
 {
   unsigned int i;
+  int ret;
   uint32_t z_invalid;
   for (i = 0; i < MLDSA_L; i++)
   __loop__(
-    assigns(i, memory_slice(z, sizeof(mld_poly)),
+    assigns(i, ret, memory_slice(z, sizeof(mld_poly)),
             memory_slice(tmp, sizeof(mld_poly)),
             memory_slice(sig, MLDSA_CRYPTO_BYTES))
     invariant(i <= MLDSA_L)
@@ -652,7 +769,11 @@ __contract__(
     mld_sk_s1hat_get_poly(z, s1hat, i);
     mld_poly_pointwise_montgomery(z, cp);
     mld_poly_invntt_tomont(z);
-    mld_yvec_get_poly(tmp, y, i);
+    ret = mld_yvec_get_poly(tmp, y, i);
+    if (ret != 0)
+    {
+      return ret;
+    }
     mld_poly_add(z, tmp);
     mld_poly_reduce(z);
 
@@ -751,6 +872,8 @@ __contract__(
  *         - MLD_ERR_FAIL: Signature rejected (norm check failed).
  *         - MLD_ERR_OUT_OF_MEMORY: If MLD_CONFIG_CUSTOM_ALLOC_FREE is used and
  *           an allocation via MLD_CUSTOM_ALLOC returned NULL.
+ *         - MLD_ERR_FIPS202_FAIL: If MLD_CONFIG_FIPS202_CAN_FAIL is used and
+ *           the custom FIPS202 implementation reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 /* NOLINTNEXTLINE(readability-function-cognitive-complexity) */
@@ -785,7 +908,8 @@ __contract__(
     assigns(memory_slice(mat, sizeof(mld_polymat)))
   )
   ensures(return_value == 0 || return_value == MLD_ERR_FAIL ||
-          return_value == MLD_ERR_OUT_OF_MEMORY)
+          return_value == MLD_ERR_OUT_OF_MEMORY ||
+          return_value == MLD_ERR_FIPS202_FAIL)
 )
 {
   unsigned int k;
@@ -818,13 +942,21 @@ __contract__(
   scratch_w = &scratch->w;
 
   /* @[FIPS204, Algorithm 7, line 11] y <- ExpandMask(rhoprime, kappa). */
-  mld_yvec_init(y, rhoprime, kappa);
+  ret = mld_yvec_init(y, rhoprime, kappa);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* @[FIPS204, Algorithm 7, line 12] w <- invNTT(A_hat o NTT(y)). This call
    * performs the whole line: it NTTs y, accumulates the pointwise product with
    * A_hat, and applies the inverse NTT. In REDUCE_RAM mode the y sampling is
    * fused into the same pass. */
-  mld_polyvec_matrix_pointwise_montgomery_yvec(w0, mat, y, scratch_yvec);
+  ret = mld_polyvec_matrix_pointwise_montgomery_yvec(w0, mat, y, scratch_yvec);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* @[FIPS204, Algorithm 7, line 13] w1 <- HighBits(w), here together with the
    * low part: Decompose yields w = 2*GAMMA2*w1 + w0. w0 is kept in full for
@@ -836,8 +968,12 @@ __contract__(
 
   /* @[FIPS204, Algorithm 7, line 15] ctilde <- H(mu || w1Encode(w1),
    * lambda/4). */
-  mld_H(challenge_bytes, MLDSA_CTILDEBYTES, mu, MLDSA_CRHBYTES, w1_packed,
-        MLDSA_K * MLDSA_POLYW1_PACKEDBYTES, NULL, 0);
+  ret = mld_H(challenge_bytes, MLDSA_CTILDEBYTES, mu, MLDSA_CRHBYTES, w1_packed,
+              MLDSA_K * MLDSA_POLYW1_PACKEDBYTES, NULL, 0);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   /* Constant time: Leaking challenge_bytes does not reveal any information
    * about the secret key as H() is modelled as random oracle.
    * This also applies to challenges for rejected signatures.
@@ -845,7 +981,11 @@ __contract__(
   MLD_CT_TESTING_DECLASSIFY(challenge_bytes, MLDSA_CTILDEBYTES);
   /* @[FIPS204, Algorithm 7, line 16] c <- SampleInBall(ctilde) and
    * @[FIPS204, Algorithm 7, line 17] c_hat <- NTT(c). */
-  mld_poly_challenge(cp, challenge_bytes);
+  ret = mld_poly_challenge(cp, challenge_bytes);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   mld_poly_ntt(cp);
 
   /* @[FIPS204, Algorithm 7, lines 18+20] cs1 <- invNTT(c_hat o s1_hat) and
@@ -1003,6 +1143,7 @@ cleanup:
 }
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
+/* NOLINTNEXTLINE(readability-function-cognitive-complexity) */
 int mld_sign_signature_internal(uint8_t sig[MLDSA_CRYPTO_BYTES],
                                 const uint8_t *m, size_t mlen,
                                 const uint8_t *pre, size_t prelen,
@@ -1052,7 +1193,11 @@ int mld_sign_signature_internal(uint8_t sig[MLDSA_CRYPTO_BYTES],
   if (!externalmu)
   {
     /* @[FIPS204, Algorithm 7, line 6] mu <- H(BytesToBits(tr) || M', 64). */
-    mld_H(mu, MLDSA_CRHBYTES, tr, MLDSA_TRBYTES, pre, prelen, m, mlen);
+    ret = mld_H(mu, MLDSA_CRHBYTES, tr, MLDSA_TRBYTES, pre, prelen, m, mlen);
+    if (ret != 0)
+    {
+      goto cleanup;
+    }
   }
   else
   {
@@ -1062,13 +1207,21 @@ int mld_sign_signature_internal(uint8_t sig[MLDSA_CRYPTO_BYTES],
   }
 
   /* @[FIPS204, Algorithm 7, line 7] rhoprime <- H(K || rnd || mu, 64). */
-  mld_H(rhoprime, MLDSA_CRHBYTES, key, MLDSA_SEEDBYTES, rnd, MLDSA_RNDBYTES, mu,
-        MLDSA_CRHBYTES);
+  ret = mld_H(rhoprime, MLDSA_CRHBYTES, key, MLDSA_SEEDBYTES, rnd,
+              MLDSA_RNDBYTES, mu, MLDSA_CRHBYTES);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* Constant time: rho is part of the public key and, hence, public. */
   MLD_CT_TESTING_DECLASSIFY(rho, MLDSA_SEEDBYTES);
   /* @[FIPS204, Algorithm 7, line 5] A_hat <- ExpandA(rho). */
-  mld_polyvec_matrix_expand(mat, rho);
+  ret = mld_polyvec_matrix_expand(mat, rho);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /* @[FIPS204, Algorithm 7, lines 8-10 and 31-32] the rejection-sampling loop,
    * tracked by attempt (kappa = attempt*MLDSA_L). Each iteration's body (lines
@@ -1266,6 +1419,7 @@ cleanup:
 #if !defined(MLD_CONFIG_NO_VERIFY_API)
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
+/* NOLINTNEXTLINE(readability-function-cognitive-complexity) */
 int mld_sign_verify_internal(const uint8_t sig[MLDSA_CRYPTO_BYTES],
                              const uint8_t *m, size_t mlen, const uint8_t *pre,
                              size_t prelen,
@@ -1309,12 +1463,19 @@ int mld_sign_verify_internal(const uint8_t sig[MLDSA_CRYPTO_BYTES],
   {
     /* Compute CRH(H(rho, t1), pre, msg) */
     MLD_ALIGN uint8_t hpk[MLDSA_CRHBYTES];
-    mld_H(hpk, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES, NULL, 0, NULL,
-          0);
-    mld_H(mu, MLDSA_CRHBYTES, hpk, MLDSA_TRBYTES, pre, prelen, m, mlen);
+    ret = mld_H(hpk, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES, NULL, 0,
+                NULL, 0);
+    if (ret == 0)
+    {
+      ret = mld_H(mu, MLDSA_CRHBYTES, hpk, MLDSA_TRBYTES, pre, prelen, m, mlen);
+    }
 
     /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
     mld_zeroize(hpk, sizeof(hpk));
+    if (ret != 0)
+    {
+      goto cleanup;
+    }
   }
   else
   {
@@ -1324,8 +1485,16 @@ int mld_sign_verify_internal(const uint8_t sig[MLDSA_CRYPTO_BYTES],
 
   /* Matrix-vector multiplication and per-row reconstruction of w1. */
   mld_polyvecl_ntt(z);
-  mld_polyvec_matrix_expand(mat, pk);
-  mld_poly_challenge(cp, c);
+  ret = mld_polyvec_matrix_expand(mat, pk);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+  ret = mld_poly_challenge(cp, c);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   mld_poly_ntt(cp);
 
   for (i = 0; i < MLDSA_K; i++)
@@ -1341,7 +1510,11 @@ int mld_sign_verify_internal(const uint8_t sig[MLDSA_CRYPTO_BYTES],
   )
   {
     /* w1 = (A * z)_i in NTT domain */
-    mld_polyvec_matrix_pointwise_montgomery_row(w1, mat, z, i);
+    ret = mld_polyvec_matrix_pointwise_montgomery_row(w1, mat, z, i);
+    if (ret != 0)
+    {
+      goto cleanup;
+    }
 
     /* tmp = c * t1_i * 2^d in NTT domain */
     mld_unpack_pk_t1(tmp, pk, i);
@@ -1369,8 +1542,12 @@ int mld_sign_verify_internal(const uint8_t sig[MLDSA_CRYPTO_BYTES],
   }
 
   /* Call random oracle and verify challenge */
-  mld_H(c2, MLDSA_CTILDEBYTES, mu, MLDSA_CRHBYTES, buf,
-        MLDSA_K * MLDSA_POLYW1_PACKEDBYTES, NULL, 0);
+  ret = mld_H(c2, MLDSA_CTILDEBYTES, mu, MLDSA_CRHBYTES, buf,
+              MLDSA_K * MLDSA_POLYW1_PACKEDBYTES, NULL, 0);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   cmp = mld_ct_memcmp(c, c2, MLDSA_CTILDEBYTES);
 
@@ -1530,10 +1707,13 @@ int mld_sign_signature_pre_hash_shake256(
 {
   MLD_ALIGN uint8_t ph[64];
   int ret;
-  mld_shake256(ph, sizeof(ph), m, mlen);
-  ret = mld_sign_signature_pre_hash_internal(sig, ph, sizeof(ph), ctx, ctxlen,
-                                             rnd, sk, MLD_PREHASH_SHAKE_256,
-                                             context);
+  ret = mld_xof256(ph, sizeof(ph), m, mlen);
+  if (ret == 0)
+  {
+    ret = mld_sign_signature_pre_hash_internal(sig, ph, sizeof(ph), ctx, ctxlen,
+                                               rnd, sk, MLD_PREHASH_SHAKE_256,
+                                               context);
+  }
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(ph, sizeof(ph));
   return ret;
@@ -1551,9 +1731,12 @@ int mld_sign_verify_pre_hash_shake256(
 {
   MLD_ALIGN uint8_t ph[64];
   int ret;
-  mld_shake256(ph, sizeof(ph), m, mlen);
-  ret = mld_sign_verify_pre_hash_internal(sig, ph, sizeof(ph), ctx, ctxlen, pk,
-                                          MLD_PREHASH_SHAKE_256, context);
+  ret = mld_xof256(ph, sizeof(ph), m, mlen);
+  if (ret == 0)
+  {
+    ret = mld_sign_verify_pre_hash_internal(sig, ph, sizeof(ph), ctx, ctxlen,
+                                            pk, MLD_PREHASH_SHAKE_256, context);
+  }
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(ph, sizeof(ph));
   return ret;
@@ -1744,7 +1927,11 @@ int mld_sign_pk_from_sk(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
                        MLDSA_K * MLDSA_POLYT0_PACKEDBYTES);
 
   /* Compute tr_computed = H(pk) and compare to the stored tr */
-  mld_shake256(tr_computed, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
+  ret = mld_xof256(tr_computed, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   cmp1 = mld_ct_memcmp((const uint8_t *)tr, (const uint8_t *)tr_computed,
                        MLDSA_TRBYTES);
   check = mld_value_barrier_u8(cmp0 | cmp1 | chk1 | chk2);
