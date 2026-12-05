@@ -26,14 +26,14 @@ buildEnv {
       });
       litani = callPackage ./litani.nix { }; # 1.29.0
       cbmc-viewer = callPackage ./cbmc-viewer.nix { }; # 3.12
-      # TODO: take z3 5.4.1 from nixpkgs again once the CBMC proofs pass with it
+      # TODO: take z3 from nixpkgs again once it has z3 5.5.0 or later
       z3 = z3.overrideAttrs (_: {
-        version = "5.3.2";
+        version = "5.5.0";
         src = fetchFromGitHub {
           owner = "Z3Prover";
           repo = "z3";
-          hash = "sha256-vKNrsm09LGu8pgkX5Yv0XlY3u/MAawoma3BIeavS8So=";
-          tag = "z3-5.3.2";
+          hash = "sha256-lsnYwFLk2yDBCRCSi2YcfSO9STM3FKK8QYBbZdHi/sE=";
+          tag = "z3-5.5.0";
         };
       });
       inherit
