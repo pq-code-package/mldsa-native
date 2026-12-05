@@ -6,7 +6,7 @@
   description = "mldsa-native";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     flake-parts = {
@@ -18,18 +18,16 @@
   outputs = inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ ./nix/legacy/module.nix ];
-      systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ];
+      systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
       perSystem = { config, pkgs, system, ... }:
         let
           pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-          # z3 for the CBMC tool bundle comes from nixos-unstable
-          util = pkgs.callPackage ./nix/util.nix {
-            inherit pkgs-unstable;
-            inherit (pkgs-unstable) z3;
-          };
+          util = pkgs.callPackage ./nix/util.nix { };
+          # TODO: take isabelle from pkgs again once it builds in nixpkgs 26.11
+          inherit (import ./nix/legacy { inherit system; }) isabelle;
           holLightToolchain = builtins.attrValues {
-            inherit (pkgs-unstable) ocaml ledit;
-            inherit (pkgs-unstable.ocamlPackages) findlib camlp5 zarith;
+            inherit (pkgs) ocaml ledit;
+            inherit (pkgs.ocamlPackages) findlib camlp5 zarith;
           };
           zigWrapCC = zig: pkgs.symlinkJoin {
             name = "zig-wrappers";
@@ -81,7 +79,7 @@
             inherit system;
             overlays = [
               (_:_: {
-                inherit (pkgs-unstable) cbmc hol_light;
+                # Add pkgs-unstable overlays here when needed
               })
             ];
           };
@@ -111,7 +109,7 @@
             packages = builtins.attrValues
               {
                 inherit (config.packages) linters cbmc hol_light s2n_bignum slothy toolchains_native hol_server;
-                inherit (pkgs) zig_0_13;
+                inherit (pkgs) zig;
               } ++ holLightToolchain;
           }).overrideAttrs (old: { shellHook = holLightShellHook; });
 
@@ -152,7 +150,7 @@
           devShells.isabelle = (util.mkShell {
             # texlive provides lualatex for the NeonNTT PDF document.
             packages = [
-              pkgs.isabelle
+              isabelle
               (pkgs.texlive.combine {
                 inherit (pkgs.texlive)
                   scheme-medium hyperxmp ifmtarg sectsty lastpage floatrow titlesec;
@@ -160,9 +158,9 @@
             ];
           }).overrideAttrs (old: {
             shellHook = (old.shellHook or "") + ''
-              export ISABELLE_VERSION="Isabelle${pkgs.isabelle.version}"
-              export ISABELLE_DIR="${pkgs.isabelle}"
-              export ISABELLE_HOME="${pkgs.isabelle}/bin"
+              export ISABELLE_VERSION="Isabelle${isabelle.version}"
+              export ISABELLE_DIR="${isabelle}"
+              export ISABELLE_HOME="${isabelle}/bin"
             '';
           });
 
@@ -226,20 +224,18 @@
           devShells.clang20 = util.mkShellWithCC' pkgs.clang_20;
           devShells.clang21 = util.mkShellWithCC' pkgs.clang_21;
           devShells.clang22 = util.mkShellWithCC' pkgs.clang_22;
-          # TODO: switch to pkgs.clang_23 once nixpkgs provides the alias and it builds on darwin in 26.05
-          devShells.clang23 = util.mkShellWithCC' pkgs-unstable.llvmPackages_23.clang;
+          # TODO: switch to pkgs.clang_23 once nixpkgs provides the alias
+          devShells.clang23 = util.mkShellWithCC' pkgs.llvmPackages_23.clang;
 
-          devShells.zig0_13 = util.mkShellWithCC' (zigWrapCC pkgs.zig_0_13);
           devShells.zig0_14 = util.mkShellWithCC' (zigWrapCC pkgs.zig_0_14);
           devShells.zig0_15 = util.mkShellWithCC' (zigWrapCC pkgs.zig_0_15);
           devShells.zig0_16 = util.mkShellWithCC' (zigWrapCC pkgs.zig_0_16);
-          devShells.zig0_17 = util.mkShellWithCC' (zigWrapCC pkgs-unstable.zig_0_17);
+          devShells.zig0_17 = util.mkShellWithCC' (zigWrapCC pkgs.zig_0_17);
 
           devShells.gcc13 = util.mkShellWithCC' pkgs.gcc13;
           devShells.gcc14 = util.mkShellWithCC' pkgs.gcc14;
           devShells.gcc15 = util.mkShellWithCC' pkgs.gcc15;
-          # TODO: switch back to pkgs.gcc16 once it builds on darwin in nixpkgs 26.05
-          devShells.gcc16 = util.mkShellWithCC' pkgs-unstable.gcc16;
+          devShells.gcc16 = util.mkShellWithCC' pkgs.gcc16;
 
           # valgrind with a patch for detecting variable-latency instructions
           devShells.valgrind-varlat_clang19 = util.mkShellWithCC_valgrind' pkgs.clang_19;
