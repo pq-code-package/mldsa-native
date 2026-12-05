@@ -23,6 +23,8 @@
         let
           pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
           util = pkgs.callPackage ./nix/util.nix { };
+          # TODO: take isabelle from pkgs again once it builds in nixpkgs 26.11
+          inherit (import ./nix/legacy { inherit system; }) isabelle;
           holLightToolchain = builtins.attrValues {
             inherit (pkgs) ocaml ledit;
             inherit (pkgs.ocamlPackages) findlib camlp5 zarith;
@@ -148,7 +150,7 @@
           devShells.isabelle = (util.mkShell {
             # texlive provides lualatex for the NeonNTT PDF document.
             packages = [
-              pkgs.isabelle
+              isabelle
               (pkgs.texlive.combine {
                 inherit (pkgs.texlive)
                   scheme-medium hyperxmp ifmtarg sectsty lastpage floatrow titlesec;
@@ -156,9 +158,9 @@
             ];
           }).overrideAttrs (old: {
             shellHook = (old.shellHook or "") + ''
-              export ISABELLE_VERSION="Isabelle${pkgs.isabelle.version}"
-              export ISABELLE_DIR="${pkgs.isabelle}"
-              export ISABELLE_HOME="${pkgs.isabelle}/bin"
+              export ISABELLE_VERSION="Isabelle${isabelle.version}"
+              export ISABELLE_DIR="${isabelle}"
+              export ISABELLE_HOME="${isabelle}/bin"
             '';
           });
 
