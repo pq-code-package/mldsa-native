@@ -538,9 +538,19 @@ void mld_poly_power2round(mld_poly *a1, mld_poly *a0, const mld_poly *a)
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API */
 
 #ifndef MLD_POLY_UNIFORM_NBLOCKS
+#if defined(MLD_CONFIG_REDUCE_RAM) && !defined(MLD_USE_NATIVE_REJ_UNIFORM)
+/* With MLD_CONFIG_REDUCE_RAM, every matrix entry is sampled when it is used,
+ * and that sampling is on the deepest call path of key generation, signing
+ * and verification. Squeezing one block at a time needs the same number of
+ * Keccak permutations as squeezing the estimate up front. This is not done
+ * with a native rejection sampler, which is only tried when the output
+ * offset is zero. */
+#define MLD_POLY_UNIFORM_NBLOCKS 1
+#else /* MLD_CONFIG_REDUCE_RAM && !MLD_USE_NATIVE_REJ_UNIFORM */
 #define MLD_POLY_UNIFORM_NBLOCKS \
   ((768 + MLD_STREAM128_BLOCKBYTES - 1) / MLD_STREAM128_BLOCKBYTES)
-#endif
+#endif /* !(MLD_CONFIG_REDUCE_RAM && !MLD_USE_NATIVE_REJ_UNIFORM) */
+#endif /* !MLD_POLY_UNIFORM_NBLOCKS */
 /* Reference: `mld_rej_uniform()` in the reference implementation @[REF].
  *            - Our signature differs from the reference implementation
  *              in that it adds the offset and always expects the base of the
@@ -703,7 +713,8 @@ void mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
 
   /*
    * Initially, squeeze heuristic number of MLD_POLY_UNIFORM_NBLOCKS.
-   * This should generate the matrix entries with high probability.
+   * With the default value, this generates the matrix entries with high
+   * probability.
    */
 
   mld_xof128_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_NBLOCKS, &state);
