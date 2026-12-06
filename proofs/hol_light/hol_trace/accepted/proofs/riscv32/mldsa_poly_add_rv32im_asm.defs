@@ -1,0 +1,18 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mldsa_poly_add_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mldsa_poly_add_mc: 84 bytes
+# sha256 23760aa39145e47933b2788b38506d46806ac8f383c37d2ff43c6e54d5ac4a36
+definition mldsa_poly_add_mc
+  |- mldsa_poly_add_mc
+     = #x[13 06 05 40 83 22 05 00 83 a6 05 00 03 23 45 00 03 a7 45 00 83 23 85 00 83 a7 85 00 03 2e
+          c5 00 03 a8 c5 00 b3 82 d2 00 33 03 e3 00 b3 83 f3 00 33 0e 0e 01 23 20 55 00 23 22 65 00
+          23 24 75 00 23 26 c5 01 13 05 05 01 93 85 05 01 e3 1c c5 fa 67 80 00 00]

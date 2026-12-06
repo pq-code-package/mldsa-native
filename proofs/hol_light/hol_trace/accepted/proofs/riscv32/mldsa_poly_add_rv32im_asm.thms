@@ -1,0 +1,60 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mldsa_poly_add_rv32im_asm
+#
+# The main theorems. Written by `hol-trace outline` or `hol-trace
+# compare --accept`. This is what the proof claims.
+
+theorem mldsa_poly_add_rv32im_asm MLDSA_POLY_ADD_SUBROUTINE_CORRECT
+  |- !r:int32 b:int32 x:(num -> int32) y:(num -> int32) pc:num returnaddress:int32.
+       aligned 4 r
+       /\ aligned 4 b
+       /\ aligned 4 returnaddress
+       /\ nonoverlapping (r, 1024) (b, 1024)
+       /\ nonoverlapping ((word pc : int32), LENGTH mldsa_poly_add_mc) (r, 1024)
+       /\ (!i:num.
+            i < 256
+            ==> -&2147483648 <= ival (x i) + ival (y i) /\ ival (x i) + ival (y i) < &2147483648)
+       ==> ensures riscv
+             (\s:riscvstate.
+               aligned_bytes_loaded s (word pc : int32) mldsa_poly_add_mc
+               /\ read PC s = (word pc : int32)
+               /\ read RA s = returnaddress
+               /\ C_ARGUMENTS [r; b] s
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes32 (word_add r (word (4 * i) : int32))) s = x i)
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes32 (word_add b (word (4 * i) : int32))) s = y i))
+             (\s:riscvstate.
+               read PC s = returnaddress
+               /\ (!i:num.
+                    i < 256
+                    ==> ival (read (memory :> bytes32 (word_add r (word (4 * i) : int32))) s)
+                        = ival (x i) + ival (y i)))
+             (MAYCHANGE_REGS_PERMITTED_BY_ABI ,, MAYCHANGE [memory :> bytes (r, 1024)])
+
+theorem mldsa_poly_add_rv32im_asm MLDSA_POLY_ADD_SUBROUTINE_SAFE
+  |- ?f_events:(int32 -> int32 -> num -> int32 -> (32 address_uarch_event) list).
+       !e:((32 address_uarch_event) list) r:int32 b:int32 pc:num returnaddress:int32.
+         aligned 4 r
+         /\ aligned 4 b
+         /\ aligned 4 returnaddress
+         /\ nonoverlapping (r, 1024) (b, 1024)
+         /\ nonoverlapping ((word pc : int32), LENGTH mldsa_poly_add_mc) (r, 1024)
+         ==> ensures riscv
+               (\s:riscvstate.
+                 aligned_bytes_loaded s (word pc : int32) mldsa_poly_add_mc
+                 /\ read PC s = (word pc : int32)
+                 /\ read RA s = returnaddress
+                 /\ C_ARGUMENTS [r; b] s
+                 /\ read events s = e)
+               (\s:riscvstate.
+                 read PC s = returnaddress
+                 /\ (?e2:((32 address_uarch_event) list).
+                      read events s = APPEND e2 e
+                      /\ e2 = f_events b r pc returnaddress
+                      /\ memaccess_inbounds e2 [r, 1024; b, 1024] [r, 1024]))
+               (\s:riscvstate s':riscvstate. T)
