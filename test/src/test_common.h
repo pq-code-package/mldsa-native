@@ -69,6 +69,8 @@ static MLD_INLINE const char *mld_err_name(int rc)
       return "MLD_ERR_PCT_FAIL";
     case MLD_ERR_INVALID_ARG:
       return "MLD_ERR_INVALID_ARG";
+    case MLD_ERR_FIPS202_FAIL:
+      return "MLD_ERR_FIPS202_FAIL";
     default:
       return "unknown error";
   }

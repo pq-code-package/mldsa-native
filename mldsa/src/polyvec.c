@@ -27,10 +27,11 @@
 #if !defined(MLD_CONFIG_NO_SIGN_API) && \
     (!defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST))
 MLD_INTERNAL_API
-void mld_polyvecl_uniform_gamma1(mld_polyvecl *v,
-                                 const uint8_t seed[MLDSA_CRHBYTES],
-                                 uint16_t kappa)
+int mld_polyvecl_uniform_gamma1(mld_polyvecl *v,
+                                const uint8_t seed[MLDSA_CRHBYTES],
+                                uint16_t kappa)
 {
+  int ret;
 #if defined(MLD_CONFIG_SERIAL_FIPS202_ONLY)
   int i;
 #endif
@@ -39,33 +40,45 @@ void mld_polyvecl_uniform_gamma1(mld_polyvecl *v,
    * kappa + i. Safety: kappa <= MLD_MAX_KAPPA and i < MLDSA_L, so the
    * casts below are safe. See MLD_MAX_KAPPA comment in params.h. */
 #if defined(MLD_CONFIG_SERIAL_FIPS202_ONLY)
-  for (i = 0; i < MLDSA_L; i++)
+  ret = 0;
+  for (i = 0; ret == 0 && i < MLDSA_L; i++)
   {
-    mld_poly_uniform_gamma1(&v->vec[i], seed, (uint16_t)(kappa + i));
+    ret = mld_poly_uniform_gamma1(&v->vec[i], seed, (uint16_t)(kappa + i));
   }
 #else /* MLD_CONFIG_SERIAL_FIPS202_ONLY */
 #if MLDSA_L == 4
-  mld_poly_uniform_gamma1_4x(&v->vec[0], &v->vec[1], &v->vec[2], &v->vec[3],
-                             seed, kappa, (uint16_t)(kappa + 1),
-                             (uint16_t)(kappa + 2), (uint16_t)(kappa + 3));
+  ret = mld_poly_uniform_gamma1_4x(
+      &v->vec[0], &v->vec[1], &v->vec[2], &v->vec[3], seed, kappa,
+      (uint16_t)(kappa + 1), (uint16_t)(kappa + 2), (uint16_t)(kappa + 3));
 #elif MLDSA_L == 5
-  mld_poly_uniform_gamma1_4x(&v->vec[0], &v->vec[1], &v->vec[2], &v->vec[3],
-                             seed, kappa, (uint16_t)(kappa + 1),
-                             (uint16_t)(kappa + 2), (uint16_t)(kappa + 3));
-  mld_poly_uniform_gamma1(&v->vec[4], seed, (uint16_t)(kappa + 4));
+  ret = mld_poly_uniform_gamma1_4x(
+      &v->vec[0], &v->vec[1], &v->vec[2], &v->vec[3], seed, kappa,
+      (uint16_t)(kappa + 1), (uint16_t)(kappa + 2), (uint16_t)(kappa + 3));
+  if (ret == 0)
+  {
+    ret = mld_poly_uniform_gamma1(&v->vec[4], seed, (uint16_t)(kappa + 4));
+  }
 #elif MLDSA_L == 7
-  mld_poly_uniform_gamma1_4x(&v->vec[0], &v->vec[1], &v->vec[2],
-                             &v->vec[3 /* irrelevant */], seed, kappa,
-                             (uint16_t)(kappa + 1), (uint16_t)(kappa + 2),
-                             0xFF /* irrelevant */);
-  mld_poly_uniform_gamma1_4x(&v->vec[3], &v->vec[4], &v->vec[5], &v->vec[6],
-                             seed, (uint16_t)(kappa + 3), (uint16_t)(kappa + 4),
-                             (uint16_t)(kappa + 5), (uint16_t)(kappa + 6));
+  ret = mld_poly_uniform_gamma1_4x(&v->vec[0], &v->vec[1], &v->vec[2],
+                                   &v->vec[3 /* irrelevant */], seed, kappa,
+                                   (uint16_t)(kappa + 1), (uint16_t)(kappa + 2),
+                                   0xFF /* irrelevant */);
+  if (ret == 0)
+  {
+    ret = mld_poly_uniform_gamma1_4x(
+        &v->vec[3], &v->vec[4], &v->vec[5], &v->vec[6], seed,
+        (uint16_t)(kappa + 3), (uint16_t)(kappa + 4), (uint16_t)(kappa + 5),
+        (uint16_t)(kappa + 6));
+  }
 #endif /* MLDSA_L == 7 */
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY */
 
-  mld_assert_bound_2d(v->vec, MLDSA_L, MLDSA_N, -(MLDSA_GAMMA1 - 1),
-                      MLDSA_GAMMA1 + 1);
+  if (ret == 0)
+  {
+    mld_assert_bound_2d(v->vec, MLDSA_L, MLDSA_N, -(MLDSA_GAMMA1 - 1),
+                        MLDSA_GAMMA1 + 1);
+  }
+  return ret;
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API && (!MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST) \
         */

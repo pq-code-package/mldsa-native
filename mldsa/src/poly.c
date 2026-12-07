@@ -651,43 +651,75 @@ __contract__(
  *             argument.
  * */
 MLD_INTERNAL_API
-void mld_poly_uniform(mld_poly *a, const uint8_t seed[MLDSA_SEEDBYTES + 2])
+int mld_poly_uniform(mld_poly *a, const uint8_t seed[MLDSA_SEEDBYTES + 2])
 {
   unsigned int ctr;
   unsigned int buflen = MLD_POLY_UNIFORM_NBLOCKS * MLD_STREAM128_BLOCKBYTES;
   MLD_ALIGN uint8_t buf[MLD_POLY_UNIFORM_NBLOCKS * MLD_STREAM128_BLOCKBYTES];
   mld_xof128_ctx state;
+  int ret, ret_release;
 
-  mld_xof128_init(&state);
-  mld_xof128_absorb_once(&state, seed, MLDSA_SEEDBYTES + 2);
-  mld_xof128_squeezeblocks(buf, MLD_POLY_UNIFORM_NBLOCKS, &state);
+  ret = mld_xof128_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof128_absorb_once(&state, seed, MLDSA_SEEDBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof128_squeezeblocks(buf, MLD_POLY_UNIFORM_NBLOCKS, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   ctr = mld_rej_uniform(a->coeffs, MLDSA_N, 0, buf, buflen);
   buflen = MLD_STREAM128_BLOCKBYTES;
-  while (ctr < MLDSA_N)
+  while (ret == 0 && ctr < MLDSA_N)
   __loop__(
-    assigns(ctr, state, memory_slice(a, sizeof(mld_poly)), object_whole(buf))
+    assigns(ret, ctr, state, memory_slice(a, sizeof(mld_poly)), object_whole(buf))
+    invariant(ret == 0 || ret == MLD_ERR_FIPS202_FAIL)
     invariant(ctr <= MLDSA_N)
     invariant(array_bound(a->coeffs, 0, ctr, 0, MLDSA_Q))
     invariant(state.pos <= SHAKE128_RATE)
   )
   {
-    mld_xof128_squeezeblocks(buf, 1, &state);
-    ctr = mld_rej_uniform(a->coeffs, MLDSA_N, ctr, buf, buflen);
+    ret = mld_xof128_squeezeblocks(buf, 1, &state);
+    if (ret == 0)
+    {
+      ctr = mld_rej_uniform(a->coeffs, MLDSA_N, ctr, buf, buflen);
+    }
   }
-  mld_xof128_release(&state);
-  mld_assert_bound(a->coeffs, MLDSA_N, 0, MLDSA_Q);
+
+  if (ret == 0)
+  {
+    mld_assert_bound(a->coeffs, MLDSA_N, 0, MLDSA_Q);
+  }
+
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof128_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
+  return ret;
 }
 
 #if !defined(MLD_CONFIG_SERIAL_FIPS202_ONLY) && \
     (!defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST))
 MLD_INTERNAL_API
-void mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
-                         mld_poly *vec3,
-                         uint8_t seed[4][MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)])
+/* NOLINTNEXTLINE(readability-function-cognitive-complexity) */
+int mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
+                        mld_poly *vec3,
+                        uint8_t seed[4][MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)])
 {
   /* Temporary buffers for XOF output before rejection sampling */
   MLD_ALIGN uint8_t
@@ -697,16 +729,30 @@ void mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
   unsigned ctr[4];
   mld_xof128_x4_ctx state;
   unsigned buflen;
+  int ret, ret_release;
 
-  mld_xof128_x4_init(&state);
-  mld_xof128_x4_absorb(&state, seed, MLDSA_SEEDBYTES + 2);
+  ret = mld_xof128_x4_init(&state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
+
+  ret = mld_xof128_x4_absorb(&state, seed, MLDSA_SEEDBYTES + 2);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
 
   /*
    * Initially, squeeze heuristic number of MLD_POLY_UNIFORM_NBLOCKS.
    * This should generate the matrix entries with high probability.
    */
 
-  mld_xof128_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_NBLOCKS, &state);
+  ret = mld_xof128_x4_squeezeblocks(buf, MLD_POLY_UNIFORM_NBLOCKS, &state);
+  if (ret != 0)
+  {
+    goto cleanup;
+  }
   buflen = MLD_POLY_UNIFORM_NBLOCKS * MLD_STREAM128_BLOCKBYTES;
   ctr[0] = mld_rej_uniform(vec0->coeffs, MLDSA_N, 0, buf[0], buflen);
   ctr[1] = mld_rej_uniform(vec1->coeffs, MLDSA_N, 0, buf[1], buflen);
@@ -718,12 +764,13 @@ void mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
    * one more block a time until we're done.
    */
   buflen = MLD_STREAM128_BLOCKBYTES;
-  while (ctr[0] < MLDSA_N || ctr[1] < MLDSA_N || ctr[2] < MLDSA_N ||
-         ctr[3] < MLDSA_N)
+  while (ret == 0 && (ctr[0] < MLDSA_N || ctr[1] < MLDSA_N ||
+                      ctr[2] < MLDSA_N || ctr[3] < MLDSA_N))
   __loop__(
-    assigns(ctr, state, object_whole(buf),
+    assigns(ret, ctr, state, object_whole(buf),
             memory_slice(vec0, sizeof(mld_poly)), memory_slice(vec1, sizeof(mld_poly)),
             memory_slice(vec2, sizeof(mld_poly)), memory_slice(vec3, sizeof(mld_poly)))
+    invariant(ret == 0 || ret == MLD_ERR_FIPS202_FAIL)
     invariant(ctr[0] <= MLDSA_N && ctr[1] <= MLDSA_N)
     invariant(ctr[2] <= MLDSA_N && ctr[3] <= MLDSA_N)
     invariant(array_bound(vec0->coeffs, 0, ctr[0], MLDSA_N, 0, MLDSA_Q))
@@ -731,21 +778,35 @@ void mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
     invariant(array_bound(vec2->coeffs, 0, ctr[2], MLDSA_N, 0, MLDSA_Q))
     invariant(array_bound(vec3->coeffs, 0, ctr[3], MLDSA_N, 0, MLDSA_Q)))
   {
-    mld_xof128_x4_squeezeblocks(buf, 1, &state);
-    ctr[0] = mld_rej_uniform(vec0->coeffs, MLDSA_N, ctr[0], buf[0], buflen);
-    ctr[1] = mld_rej_uniform(vec1->coeffs, MLDSA_N, ctr[1], buf[1], buflen);
-    ctr[2] = mld_rej_uniform(vec2->coeffs, MLDSA_N, ctr[2], buf[2], buflen);
-    ctr[3] = mld_rej_uniform(vec3->coeffs, MLDSA_N, ctr[3], buf[3], buflen);
+    ret = mld_xof128_x4_squeezeblocks(buf, 1, &state);
+    if (ret == 0)
+    {
+      ctr[0] = mld_rej_uniform(vec0->coeffs, MLDSA_N, ctr[0], buf[0], buflen);
+      ctr[1] = mld_rej_uniform(vec1->coeffs, MLDSA_N, ctr[1], buf[1], buflen);
+      ctr[2] = mld_rej_uniform(vec2->coeffs, MLDSA_N, ctr[2], buf[2], buflen);
+      ctr[3] = mld_rej_uniform(vec3->coeffs, MLDSA_N, ctr[3], buf[3], buflen);
+    }
   }
-  mld_xof128_x4_release(&state);
 
-  mld_assert_bound(vec0->coeffs, MLDSA_N, 0, MLDSA_Q);
-  mld_assert_bound(vec1->coeffs, MLDSA_N, 0, MLDSA_Q);
-  mld_assert_bound(vec2->coeffs, MLDSA_N, 0, MLDSA_Q);
-  mld_assert_bound(vec3->coeffs, MLDSA_N, 0, MLDSA_Q);
+  if (ret == 0)
+  {
+    mld_assert_bound(vec0->coeffs, MLDSA_N, 0, MLDSA_Q);
+    mld_assert_bound(vec1->coeffs, MLDSA_N, 0, MLDSA_Q);
+    mld_assert_bound(vec2->coeffs, MLDSA_N, 0, MLDSA_Q);
+    mld_assert_bound(vec3->coeffs, MLDSA_N, 0, MLDSA_Q);
+  }
+
+cleanup:
+  /* Release the context also after a failure; report the first error. */
+  ret_release = mld_xof128_x4_release(&state);
+  if (ret == 0)
+  {
+    ret = ret_release;
+  }
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
   mld_zeroize(buf, sizeof(buf));
+  return ret;
 }
 
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY && (!MLD_CONFIG_REDUCE_RAM || \

@@ -31,6 +31,19 @@ functionalities specified therein:
 See [`mldsa/src/fips202/fips202.h`](mldsa/src/fips202/fips202.h) and [`mldsa/src/fips202/fips202x4.h`](mldsa/src/fips202/fips202x4.h) for more details. Note that the structure
 definitions may differ from those shipped with mldsa-native.
 
+## Implementations that can fail
+
+By default, the functions of a custom FIPS-202 implementation return `void` and cannot fail. If your implementation can
+fail, set `MLD_CONFIG_FIPS202_CAN_FAIL`. All functions listed above,
+including `*_init()` and `*_release()`, must then return an `int`: 0 on success, and any non-zero value on failure.
+If any call fails, the public API function returns `MLD_ERR_FIPS202_FAIL`, and its
+output buffers are left unmodified or zeroized. Whether a call fails must not depend on the contents
+of its input and output buffers or of the FIPS-202 state, as these can be secret. It may depend on the lengths of
+the inputs and outputs, which are public.
+
+The FIPS-202 implementation shipped with mldsa-native never fails. In the next major version (v3), custom
+implementations are planned to always return `int`, and `MLD_CONFIG_FIPS202_CAN_FAIL` will be removed.
+
 ## Example
 
 See [`examples/bring_your_own_fips202/`](examples/bring_your_own_fips202/) for an example how to use a custom FIPS-202
