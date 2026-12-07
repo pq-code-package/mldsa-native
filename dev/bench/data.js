@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796664780232,
+  "lastUpdate": 1796665189338,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1041910,6 +1041910,75 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/pq-code-package/mldsa-native/commit/194348acfc293823b22abd74d4fc7daea3234532"
         },
         "date": 1796561437279,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 2334844,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 17785607,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 2397666,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 4023165,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 15017894,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 4010718,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 6900205,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 25011969,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 6860680,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "3442ec86f3db743f9236ac8b582f8013000739d2",
+          "message": "auto.mk: Do not enable AVX-512 with gcc 7 to 9\n\nWith -mavx512vl, gcc 7 to 9 can emit VEX moves of xmm16-xmm31, which\nthe assembler rejects. This is fixed in gcc 10:\nhttps://gcc.gnu.org/bugzilla/show_bug.cgi?id=89229\n\nPorts pq-code-package/mlkem-native#2039.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-07T14:52:15Z",
+          "tree_id": "653e974b1489f5a095802cce28f3831fd0f327d3",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/3442ec86f3db743f9236ac8b582f8013000739d2"
+        },
+        "date": 1796665185228,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
