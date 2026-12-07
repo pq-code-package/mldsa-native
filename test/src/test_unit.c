@@ -46,6 +46,9 @@ void mld_polyvecl_pointwise_acc_montgomery_c(mld_poly *w, const mld_polyvecl *u,
 #if !defined(MLD_CONFIG_NO_SIGN_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
 void mld_polyz_unpack_c(mld_poly *r, const uint8_t a[MLDSA_POLYZ_PACKEDBYTES]);
 #endif
+#if !defined(MLD_CONFIG_NO_SIGN_API)
+void mld_polyz_unpack_inplace(mld_poly *r);
+#endif
 unsigned int mld_rej_uniform_c(int32_t *a, unsigned int target,
                                unsigned int offset, const uint8_t *buf,
                                unsigned int buflen);
@@ -1314,6 +1317,49 @@ static int test_backend_units(void)
           MLD_USE_NATIVE_FIPS202_X4 */
 
 #if !defined(MLD_CONFIG_NO_SIGN_API)
+/* Test that unpacking z in place gives the same result as mld_polyz_unpack_c */
+static int test_polyz_unpack_inplace(void)
+{
+  int ret = 1;
+  int i;
+  MLD_ALLOC(test_poly, mld_poly, 1, NULL);
+  MLD_ALLOC(ref_poly, mld_poly, 1, NULL);
+
+  if (test_poly == NULL || ref_poly == NULL)
+  {
+    goto cleanup;
+  }
+
+  for (i = 0; i < NUM_RANDOM_TESTS; i++)
+  {
+    /* Random bytes also beyond MLDSA_POLYZ_PACKEDBYTES: they must not
+     * influence the result. */
+    randombytes((uint8_t *)test_poly->coeffs, sizeof(test_poly->coeffs));
+    if (i == 0)
+    {
+      memset(test_poly->coeffs, 0, MLDSA_POLYZ_PACKEDBYTES);
+    }
+    if (i == 1)
+    {
+      memset(test_poly->coeffs, 0xFF, MLDSA_POLYZ_PACKEDBYTES);
+    }
+    mld_polyz_unpack_c(ref_poly, (const uint8_t *)test_poly->coeffs);
+    mld_polyz_unpack_inplace(test_poly);
+
+    CHECK(memcmp(test_poly->coeffs, ref_poly->coeffs,
+                 sizeof(test_poly->coeffs)) == 0);
+  }
+
+  ret = 0;
+
+cleanup:
+  MLD_FREE(ref_poly, mld_poly, 1, NULL);
+  MLD_FREE(test_poly, mld_poly, 1, NULL);
+  return ret;
+}
+#endif /* !MLD_CONFIG_NO_SIGN_API */
+
+#if !defined(MLD_CONFIG_NO_SIGN_API)
 /* Test that eager and lazy polyvec init+get produce the same results */
 static int test_polyvec_lazy_eager(void)
 {
@@ -1511,6 +1557,7 @@ int main(void)
 
 #if !defined(MLD_CONFIG_NO_SIGN_API)
   CHECK(test_polyvec_lazy_eager() == 0);
+  CHECK(test_polyz_unpack_inplace() == 0);
 #endif
 
   /* Run backend unit tests */
