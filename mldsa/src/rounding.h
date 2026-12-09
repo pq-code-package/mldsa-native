@@ -89,10 +89,14 @@ __contract__(
   assigns(memory_slice(a1, sizeof(int32_t)))
   /* a0 = -MLDSA_GAMMA2 occurs exactly when a = MLDSA_Q - MLDSA_GAMMA2: the
    * border case of Decompose where a1 = (MLDSA_Q-1)/(2*MLDSA_GAMMA2) is
-   * wrapped to 0 and a0 = a - MLDSA_Q (@[FIPS204, Algorithm 36, Decompose]) */
+   * wrapped to 0 and a0 = a - MLDSA_Q (@[FIPS204, Algorithm 36, Decompose]).
+   * With the bounds, the last clause determines (a1, a0) uniquely: either
+   * a = a1 * 2 * MLDSA_GAMMA2 + a0 with -MLDSA_GAMMA2 < a0, or the border
+   * case. */
   ensures(*a0 >= -MLDSA_GAMMA2  && *a0 <= MLDSA_GAMMA2)
   ensures(*a1 >= 0 && *a1 < (MLDSA_Q-1)/(2*MLDSA_GAMMA2))
-  ensures((*a1 * 2 * MLDSA_GAMMA2 + *a0 - a) % MLDSA_Q == 0)
+  ensures((*a1 * 2 * MLDSA_GAMMA2 + *a0 == a && *a0 > -MLDSA_GAMMA2) ||
+          (*a1 == 0 && *a0 == a - MLDSA_Q))
 )
 {
   /*
