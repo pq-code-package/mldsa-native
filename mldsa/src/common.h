@@ -96,7 +96,7 @@
 /* On Apple platforms, we need to emit leading underscore
  * in front of assembly symbols. We thus introduce a separate
  * namespace wrapper for ASM symbols. */
-#if !defined(__APPLE__)
+#if !defined(MLD_SYS_APPLE)
 #define MLD_ASM_NAMESPACE(sym) MLD_NAMESPACE(sym)
 #else
 #define MLD_ASM_NAMESPACE(sym) MLD_CONCAT(_, MLD_NAMESPACE(sym))

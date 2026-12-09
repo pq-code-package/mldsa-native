@@ -33,7 +33,7 @@
  *   fall back to the standard C implementation.
  */
 #if defined(__ARM_FEATURE_SHA3) && \
-    (defined(__APPLE__) || defined(MLD_SYS_AARCH64_FAST_SHA3))
+    (defined(MLD_SYS_APPLE) || defined(MLD_SYS_AARCH64_FAST_SHA3))
 #include "x1_v84a.h"
 #elif !defined(MLD_SYS_AARCH64_SLOW_BARREL_SHIFTER)
 #include "x1_scalar.h"
@@ -65,7 +65,7 @@
  * For Apple-M cores (and other cores flagged via MLD_SYS_AARCH64_FAST_SHA3),
  * we use a plain implementation leveraging SHA3 instructions only.
  */
-#if defined(__APPLE__) || defined(MLD_SYS_AARCH64_FAST_SHA3)
+#if defined(MLD_SYS_APPLE) || defined(MLD_SYS_AARCH64_FAST_SHA3)
 #include "x2_v84a.h"
 #else
 #include "x4_v8a_v84a_scalar.h"
