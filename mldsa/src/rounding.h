@@ -56,7 +56,7 @@ __contract__(
   assigns(memory_slice(a1, sizeof(int32_t)))
   ensures(*a0 > -(MLD_2_POW_D/2) && *a0 <= (MLD_2_POW_D/2))
   ensures(*a1 >= 0 && *a1 <= (MLDSA_Q - 1) / MLD_2_POW_D)
-  ensures((*a1 * MLD_2_POW_D + *a0 - a) % MLDSA_Q == 0)
+  ensures(*a0 == a - *a1 * MLD_2_POW_D)
 )
 {
   *a1 = (a + (1 << (MLDSA_D - 1)) - 1) >> MLDSA_D;
