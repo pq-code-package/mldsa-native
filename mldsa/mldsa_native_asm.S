@@ -444,7 +444,12 @@
 #undef mld_yvec_scratch_lazy
 /* mldsa/src/rounding.h */
 #undef MLD_2_POW_D
+#undef MLD_DECOMPOSE_R
+#undef MLD_HIGHBITS
+#undef MLD_LOWBITS_POS
 #undef MLD_ROUNDING_H
+#undef MLD_USE_HINT_M
+#undef MLD_USE_HINT_SPEC
 #undef mld_decompose
 #undef mld_make_hint
 #undef mld_power2round
