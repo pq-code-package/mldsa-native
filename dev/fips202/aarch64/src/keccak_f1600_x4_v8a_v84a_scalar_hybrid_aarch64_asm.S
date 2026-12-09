@@ -35,7 +35,7 @@
 */
 
 #include "../../../../common.h"
-#if defined(MLD_SYS_AARCH64_NEON) && defined(__ARM_FEATURE_SHA3) && \
+#if defined(MLD_SYS_AARCH64_NEON) && defined(MLD_SYS_AARCH64_SHA3) && \
     defined(MLD_FIPS202_AARCH64_NEED_X4_V8A_V84A_SCALAR_HYBRID) && \
     !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)
 
@@ -2418,6 +2418,6 @@ mld_keccak_f1600_x4_v8a_v84a_scalar_hybrid_done:
 
 /* simpasm: footer-start */
 
-#endif /* MLD_SYS_AARCH64_NEON && __ARM_FEATURE_SHA3 && \
+#endif /* MLD_SYS_AARCH64_NEON && MLD_SYS_AARCH64_SHA3 && \
           MLD_FIPS202_AARCH64_NEED_X4_V8A_V84A_SCALAR_HYBRID && \
           !MLD_CONFIG_MULTILEVEL_NO_SHARED */
