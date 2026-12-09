@@ -49,7 +49,7 @@
 
 .text
 .balign 16
-#ifdef __APPLE__
+#ifdef MLD_SYS_APPLE
 .global _asm_call_stub_x86_64_sysv
 _asm_call_stub_x86_64_sysv:
 #else
