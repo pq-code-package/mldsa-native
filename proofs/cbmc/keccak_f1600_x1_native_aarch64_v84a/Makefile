@@ -11,7 +11,7 @@ HARNESS_FILE = keccak_f1600_x1_native_aarch64_v84a_harness
 # Litani dashboard. It can be human-readable and contain spaces if you wish.
 PROOF_UID = keccak_f1600_x1_native_aarch64_v84a
 
-DEFINES += -DMLD_CONFIG_USE_NATIVE_BACKEND_FIPS202 -DMLD_CONFIG_FIPS202_BACKEND_FILE="\"$(SRCDIR)/mldsa/src/fips202/native/aarch64/x1_v84a.h\"" -DMLD_CHECK_APIS -D__ARM_FEATURE_SHA3
+DEFINES += -DMLD_CONFIG_USE_NATIVE_BACKEND_FIPS202 -DMLD_CONFIG_FIPS202_BACKEND_FILE="\"$(SRCDIR)/mldsa/src/fips202/native/aarch64/x1_v84a.h\"" -DMLD_CHECK_APIS -DMLD_SYS_AARCH64_SHA3=
 INCLUDES +=
 
 REMOVE_FUNCTION_BODY +=

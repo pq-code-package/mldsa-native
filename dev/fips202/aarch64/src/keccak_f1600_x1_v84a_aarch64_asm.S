@@ -50,7 +50,7 @@
 //
 
 #include "../../../../common.h"
-#if defined(MLD_SYS_AARCH64_NEON) && defined(__ARM_FEATURE_SHA3) && \
+#if defined(MLD_SYS_AARCH64_NEON) && defined(MLD_SYS_AARCH64_SHA3) && \
     defined(MLD_FIPS202_AARCH64_NEED_X1_V84A) && \
     !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)
 
@@ -488,6 +488,6 @@ mld_keccak_f1600_x1_v84a_loop:
 
 /* simpasm: footer-start */
 
-#endif /* MLD_SYS_AARCH64_NEON && __ARM_FEATURE_SHA3 && \
+#endif /* MLD_SYS_AARCH64_NEON && MLD_SYS_AARCH64_SHA3 && \
           MLD_FIPS202_AARCH64_NEED_X1_V84A && !MLD_CONFIG_MULTILEVEL_NO_SHARED \
         */

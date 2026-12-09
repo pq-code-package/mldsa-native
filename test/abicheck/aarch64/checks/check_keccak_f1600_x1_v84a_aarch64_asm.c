@@ -15,7 +15,7 @@
 #include "../checks_aarch64_all.h"
 
 #if defined(MLD_SYS_AARCH64) && defined(MLD_SYS_AARCH64_NEON) && \
-    defined(__ARM_FEATURE_SHA3)
+    defined(MLD_SYS_AARCH64_SHA3)
 
 #include "../../../notrandombytes/notrandombytes.h"
 
@@ -80,4 +80,4 @@ int check_keccak_f1600_x1_v84a_aarch64_asm(void)
   return MLD_ABICHECK_PASSED;
 }
 
-#endif /* MLD_SYS_AARCH64 && MLD_SYS_AARCH64_NEON && __ARM_FEATURE_SHA3 */
+#endif /* MLD_SYS_AARCH64 && MLD_SYS_AARCH64_NEON && MLD_SYS_AARCH64_SHA3 */
