@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797092315315,
+  "lastUpdate": 1797092490892,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -966726,6 +966726,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 299581,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "dc29c507bb0d9bae4e6c64b8095dc0518f5c58d2",
+          "message": "CI: Use OQS_ENABLE_TEST_CONSTANT_TIME_VALGRIND for libOQS\n\nlibOQS replaced OQS_ENABLE_TEST_CONSTANT_TIME with\nOQS_ENABLE_TEST_CONSTANT_TIME_VALGRIND. With the old option, the\nlibOQS tests no longer classify or declassify secrets for Valgrind.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-12T14:00:08Z",
+          "tree_id": "e4c778c04119fd4e113a0e3eeb5b0cacfe716922",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/dc29c507bb0d9bae4e6c64b8095dc0518f5c58d2"
+        },
+        "date": 1797091533690,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 106932,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 349391,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 112114,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 184967,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 573532,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 183319,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 301048,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 728896,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 299599,
             "unit": "cycles"
           }
         ]
