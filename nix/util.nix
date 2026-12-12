@@ -2,7 +2,7 @@
 # Copyright (c) The mldsa-native project authors
 # SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
 
-{ pkgs, cbmc, bitwuzla, cvc5, z3 }:
+{ pkgs, pkgs-unstable, cbmc, bitwuzla, cvc5, z3 }:
 rec {
   glibc-join = p: p.buildPackages.symlinkJoin {
     name = "glibc-join";
@@ -115,7 +115,7 @@ rec {
   };
 
   valgrind_varlat = pkgs.callPackage ./valgrind { };
-  hol_light' = pkgs.callPackage ./hol_light { };
+  hol_light' = pkgs-unstable.callPackage ./hol_light { };
   hol_server = pkgs.callPackage ./hol_light/hol_server.nix { inherit hol_light'; };
   s2n_bignum = pkgs.callPackage ./s2n_bignum { };
   hol_trace = pkgs.callPackage ./hol_trace { inherit hol_light' s2n_bignum; };
