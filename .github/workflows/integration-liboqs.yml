@@ -49,7 +49,7 @@ jobs:
           packages: 'cmake python3-jinja2 python3-tabulate python3-git python3-pytest valgrind'
       - uses: ./.github/actions/setup-oqs
         with:
-          commit: '8c41c854d7fdd423a672ebc94976e4b7992b392f' # main (2026-11-02)
+          commit: 'b1cbbb105ca2e1822ccbf8e981cd7a966ec23244' # main (2026-12-11)
           gh_token: ${{ secrets.GITHUB_TOKEN }}
           repository: 'open-quantum-safe/liboqs'
       - name: Apply patch
