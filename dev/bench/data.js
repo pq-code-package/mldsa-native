@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797073980721,
+  "lastUpdate": 1797073992821,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1028427,6 +1028427,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 309172,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "594f0facfa849a8c2e9484dd0faf7f1076be6f98",
+          "message": "FIPS202: Add MLD_SYS_AARCH64_SHA3\n\nNative Keccak selection, assembly, and ABI checks need to know\nwhether the compiler can emit SHA3 instructions for little-endian\nAArch64. Big-endian AArch64 compilers can advertise SHA3 even though\nthese kernels are unavailable there.\n\nDefine MLD_SYS_AARCH64_SHA3 in sys.h when both MLD_SYS_AARCH64 and\n__ARM_FEATURE_SHA3 are set. Use it in profile and assembly guards and\nin ABI generation. Preserve the existing NEON guards and runtime\ncapability checks.\n\nThe three CBMC harnesses select specific SHA3 profiles to check their\nC contracts. Define the macro with an empty replacement in each\nharness to match sys.h on a SHA3-enabled host.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-12T08:56:36Z",
+          "tree_id": "1e8437d3409eb59e841350d443403e5a96a599a3",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/594f0facfa849a8c2e9484dd0faf7f1076be6f98"
+        },
+        "date": 1797073984987,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 105590,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 389357,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 114902,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 186179,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 632485,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 186659,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 296542,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 800429,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 309087,
             "unit": "cycles"
           }
         ]
