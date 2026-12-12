@@ -22,7 +22,7 @@
       perSystem = { config, pkgs, system, ... }:
         let
           pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-          util = pkgs.callPackage ./nix/util.nix { };
+          util = pkgs.callPackage ./nix/util.nix { inherit pkgs-unstable; };
           # TODO: take isabelle from pkgs again once it builds in nixpkgs 26.11
           inherit (import ./nix/legacy { inherit system; }) isabelle;
           holLightToolchain = builtins.attrValues {
