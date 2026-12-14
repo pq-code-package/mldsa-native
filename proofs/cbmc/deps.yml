@@ -1427,10 +1427,10 @@ intt_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/aarch64_zetas.c
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -1459,10 +1459,10 @@ intt_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/aarch64_zetas.c
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -1491,10 +1491,10 @@ intt_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/aarch64_zetas.c
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -1523,7 +1523,7 @@ intt_native_rv32im_fastmul/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -1559,7 +1559,7 @@ intt_native_rv32im_fastmul/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -1595,7 +1595,7 @@ intt_native_rv32im_fastmul/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -1631,7 +1631,7 @@ intt_native_rv32im_slowmul/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -1667,7 +1667,7 @@ intt_native_rv32im_slowmul/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -1703,7 +1703,7 @@ intt_native_rv32im_slowmul/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -1739,11 +1739,11 @@ intt_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -1772,11 +1772,11 @@ intt_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -1805,11 +1805,11 @@ intt_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -2047,9 +2047,9 @@ keccak_f1600_x1_native_aarch64/44:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x1_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2068,9 +2068,9 @@ keccak_f1600_x1_native_aarch64/65:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x1_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2089,9 +2089,9 @@ keccak_f1600_x1_native_aarch64/87:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x1_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2110,9 +2110,9 @@ keccak_f1600_x1_native_aarch64_v84a/44:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x1_v84a.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2131,9 +2131,9 @@ keccak_f1600_x1_native_aarch64_v84a/65:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x1_v84a.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2152,9 +2152,9 @@ keccak_f1600_x1_native_aarch64_v84a/87:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x1_v84a.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2172,7 +2172,7 @@ keccak_f1600_x1_native_avx512/44:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2197,7 +2197,7 @@ keccak_f1600_x1_native_avx512/65:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2222,7 +2222,7 @@ keccak_f1600_x1_native_avx512/87:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2248,9 +2248,9 @@ keccak_f1600_x4_native_aarch64_v84a/44:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x2_v84a.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2269,9 +2269,9 @@ keccak_f1600_x4_native_aarch64_v84a/65:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x2_v84a.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2290,9 +2290,9 @@ keccak_f1600_x4_native_aarch64_v84a/87:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x2_v84a.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2311,9 +2311,9 @@ keccak_f1600_x4_native_aarch64_v8a_scalar_hybrid/44:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x4_v8a_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2332,9 +2332,9 @@ keccak_f1600_x4_native_aarch64_v8a_scalar_hybrid/65:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x4_v8a_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2353,9 +2353,9 @@ keccak_f1600_x4_native_aarch64_v8a_scalar_hybrid/87:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x4_v8a_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2374,9 +2374,9 @@ keccak_f1600_x4_native_aarch64_v8a_v84a_scalar_hybrid/44:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x4_v8a_v84a_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2395,9 +2395,9 @@ keccak_f1600_x4_native_aarch64_v8a_v84a_scalar_hybrid/65:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x4_v8a_v84a_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2416,9 +2416,9 @@ keccak_f1600_x4_native_aarch64_v8a_v84a_scalar_hybrid/87:
   - mldsa/src/common.h
   - mldsa/src/context.h
   - mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mldsa/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mldsa/src/fips202/native/aarch64/x4_v8a_v84a_scalar.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2436,7 +2436,7 @@ keccak_f1600_x4_native_avx2/44:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x4_avx2.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2457,7 +2457,7 @@ keccak_f1600_x4_native_avx2/65:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x4_avx2.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2478,7 +2478,7 @@ keccak_f1600_x4_native_avx2/87:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x4_avx2.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2499,7 +2499,7 @@ keccak_f1600_x4_native_avx512/44:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x4_avx512.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2524,7 +2524,7 @@ keccak_f1600_x4_native_avx512/65:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x4_avx512.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2549,7 +2549,7 @@ keccak_f1600_x4_native_avx512/87:
   - mldsa/src/cbmc.h
   - mldsa/src/common.h
   - mldsa/src/context.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/fips202/native/x86_64/keccak_f1600_x4_avx512.h
   - mldsa/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mldsa/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -3072,7 +3072,7 @@ keccakf1600_permute_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3094,7 +3094,7 @@ keccakf1600_permute_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3116,7 +3116,7 @@ keccakf1600_permute_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3378,7 +3378,7 @@ keccakf1600x4_extract_bytes_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3400,7 +3400,7 @@ keccakf1600x4_extract_bytes_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3422,7 +3422,7 @@ keccakf1600x4_extract_bytes_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3504,7 +3504,7 @@ keccakf1600x4_permute_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3526,7 +3526,7 @@ keccakf1600x4_permute_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3548,7 +3548,7 @@ keccakf1600x4_permute_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3690,7 +3690,7 @@ keccakf1600x4_xor_bytes_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3712,7 +3712,7 @@ keccakf1600x4_xor_bytes_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3734,7 +3734,7 @@ keccakf1600x4_xor_bytes_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/keccakf1600.c
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/fips202/native/api.h
+  - mldsa/src/fips202/native/backend_fips202_api.h
   - mldsa/src/params.h
   - mldsa/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -4094,10 +4094,10 @@ ntt_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/aarch64_zetas.c
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -4126,10 +4126,10 @@ ntt_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/aarch64_zetas.c
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -4158,10 +4158,10 @@ ntt_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/aarch64_zetas.c
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -4190,7 +4190,7 @@ ntt_native_rv32im_fastmul/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -4226,7 +4226,7 @@ ntt_native_rv32im_fastmul/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -4262,7 +4262,7 @@ ntt_native_rv32im_fastmul/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -4298,7 +4298,7 @@ ntt_native_rv32im_slowmul/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -4334,7 +4334,7 @@ ntt_native_rv32im_slowmul/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -4370,7 +4370,7 @@ ntt_native_rv32im_slowmul/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/native/rv32im/src/rv32im_zetas.c
@@ -4406,11 +4406,11 @@ ntt_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -4439,11 +4439,11 @@ ntt_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -4472,11 +4472,11 @@ ntt_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -4502,10 +4502,10 @@ nttunpack_native_x86_64/44:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -4532,10 +4532,10 @@ nttunpack_native_x86_64/65:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -4562,10 +4562,10 @@ nttunpack_native_x86_64/87:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -4916,9 +4916,9 @@ pointwise_acc_native_aarch64/44:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -4945,9 +4945,9 @@ pointwise_acc_native_aarch64/65:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -4974,9 +4974,9 @@ pointwise_acc_native_aarch64/87:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -5003,11 +5003,11 @@ pointwise_acc_native_x86_64/44:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -5034,11 +5034,11 @@ pointwise_acc_native_x86_64/65:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -5065,11 +5065,11 @@ pointwise_acc_native_x86_64/87:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -5099,9 +5099,9 @@ pointwise_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5130,9 +5130,9 @@ pointwise_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5161,9 +5161,9 @@ pointwise_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5192,7 +5192,7 @@ pointwise_native_rv32im_fastmul/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/params.h
@@ -5227,7 +5227,7 @@ pointwise_native_rv32im_fastmul/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/params.h
@@ -5262,7 +5262,7 @@ pointwise_native_rv32im_fastmul/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/fastmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/params.h
@@ -5297,7 +5297,7 @@ pointwise_native_rv32im_slowmul/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/params.h
@@ -5332,7 +5332,7 @@ pointwise_native_rv32im_slowmul/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/params.h
@@ -5367,7 +5367,7 @@ pointwise_native_rv32im_slowmul/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/native/rv32im/slowmul.h
   - mldsa/src/native/rv32im/src/arith_native_rv32im.h
   - mldsa/src/params.h
@@ -5402,11 +5402,11 @@ pointwise_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5435,11 +5435,11 @@ pointwise_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5468,11 +5468,11 @@ pointwise_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.c
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.c
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5753,7 +5753,7 @@ poly_caddq_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5783,7 +5783,7 @@ poly_caddq_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5813,7 +5813,7 @@ poly_caddq_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5843,9 +5843,9 @@ poly_caddq_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5874,9 +5874,9 @@ poly_caddq_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5905,9 +5905,9 @@ poly_caddq_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5936,10 +5936,10 @@ poly_caddq_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -5968,10 +5968,10 @@ poly_caddq_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6000,10 +6000,10 @@ poly_caddq_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6290,7 +6290,7 @@ poly_chknorm_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6321,7 +6321,7 @@ poly_chknorm_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6352,7 +6352,7 @@ poly_chknorm_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6383,9 +6383,9 @@ poly_chknorm_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6414,9 +6414,9 @@ poly_chknorm_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6445,9 +6445,9 @@ poly_chknorm_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6476,10 +6476,10 @@ poly_chknorm_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6508,10 +6508,10 @@ poly_chknorm_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6540,10 +6540,10 @@ poly_chknorm_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -6656,9 +6656,9 @@ poly_decompose_32_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6687,9 +6687,9 @@ poly_decompose_32_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6718,9 +6718,9 @@ poly_decompose_32_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6749,9 +6749,9 @@ poly_decompose_88_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6780,9 +6780,9 @@ poly_decompose_88_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6811,9 +6811,9 @@ poly_decompose_88_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6926,7 +6926,7 @@ poly_decompose_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6956,7 +6956,7 @@ poly_decompose_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -6986,7 +6986,7 @@ poly_decompose_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -7016,10 +7016,10 @@ poly_decompose_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -7048,10 +7048,10 @@ poly_decompose_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -7080,10 +7080,10 @@ poly_decompose_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -7280,7 +7280,7 @@ poly_invntt_tomont_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7310,7 +7310,7 @@ poly_invntt_tomont_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7340,7 +7340,7 @@ poly_invntt_tomont_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7538,7 +7538,7 @@ poly_ntt_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7568,7 +7568,7 @@ poly_ntt_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7598,7 +7598,7 @@ poly_ntt_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7703,7 +7703,7 @@ poly_permute_bitrev_to_custom_optional_native/44:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -7731,7 +7731,7 @@ poly_permute_bitrev_to_custom_optional_native/65:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -7759,7 +7759,7 @@ poly_permute_bitrev_to_custom_optional_native/87:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -7958,7 +7958,7 @@ poly_pointwise_montgomery_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -7988,7 +7988,7 @@ poly_pointwise_montgomery_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -8018,7 +8018,7 @@ poly_pointwise_montgomery_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -9149,7 +9149,7 @@ poly_use_hint_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9179,7 +9179,7 @@ poly_use_hint_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9209,7 +9209,7 @@ poly_use_hint_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9239,9 +9239,9 @@ poly_use_hint_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9270,9 +9270,9 @@ poly_use_hint_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9301,9 +9301,9 @@ poly_use_hint_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9332,10 +9332,10 @@ poly_use_hint_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9364,10 +9364,10 @@ poly_use_hint_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -9396,10 +9396,10 @@ poly_use_hint_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -11177,7 +11177,7 @@ polyvecl_pointwise_acc_montgomery_native/44:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -11205,7 +11205,7 @@ polyvecl_pointwise_acc_montgomery_native/65:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -11233,7 +11233,7 @@ polyvecl_pointwise_acc_montgomery_native/87:
   - mldsa/src/context.h
   - mldsa/src/ct.h
   - mldsa/src/debug.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.h
@@ -12254,10 +12254,10 @@ polyz_unpack_17_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
   - mldsa/src/native/aarch64/src/polyz_unpack_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12286,10 +12286,10 @@ polyz_unpack_17_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
   - mldsa/src/native/aarch64/src/polyz_unpack_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12318,10 +12318,10 @@ polyz_unpack_17_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
   - mldsa/src/native/aarch64/src/polyz_unpack_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12350,10 +12350,10 @@ polyz_unpack_19_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
   - mldsa/src/native/aarch64/src/polyz_unpack_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12382,10 +12382,10 @@ polyz_unpack_19_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
   - mldsa/src/native/aarch64/src/polyz_unpack_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12414,10 +12414,10 @@ polyz_unpack_19_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
   - mldsa/src/native/aarch64/src/polyz_unpack_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12530,7 +12530,7 @@ polyz_unpack_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12560,7 +12560,7 @@ polyz_unpack_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12590,7 +12590,7 @@ polyz_unpack_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12620,10 +12620,10 @@ polyz_unpack_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12652,10 +12652,10 @@ polyz_unpack_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -12684,10 +12684,10 @@ polyz_unpack_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13151,7 +13151,7 @@ rej_eta_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13181,7 +13181,7 @@ rej_eta_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13211,7 +13211,7 @@ rej_eta_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13409,9 +13409,9 @@ rej_uniform_eta_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13440,9 +13440,9 @@ rej_uniform_eta_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13471,9 +13471,9 @@ rej_uniform_eta_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13502,10 +13502,10 @@ rej_uniform_eta_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13534,10 +13534,10 @@ rej_uniform_eta_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13566,10 +13566,10 @@ rej_uniform_eta_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.h
   - mldsa/src/poly_kl.c
@@ -13598,7 +13598,7 @@ rej_uniform_native/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13628,7 +13628,7 @@ rej_uniform_native/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13658,7 +13658,7 @@ rej_uniform_native/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13688,10 +13688,10 @@ rej_uniform_native_aarch64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/aarch64/src/rej_uniform_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/aarch64/src/rej_uniform_table_aarch64.c
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13720,10 +13720,10 @@ rej_uniform_native_aarch64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/aarch64/src/rej_uniform_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/aarch64/src/rej_uniform_table_aarch64.c
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13752,10 +13752,10 @@ rej_uniform_native_aarch64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/aarch64/meta.h
+  - mldsa/src/native/aarch64/backend_aarch64.h
   - mldsa/src/native/aarch64/src/arith_native_aarch64.h
-  - mldsa/src/native/aarch64/src/rej_uniform_table.c
-  - mldsa/src/native/api.h
+  - mldsa/src/native/aarch64/src/rej_uniform_table_aarch64.c
+  - mldsa/src/native/backend_api.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13784,10 +13784,10 @@ rej_uniform_native_x86_64/44:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13816,10 +13816,10 @@ rej_uniform_native_x86_64/65:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h
@@ -13848,10 +13848,10 @@ rej_uniform_native_x86_64/87:
   - mldsa/src/fips202/fips202.h
   - mldsa/src/fips202/fips202x4.h
   - mldsa/src/fips202/keccakf1600.h
-  - mldsa/src/native/api.h
-  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/backend_api.h
+  - mldsa/src/native/x86_64/backend_x86_64.h
   - mldsa/src/native/x86_64/src/arith_native_x86_64.h
-  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/native/x86_64/src/consts_avx2.h
   - mldsa/src/params.h
   - mldsa/src/poly.c
   - mldsa/src/poly.h

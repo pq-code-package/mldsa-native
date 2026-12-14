@@ -15,7 +15,7 @@
 #define MLD_USE_NATIVE_FIPS202_X4
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_fips202_api.h"
 #include "src/fips202_native_x86_64.h"
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_keccak_f1600_x4_native(uint64_t *state)

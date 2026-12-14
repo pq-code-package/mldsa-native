@@ -56,7 +56,7 @@ implementations:
   sources: integration/liboqs/config_x86_64.h integration/liboqs/fips202_glue.h integration/liboqs/fips202x4_glue.h
     integration/liboqs/sig_glue.c mldsa/mldsa_native.h mldsa/src/capability.h mldsa/src/cbmc.h
     mldsa/src/common.h mldsa/src/context.h mldsa/src/ct.c mldsa/src/ct.h mldsa/src/debug.c
-    mldsa/src/debug.h mldsa/src/native/api.h mldsa/src/native/meta.h mldsa/src/packing.c
+    mldsa/src/debug.h mldsa/src/native/backend.h mldsa/src/native/backend_api.h mldsa/src/packing.c
     mldsa/src/packing.h mldsa/src/params.h mldsa/src/poly.c mldsa/src/poly.h mldsa/src/poly_kl.c
     mldsa/src/poly_kl.h mldsa/src/polyvec.c mldsa/src/polyvec.h mldsa/src/polyvec_lazy.c
     mldsa/src/polyvec_lazy.h mldsa/src/randombytes.h mldsa/src/reduce.h mldsa/src/rounding.h
@@ -86,7 +86,7 @@ implementations:
   sources: integration/liboqs/config_aarch64.h integration/liboqs/fips202_glue.h integration/liboqs/fips202x4_glue.h
     integration/liboqs/sig_glue.c mldsa/mldsa_native.h mldsa/src/capability.h mldsa/src/cbmc.h
     mldsa/src/common.h mldsa/src/context.h mldsa/src/ct.c mldsa/src/ct.h mldsa/src/debug.c
-    mldsa/src/debug.h mldsa/src/native/api.h mldsa/src/native/meta.h mldsa/src/packing.c
+    mldsa/src/debug.h mldsa/src/native/backend.h mldsa/src/native/backend_api.h mldsa/src/packing.c
     mldsa/src/packing.h mldsa/src/params.h mldsa/src/poly.c mldsa/src/poly.h mldsa/src/poly_kl.c
     mldsa/src/poly_kl.h mldsa/src/polyvec.c mldsa/src/polyvec.h mldsa/src/polyvec_lazy.c
     mldsa/src/polyvec_lazy.h mldsa/src/randombytes.h mldsa/src/reduce.h mldsa/src/rounding.h

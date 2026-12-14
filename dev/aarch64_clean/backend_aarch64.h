@@ -32,7 +32,7 @@
 
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_aarch64.h"
 
 MLD_MUST_CHECK_RETURN_VALUE

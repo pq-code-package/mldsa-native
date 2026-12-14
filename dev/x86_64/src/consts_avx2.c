@@ -14,7 +14,7 @@
 #if defined(MLD_ARITH_BACKEND_X86_64_DEFAULT) && \
     !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)
 
-#include "consts.h"
+#include "consts_avx2.h"
 
 /*
  * Table of zeta values used in the AVX2 forward and inverse NTT

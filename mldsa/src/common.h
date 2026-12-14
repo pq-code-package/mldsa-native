@@ -175,7 +175,7 @@
  * Keep this _after_ the inclusion of the backend; otherwise,
  * the sanity checks won't have an effect. */
 #if defined(MLD_CHECK_APIS) && !defined(__ASSEMBLER__)
-#include "native/api.h"
+#include "native/backend_api.h"
 #endif
 #endif /* MLD_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
@@ -187,7 +187,7 @@
  * Keep this _after_ the inclusion of the backend; otherwise,
  * the sanity checks won't have an effect. */
 #if defined(MLD_CHECK_APIS) && !defined(__ASSEMBLER__)
-#include "fips202/native/api.h"
+#include "fips202/native/backend_fips202_api.h"
 #endif
 #endif /* MLD_CONFIG_USE_NATIVE_BACKEND_FIPS202 */
 

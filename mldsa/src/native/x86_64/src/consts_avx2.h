@@ -9,8 +9,8 @@
  *          Do not modify it directly.
  */
 
-#ifndef MLD_NATIVE_X86_64_SRC_CONSTS_H
-#define MLD_NATIVE_X86_64_SRC_CONSTS_H
+#ifndef MLD_NATIVE_X86_64_SRC_CONSTS_AVX2_H
+#define MLD_NATIVE_X86_64_SRC_CONSTS_AVX2_H
 #include "../../../common.h"
 #define MLD_AVX2_BACKEND_DATA_OFFSET_8XQ 0
 #define MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV 8
@@ -24,4 +24,4 @@
 MLD_INTERNAL_DATA_DECLARATION const int32_t mld_qdata[624];
 #endif
 
-#endif /* !MLD_NATIVE_X86_64_SRC_CONSTS_H */
+#endif /* !MLD_NATIVE_X86_64_SRC_CONSTS_AVX2_H */

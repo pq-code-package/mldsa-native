@@ -7,7 +7,7 @@
 #define MLD_FIPS202_CUSTOM_TINY_SHA3_H
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_fips202_api.h"
 #include "src/sha3.h"
 /* Replace (single) Keccak-F1600 by tiny-SHA3's */
 #define MLD_USE_NATIVE_FIPS202_X1

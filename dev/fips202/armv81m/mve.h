@@ -17,7 +17,7 @@
 #define MLD_FIPS202_ARMV81M_NEED_X4
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_fips202_api.h"
 #include "src/fips202_native_armv81m.h"
 
 /*

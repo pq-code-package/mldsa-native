@@ -10,16 +10,16 @@ HARNESS_FILE = ntt_native_x86_64_harness
 # Litani dashboard. It can be human-readable and contain spaces if you wish.
 PROOF_UID = ntt_native_x86_64
 
-# We need to set MLD_CHECK_APIS as otherwise mldsa/src/native/api.h won't be
+# We need to set MLD_CHECK_APIS as otherwise mldsa/src/native/backend_api.h won't be
 # included, which contains the CBMC specifications.
-DEFINES += -DMLD_CONFIG_USE_NATIVE_BACKEND_ARITH -DMLD_CONFIG_ARITH_BACKEND_FILE="\"$(SRCDIR)/mldsa/src/native/x86_64/meta.h\"" -DMLD_CHECK_APIS
+DEFINES += -DMLD_CONFIG_USE_NATIVE_BACKEND_ARITH -DMLD_CONFIG_ARITH_BACKEND_FILE="\"$(SRCDIR)/mldsa/src/native/x86_64/backend_x86_64.h\"" -DMLD_CHECK_APIS
 INCLUDES +=
 
 REMOVE_FUNCTION_BODY +=
 UNWINDSET +=
 
 PROOF_SOURCES += $(PROOFDIR)/$(HARNESS_FILE).c
-PROJECT_SOURCES += $(SRCDIR)/mldsa/src/poly.c $(SRCDIR)/mldsa/src/native/x86_64/src/consts.c
+PROJECT_SOURCES += $(SRCDIR)/mldsa/src/poly.c $(SRCDIR)/mldsa/src/native/x86_64/src/consts_avx2.c
 
 CHECK_FUNCTION_CONTRACTS=mld_ntt_native
 USE_FUNCTION_CONTRACTS=mld_ntt_avx2_asm
