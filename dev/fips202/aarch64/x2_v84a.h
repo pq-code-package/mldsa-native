@@ -17,7 +17,7 @@
 #define MLD_FIPS202_AARCH64_NEED_X2_V84A
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_fips202_api.h"
 #include "src/fips202_native_aarch64.h"
 
 MLD_MUST_CHECK_RETURN_VALUE

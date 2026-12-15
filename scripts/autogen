@@ -1271,9 +1271,9 @@ def gen_aarch64_rej_uniform_table():
         yield "#endif"
         yield ""
 
-    update_file("dev/aarch64_opt/src/rej_uniform_table.c", "\n".join(gen()))
+    update_file("dev/aarch64_opt/src/rej_uniform_table_aarch64.c", "\n".join(gen()))
 
-    update_file("dev/aarch64_clean/src/rej_uniform_table.c", "\n".join(gen()))
+    update_file("dev/aarch64_clean/src/rej_uniform_table_aarch64.c", "\n".join(gen()))
 
 
 def gen_aarch64_polyz_unpack_indices(bit_width):
@@ -1466,7 +1466,7 @@ def gen_avx2_rej_uniform_table():
         yield "#endif"
         yield ""
 
-    update_file("dev/x86_64/src/rej_uniform_table.c", "\n".join(gen()))
+    update_file("dev/x86_64/src/rej_uniform_table_avx2.c", "\n".join(gen()))
 
 
 def gen_avx2_hol_light_rej_uniform_table():
@@ -1618,7 +1618,7 @@ def gen_aarch64_keccak_constants_c_file():
         yield ""
 
     update_file(
-        "dev/fips202/aarch64/src/keccakf1600_round_constants.c",
+        "dev/fips202/aarch64/src/keccakf1600_round_constants_aarch64.c",
         "\n".join(gen_c()),
         force_format=True,
     )
@@ -1872,7 +1872,7 @@ def gen_avx2_zeta_file():
         yield "#if defined(MLD_ARITH_BACKEND_X86_64_DEFAULT) && \\"
         yield "    !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)"
         yield ""
-        yield '#include "consts.h"'
+        yield '#include "consts_avx2.h"'
         yield ""
         yield "/*"
         yield " * Table of zeta values used in the AVX2 forward and inverse NTT"
@@ -1907,8 +1907,8 @@ def gen_avx2_zeta_file():
         yield "#endif"
         yield ""
 
-    update_file("dev/x86_64/src/consts.c", "\n".join(gen_c()))
-    update_file("dev/x86_64/src/consts.h", "\n".join(gen_h()))
+    update_file("dev/x86_64/src/consts_avx2.c", "\n".join(gen_c()))
+    update_file("dev/x86_64/src/consts_avx2.h", "\n".join(gen_h()))
 
 
 def get_c_source_files(main_only=False, core_only=False, strip_mldsa=False):
@@ -3408,18 +3408,18 @@ def synchronize_backends(
     if delete is False:
         # We may switch the AArch64 arithmetic backend, so adjust the metadata file
         update_via_copy(
-            f"dev/aarch64_{ty}/meta.h",
-            "mldsa/src/native/aarch64/meta.h",
+            f"dev/aarch64_{ty}/backend_aarch64.h",
+            "mldsa/src/native/aarch64/backend_aarch64.h",
             transform=lambda c: adjust_header_guard_for_filename(
-                c, "mldsa/src/native/aarch64/meta.h"
+                c, "mldsa/src/native/aarch64/backend_aarch64.h"
             ),
         )
 
         update_via_copy(
-            "dev/x86_64/meta.h",
-            "mldsa/src/native/x86_64/meta.h",
+            "dev/x86_64/backend_x86_64.h",
+            "mldsa/src/native/x86_64/backend_x86_64.h",
             transform=lambda c: adjust_header_guard_for_filename(
-                c, "mldsa/src/native/x86_64/meta.h"
+                c, "mldsa/src/native/x86_64/backend_x86_64.h"
             ),
         )
 

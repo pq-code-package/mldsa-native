@@ -46,7 +46,7 @@
     !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)
 /* simpasm: header-end */
 
-#include "consts.h"
+#include "consts_avx2.h"
 
 .macro shuffle8 r0, r1, r2, r3
 vperm2i128 $0x20,%ymm\r1,%ymm\r0,%ymm\r2

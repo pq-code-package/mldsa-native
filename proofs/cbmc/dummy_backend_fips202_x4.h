@@ -11,6 +11,6 @@
 #define MLD_USE_NATIVE_FIPS202_X4_XOR_BYTES
 #define MLD_USE_NATIVE_FIPS202_X4_EXTRACT_BYTES
 
-#include "../../mldsa/src/fips202/native/api.h"
+#include "../../mldsa/src/fips202/native/backend_fips202_api.h"
 
 #endif /* !MLD_DUMMY_FIPS202X4_BACKEND_H */

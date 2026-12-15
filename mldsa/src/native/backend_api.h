@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLD_NATIVE_API_H
-#define MLD_NATIVE_API_H
+#ifndef MLD_NATIVE_BACKEND_API_H
+#define MLD_NATIVE_BACKEND_API_H
 /*
  * Native arithmetic interface
  *
@@ -606,4 +606,4 @@ __contract__(
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLDSA_L == 7 */
 #endif /* MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7 */
 
-#endif /* !MLD_NATIVE_API_H */
+#endif /* !MLD_NATIVE_BACKEND_API_H */

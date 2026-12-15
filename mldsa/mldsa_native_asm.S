@@ -622,18 +622,18 @@
 #endif /* !MLD_CONFIG_FIPS202_CUSTOM_HEADER */
 
 #if defined(MLD_CONFIG_USE_NATIVE_BACKEND_FIPS202)
-/* mldsa/src/fips202/native/api.h */
-#undef MLD_FIPS202_NATIVE_API_H
+/* mldsa/src/fips202/native/backend_fips202.h */
+#undef MLD_FIPS202_NATIVE_BACKEND_FIPS202_H
+/* mldsa/src/fips202/native/backend_fips202_api.h */
+#undef MLD_FIPS202_NATIVE_BACKEND_FIPS202_API_H
 #undef MLD_NATIVE_FUNC_FALLBACK
 #undef MLD_NATIVE_FUNC_SUCCESS
-/* mldsa/src/fips202/native/auto.h */
-#undef MLD_FIPS202_NATIVE_AUTO_H
 #if defined(MLD_SYS_AARCH64)
 /*
  * Undefine macros from native code (FIPS202, AArch64)
  */
-/* mldsa/src/fips202/native/aarch64/auto.h */
-#undef MLD_FIPS202_NATIVE_AARCH64_AUTO_H
+/* mldsa/src/fips202/native/aarch64/backend_fips202_aarch64.h */
+#undef MLD_FIPS202_NATIVE_AARCH64_BACKEND_FIPS202_AARCH64_H
 /* mldsa/src/fips202/native/aarch64/src/fips202_native_aarch64.h */
 #undef MLD_FIPS202_NATIVE_AARCH64_SRC_FIPS202_NATIVE_AARCH64_H
 #undef mld_keccak_f1600_x1_scalar_aarch64_asm
@@ -667,8 +667,8 @@
 /*
  * Undefine macros from native code (FIPS202, x86_64)
  */
-/* mldsa/src/fips202/native/x86_64/auto.h */
-#undef MLD_FIPS202_NATIVE_X86_64_AUTO_H
+/* mldsa/src/fips202/native/x86_64/backend_fips202_x86_64.h */
+#undef MLD_FIPS202_NATIVE_X86_64_BACKEND_FIPS202_X86_64_H
 /* mldsa/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h */
 #undef MLD_FIPS202_NATIVE_X86_64_KECCAK_F1600_X1_AVX512_H
 #undef MLD_FIPS202_X86_64_NEED_X1_AVX512
@@ -711,23 +711,23 @@
 #endif /* MLD_SYS_ARMV81M_MVE */
 #endif /* MLD_CONFIG_USE_NATIVE_BACKEND_FIPS202 */
 #if defined(MLD_CONFIG_USE_NATIVE_BACKEND_ARITH)
-/* mldsa/src/native/api.h */
+/* mldsa/src/native/backend.h */
+#undef MLD_NATIVE_BACKEND_H
+/* mldsa/src/native/backend_api.h */
 #undef MLD_FQMUL_BOUND
 #undef MLD_INTT_BOUND
-#undef MLD_NATIVE_API_H
+#undef MLD_NATIVE_BACKEND_API_H
 #undef MLD_NATIVE_FUNC_FALLBACK
 #undef MLD_NATIVE_FUNC_SUCCESS
 #undef MLD_NTT_BOUND
 #undef MLD_REDUCE32_RANGE_MAX
-/* mldsa/src/native/meta.h */
-#undef MLD_NATIVE_META_H
 #if defined(MLD_SYS_AARCH64)
 /*
  * Undefine macros from native code (Arith, AArch64)
  */
-/* mldsa/src/native/aarch64/meta.h */
+/* mldsa/src/native/aarch64/backend_aarch64.h */
 #undef MLD_ARITH_BACKEND_AARCH64
-#undef MLD_NATIVE_AARCH64_META_H
+#undef MLD_NATIVE_AARCH64_BACKEND_AARCH64_H
 #undef MLD_USE_NATIVE_INTT
 #undef MLD_USE_NATIVE_NTT
 #undef MLD_USE_NATIVE_POINTWISE_MONTGOMERY
@@ -779,9 +779,9 @@
 /*
  * Undefine macros from native code (Arith, X86_64)
  */
-/* mldsa/src/native/x86_64/meta.h */
+/* mldsa/src/native/x86_64/backend_x86_64.h */
 #undef MLD_ARITH_BACKEND_X86_64_DEFAULT
-#undef MLD_NATIVE_X86_64_META_H
+#undef MLD_NATIVE_X86_64_BACKEND_X86_64_H
 #undef MLD_USE_NATIVE_INTT
 #undef MLD_USE_NATIVE_NTT
 #undef MLD_USE_NATIVE_NTT_CUSTOM_ORDER
@@ -824,14 +824,14 @@
 #undef mld_rej_uniform_eta2_avx2_asm
 #undef mld_rej_uniform_eta4_avx2_asm
 #undef mld_rej_uniform_table
-/* mldsa/src/native/x86_64/src/consts.h */
+/* mldsa/src/native/x86_64/src/consts_avx2.h */
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV_QINV
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XQ
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV
-#undef MLD_NATIVE_X86_64_SRC_CONSTS_H
+#undef MLD_NATIVE_X86_64_SRC_CONSTS_AVX2_H
 #undef mld_qdata
 #endif /* MLD_SYS_X86_64 */
 #if defined(MLD_SYS_RISCV32)

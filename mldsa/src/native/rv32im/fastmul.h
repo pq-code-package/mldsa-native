@@ -14,7 +14,7 @@
 /*
  * Arithmetic backend for the RISC-V RV32-IM ISA and the ILP32, ILP32F, and
  * ILP32D family of ABIs. This is the default arithmetic backend selected by
- * mldsa/src/native/meta.h on RV32IM targets.
+ * mldsa/src/native/backend.h on RV32IM targets.
  *
  * This profile uses an RV32M low multiply for the Barrett `t*q` step in the
  * forward and inverse NTT wrappers.
@@ -40,7 +40,7 @@
 #define MLD_RV32IM_NEED_FASTMUL
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_rv32im.h"
 
 MLD_MUST_CHECK_RETURN_VALUE

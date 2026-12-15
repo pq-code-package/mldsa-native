@@ -4,10 +4,14 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLD_NATIVE_AARCH64_META_H
-#define MLD_NATIVE_AARCH64_META_H
+#ifndef MLD_NATIVE_X86_64_BACKEND_X86_64_H
+#define MLD_NATIVE_X86_64_BACKEND_X86_64_H
 
-/* Set of primitives that this backend replaces */
+/* Identifier for this backend so that source and assembly files
+ * in the build can be appropriately guarded. */
+#define MLD_ARITH_BACKEND_X86_64_DEFAULT
+
+#define MLD_USE_NATIVE_NTT_CUSTOM_ORDER
 #define MLD_USE_NATIVE_NTT
 #define MLD_USE_NATIVE_INTT
 #define MLD_USE_NATIVE_REJ_UNIFORM
@@ -26,36 +30,39 @@
 #define MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5
 #define MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7
 
-/* Identifier for this backend so that source and assembly files
- * in the build can be appropriately guarded. */
-#define MLD_ARITH_BACKEND_AARCH64
-
-
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
-#include "src/arith_native_aarch64.h"
+#include "../../common.h"
+#include "../backend_api.h"
+#include "src/arith_native_x86_64.h"
+
+static MLD_INLINE void mld_poly_permute_bitrev_to_custom(int32_t data[MLDSA_N])
+{
+  if (mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
+  {
+    mld_nttunpack_avx2_asm(data);
+  }
+}
 
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_ntt_native(int32_t data[MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_ntt_aarch64_asm(data, mld_aarch64_ntt_zetas_layer123456,
-                      mld_aarch64_ntt_zetas_layer78);
+
+  mld_ntt_avx2_asm(data, mld_qdata);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_intt_native(int32_t data[MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_intt_aarch64_asm(data, mld_aarch64_intt_zetas_layer78,
-                       mld_aarch64_intt_zetas_layer123456);
+  mld_invntt_avx2_asm(data, mld_qdata);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 
@@ -64,15 +71,15 @@ static MLD_INLINE int mld_rej_uniform_native(int32_t *r, unsigned len,
                                              const uint8_t *buf,
                                              unsigned buflen)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON) || len != MLDSA_N ||
-      buflen % 24 != 0)
+  /* AVX2 implementation assumes specific buffer lengths */
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2) || len != MLDSA_N ||
+      buflen != MLD_AVX2_REJ_UNIFORM_BUFLEN)
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
 
-  /* Safety: outlen is at most MLDSA_N, hence, this cast is safe. */
-  return (int)mld_rej_uniform_aarch64_asm(r, buf, buflen,
-                                          mld_rej_uniform_table);
+  /* Safety: outlen is at most MLDSA_N and, hence, this cast is safe. */
+  return (int)mld_rej_uniform_avx2_asm(r, buf, mld_rej_uniform_table);
 }
 
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API)
@@ -82,13 +89,14 @@ static MLD_INLINE int mld_rej_uniform_eta2_native(int32_t *r, unsigned len,
                                                   const uint8_t *buf,
                                                   unsigned buflen)
 {
-  uint64_t outlen;
-  /* AArch64 implementation assumes specific buffer lengths */
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON) || len != MLDSA_N ||
-      buflen != MLD_AARCH64_REJ_UNIFORM_ETA2_BUFLEN)
+  unsigned int outlen;
+  /* AVX2 implementation assumes specific buffer lengths */
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2) || len != MLDSA_N ||
+      buflen != MLD_AVX2_REJ_UNIFORM_ETA2_BUFLEN)
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
+
   /* Constant time: Inputs and outputs to this function are secret.
    * It is safe to leak which coefficients are accepted/rejected.
    * The assembly implementation must not leak any other information about the
@@ -98,8 +106,7 @@ static MLD_INLINE int mld_rej_uniform_eta2_native(int32_t *r, unsigned len,
    * We declassify prior the input data and mark the outputs as secret.
    */
   MLD_CT_TESTING_DECLASSIFY(buf, buflen);
-  outlen = mld_rej_uniform_eta2_aarch64_asm(r, buf, buflen,
-                                            mld_rej_uniform_eta_table);
+  outlen = mld_rej_uniform_eta2_avx2_asm(r, buf, mld_rej_uniform_table);
   MLD_CT_TESTING_SECRET(r, sizeof(int32_t) * outlen);
   /* Safety: outlen is at most MLDSA_N and, hence, this cast is safe. */
   return (int)outlen;
@@ -112,13 +119,14 @@ static MLD_INLINE int mld_rej_uniform_eta4_native(int32_t *r, unsigned len,
                                                   const uint8_t *buf,
                                                   unsigned buflen)
 {
-  uint64_t outlen;
-  /* AArch64 implementation assumes specific buffer lengths */
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON) || len != MLDSA_N ||
-      buflen != MLD_AARCH64_REJ_UNIFORM_ETA4_BUFLEN)
+  unsigned int outlen;
+  /* AVX2 implementation assumes specific buffer lengths */
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2) || len != MLDSA_N ||
+      buflen != MLD_AVX2_REJ_UNIFORM_ETA4_BUFLEN)
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
+
   /* Constant time: Inputs and outputs to this function are secret.
    * It is safe to leak which coefficients are accepted/rejected.
    * The assembly implementation must not leak any other information about the
@@ -128,8 +136,7 @@ static MLD_INLINE int mld_rej_uniform_eta4_native(int32_t *r, unsigned len,
    * We declassify prior the input data and mark the outputs as secret.
    */
   MLD_CT_TESTING_DECLASSIFY(buf, buflen);
-  outlen = mld_rej_uniform_eta4_aarch64_asm(r, buf, buflen,
-                                            mld_rej_uniform_eta_table);
+  outlen = mld_rej_uniform_eta4_avx2_asm(r, buf, mld_rej_uniform_table);
   MLD_CT_TESTING_SECRET(r, sizeof(int32_t) * outlen);
   /* Safety: outlen is at most MLDSA_N and, hence, this cast is safe. */
   return (int)outlen;
@@ -143,11 +150,11 @@ static MLD_INLINE int mld_rej_uniform_eta4_native(int32_t *r, unsigned len,
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_decompose_32_native(int32_t *a1, int32_t *a0)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_poly_decompose_32_aarch64_asm(a1, a0);
+  mld_poly_decompose_32_avx2_asm(a1, a0);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLD_CONFIG_PARAMETER_SET == 65 \
@@ -157,11 +164,11 @@ static MLD_INLINE int mld_poly_decompose_32_native(int32_t *a1, int32_t *a0)
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_decompose_88_native(int32_t *a1, int32_t *a0)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_poly_decompose_88_aarch64_asm(a1, a0);
+  mld_poly_decompose_88_avx2_asm(a1, a0);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLD_CONFIG_PARAMETER_SET == 44 \
@@ -171,11 +178,11 @@ static MLD_INLINE int mld_poly_decompose_88_native(int32_t *a1, int32_t *a0)
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_caddq_native(int32_t a[MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_poly_caddq_aarch64_asm(a);
+  mld_poly_caddq_avx2_asm(a);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 
@@ -185,11 +192,11 @@ static MLD_INLINE int mld_poly_caddq_native(int32_t a[MLDSA_N])
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_use_hint_32_native(int32_t *a, const int32_t *h)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_poly_use_hint_32_aarch64_asm(a, h);
+  mld_poly_use_hint_32_avx2_asm(a, h);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLD_CONFIG_PARAMETER_SET == 65 \
@@ -199,11 +206,11 @@ static MLD_INLINE int mld_poly_use_hint_32_native(int32_t *a, const int32_t *h)
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_use_hint_88_native(int32_t *a, const int32_t *h)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_poly_use_hint_88_aarch64_asm(a, h);
+  mld_poly_use_hint_88_avx2_asm(a, h);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLD_CONFIG_PARAMETER_SET == 44 \
@@ -213,23 +220,23 @@ static MLD_INLINE int mld_poly_use_hint_88_native(int32_t *a, const int32_t *h)
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_chknorm_native(const int32_t *a, int32_t B)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  return mld_poly_chknorm_aarch64_asm(a, B);
+  return mld_poly_chknorm_avx2_asm(a, B);
 }
 
 #if !defined(MLD_CONFIG_NO_SIGN_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
 #if defined(MLD_CONFIG_MULTILEVEL_WITH_SHARED) || MLD_CONFIG_PARAMETER_SET == 44
 MLD_MUST_CHECK_RETURN_VALUE
-static MLD_INLINE int mld_polyz_unpack_17_native(int32_t *r, const uint8_t *buf)
+static MLD_INLINE int mld_polyz_unpack_17_native(int32_t *r, const uint8_t *a)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_polyz_unpack_17_aarch64_asm(r, buf, mld_polyz_unpack_17_indices);
+  mld_polyz_unpack_17_avx2_asm(r, a);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLD_CONFIG_PARAMETER_SET == 44 \
@@ -238,13 +245,13 @@ static MLD_INLINE int mld_polyz_unpack_17_native(int32_t *r, const uint8_t *buf)
 #if defined(MLD_CONFIG_MULTILEVEL_WITH_SHARED) || \
     (MLD_CONFIG_PARAMETER_SET == 65 || MLD_CONFIG_PARAMETER_SET == 87)
 MLD_MUST_CHECK_RETURN_VALUE
-static MLD_INLINE int mld_polyz_unpack_19_native(int32_t *r, const uint8_t *buf)
+static MLD_INLINE int mld_polyz_unpack_19_native(int32_t *r, const uint8_t *a)
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_polyz_unpack_19_aarch64_asm(r, buf, mld_polyz_unpack_19_indices);
+  mld_polyz_unpack_19_avx2_asm(r, a);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLD_CONFIG_PARAMETER_SET == 65 \
@@ -257,11 +264,11 @@ MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_poly_pointwise_montgomery_native(
     int32_t a[MLDSA_N], const int32_t b[MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_poly_pointwise_montgomery_aarch64_asm(a, b);
+  mld_pointwise_avx2_asm(a, b, mld_qdata);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
@@ -273,11 +280,11 @@ static MLD_INLINE int mld_polyvecl_pointwise_acc_montgomery_l4_native(
     int32_t w[MLDSA_N], const int32_t u[4][MLDSA_N],
     const int32_t v[4][MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_polyvecl_pointwise_acc_montgomery_l4_aarch64_asm(w, u, v);
+  mld_pointwise_acc_l4_avx2_asm(w, u, v, mld_qdata);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLDSA_L == 4 */
@@ -288,11 +295,11 @@ static MLD_INLINE int mld_polyvecl_pointwise_acc_montgomery_l5_native(
     int32_t w[MLDSA_N], const int32_t u[5][MLDSA_N],
     const int32_t v[5][MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_polyvecl_pointwise_acc_montgomery_l5_aarch64_asm(w, u, v);
+  mld_pointwise_acc_l5_avx2_asm(w, u, v, mld_qdata);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLDSA_L == 5 */
@@ -303,14 +310,15 @@ static MLD_INLINE int mld_polyvecl_pointwise_acc_montgomery_l7_native(
     int32_t w[MLDSA_N], const int32_t u[7][MLDSA_N],
     const int32_t v[7][MLDSA_N])
 {
-  if (!mld_sys_check_capability(MLD_SYS_CAP_AARCH64_NEON))
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
   {
     return MLD_NATIVE_FUNC_FALLBACK;
   }
-  mld_polyvecl_pointwise_acc_montgomery_l7_aarch64_asm(w, u, v);
+  mld_pointwise_acc_l7_avx2_asm(w, u, v, mld_qdata);
   return MLD_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLD_CONFIG_MULTILEVEL_WITH_SHARED || MLDSA_L == 7 */
 
 #endif /* !__ASSEMBLER__ */
-#endif /* !MLD_NATIVE_AARCH64_META_H */
+
+#endif /* !MLD_NATIVE_X86_64_BACKEND_X86_64_H */
