@@ -240,6 +240,7 @@ __contract__(
   assigns(memory_slice(a0, sizeof(mld_poly)))
   ensures(array_bound(a0->coeffs, 0, MLDSA_N, -(MLD_2_POW_D/2)+1, (MLD_2_POW_D/2)+1))
   ensures(array_bound(a1->coeffs, 0, MLDSA_N, 0, ((MLDSA_Q - 1) / MLD_2_POW_D) + 1))
+  ensures(forall(k2, 0, MLDSA_N, a1->coeffs[k2] * MLD_2_POW_D + a0->coeffs[k2] == old(*a).coeffs[k2]))
 );
 #endif /* !MLD_CONFIG_NO_KEYPAIR_API */
 
