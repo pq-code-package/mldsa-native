@@ -132,6 +132,7 @@ void mld_poly_sub(mld_poly *r, const mld_poly *b)
     invariant(i <= MLDSA_N)
     invariant(array_bound(r->coeffs, 0, i, INT32_MIN, MLD_REDUCE32_DOMAIN_MAX))
     invariant(forall(k0, i, MLDSA_N, r->coeffs[k0] == loop_entry(*r).coeffs[k0]))
+    invariant(forall(k1, 0, i, r->coeffs[k1] == loop_entry(*r).coeffs[k1] - b->coeffs[k1]))
     decreases(MLDSA_N - i)
   )
   {
