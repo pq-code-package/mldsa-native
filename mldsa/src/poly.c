@@ -155,6 +155,7 @@ void mld_poly_shiftl(mld_poly *a)
     invariant(i <= MLDSA_N)
     invariant(array_bound(a->coeffs, 0, i, 0, MLDSA_Q))
     invariant(forall(k0, i, MLDSA_N, a->coeffs[k0] == loop_entry(*a).coeffs[k0]))
+    invariant(forall(k1, 0, i, a->coeffs[k1] == loop_entry(*a).coeffs[k1] * (1 << MLDSA_D)))
     decreases(MLDSA_N - i))
   {
     /* Reference: uses a left shift by MLDSA_D which is undefined behaviour in
