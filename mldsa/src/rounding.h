@@ -56,7 +56,7 @@ __contract__(
   assigns(memory_slice(a1, sizeof(int32_t)))
   ensures(*a0 > -(MLD_2_POW_D/2) && *a0 <= (MLD_2_POW_D/2))
   ensures(*a1 >= 0 && *a1 <= (MLDSA_Q - 1) / MLD_2_POW_D)
-  ensures((*a1 * MLD_2_POW_D + *a0 - a) % MLDSA_Q == 0)
+  ensures(*a0 == a - *a1 * MLD_2_POW_D)
 )
 {
   *a1 = (a + (1 << (MLDSA_D - 1)) - 1) >> MLDSA_D;
@@ -89,10 +89,14 @@ __contract__(
   assigns(memory_slice(a1, sizeof(int32_t)))
   /* a0 = -MLDSA_GAMMA2 occurs exactly when a = MLDSA_Q - MLDSA_GAMMA2: the
    * border case of Decompose where a1 = (MLDSA_Q-1)/(2*MLDSA_GAMMA2) is
-   * wrapped to 0 and a0 = a - MLDSA_Q (@[FIPS204, Algorithm 36, Decompose]) */
+   * wrapped to 0 and a0 = a - MLDSA_Q (@[FIPS204, Algorithm 36, Decompose]).
+   * With the bounds, the last clause determines (a1, a0) uniquely: either
+   * a = a1 * 2 * MLDSA_GAMMA2 + a0 with -MLDSA_GAMMA2 < a0, or the border
+   * case. */
   ensures(*a0 >= -MLDSA_GAMMA2  && *a0 <= MLDSA_GAMMA2)
   ensures(*a1 >= 0 && *a1 < (MLDSA_Q-1)/(2*MLDSA_GAMMA2))
-  ensures((*a1 * 2 * MLDSA_GAMMA2 + *a0 - a) % MLDSA_Q == 0)
+  ensures((*a1 * 2 * MLDSA_GAMMA2 + *a0 == a && *a0 > -MLDSA_GAMMA2) ||
+          (*a1 == 0 && *a0 == a - MLDSA_Q))
 )
 {
   /*
@@ -214,6 +218,28 @@ __contract__(
   return 0;
 }
 
+/*
+ * Exact result of @[FIPS204, Algorithm 40, UseHint], for the contract of
+ * mld_use_hint. For 0 <= a < MLDSA_Q, with r0 = a mod+- (2*MLDSA_GAMMA2) as
+ * in @[FIPS204, Algorithm 36, Decompose]:
+ * - MLD_DECOMPOSE_R(a) = (a - r0) / (2*MLDSA_GAMMA2); this equals
+ *   MLD_USE_HINT_M = (MLDSA_Q-1)/(2*MLDSA_GAMMA2) only in the border case,
+ * - MLD_HIGHBITS(a) is HighBits(a) (@[FIPS204, Algorithm 37, HighBits]),
+ * - MLD_LOWBITS_POS(a) is LowBits(a) > 0 (@[FIPS204, Algorithm 38, LowBits]).
+ */
+#define MLD_USE_HINT_M ((MLDSA_Q - 1) / (2 * MLDSA_GAMMA2))
+#define MLD_DECOMPOSE_R(a) (((a) + MLDSA_GAMMA2 - 1) / (2 * MLDSA_GAMMA2))
+#define MLD_HIGHBITS(a) (MLD_DECOMPOSE_R(a) % MLD_USE_HINT_M)
+#define MLD_LOWBITS_POS(a)                \
+  (MLD_DECOMPOSE_R(a) < MLD_USE_HINT_M && \
+   (a) - MLD_DECOMPOSE_R(a) * 2 * MLDSA_GAMMA2 > 0)
+#define MLD_USE_HINT_SPEC(a, hint)                     \
+  ((hint) == 0                                         \
+       ? MLD_HIGHBITS(a)                               \
+       : (MLD_LOWBITS_POS(a)                           \
+              ? (MLD_HIGHBITS(a) + 1) % MLD_USE_HINT_M \
+              : (MLD_HIGHBITS(a) + MLD_USE_HINT_M - 1) % MLD_USE_HINT_M))
+
 /**
  * Correct high bits according to hint.
  *
@@ -230,6 +256,7 @@ __contract__(
   requires(hint >= 0 && hint <= 1)
   requires(a >= 0 && a < MLDSA_Q)
   ensures(return_value >= 0 && return_value < (MLDSA_Q-1)/(2*MLDSA_GAMMA2))
+  ensures(return_value == MLD_USE_HINT_SPEC(a, hint))
 )
 {
   int32_t a0, a1;
