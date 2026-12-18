@@ -149,19 +149,28 @@ for how to build one on top of this crate, using the traits of the `signature` c
 
 No. If you need the PCT of FIPS 140-3 after key generation, you need to run it yourself.
 
-### How much stack does it need?
+### Can I reduce RAM usage for embedded systems?
 
-Signing needs the most: the buffers of the C code take about 45 kB for ML-DSA-44, 70 kB for ML-DSA-65 and 110 kB for ML-DSA-87.
-Setting `CFLAGS="-DMLD_CONFIG_REDUCE_RAM"` reduces them to 10 to 15 kB, at the cost of speed.
+Yes. By default, the C code keeps large buffers on the stack for speed. To use much less stack, at the cost of speed, set
+`--cfg mldsa_native_reduce_ram`, for example in `.cargo/config.toml`:
+
+```toml
+[build]
+rustflags = ["--cfg", "mldsa_native_reduce_ram"]
+```
+
+See the `MLD_TOTAL_ALLOC_*` constants in [mldsa_native.h](https://github.com/pq-code-package/mldsa-native/blob/main/mldsa/mldsa_native.h)
+for the size of these buffers per parameter set and operation.
 
 ### Can I configure the C build?
 
-Yes. Set `CC` and `CFLAGS` to select the C compiler and its flags. In addition, there are two `--cfg` options, which
+Yes. Set `CC` and `CFLAGS` to select the C compiler and its flags. In addition, there are three `--cfg` options, which
 most applications do not need:
 
 | Option | Effect |
 | --- | --- |
 | `--cfg mldsa_native_no_asm` | Build the C code without inline assembly |
+| `--cfg mldsa_native_reduce_ram` | Use less stack; slower |
 | `--cfg mldsa_native_serial_fips202` | Run one Keccak computation at a time instead of four; may be slower |
 
 Set them through `RUSTFLAGS` or `.cargo/config.toml`, for example:

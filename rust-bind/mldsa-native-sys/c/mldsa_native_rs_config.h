@@ -45,6 +45,7 @@
  *   - MLD_CONFIG_NO_VERIFY_API
  *   - MLD_CONFIG_NO_RANDOMIZED_API
  *   - MLD_CONFIG_CUSTOM_ZEROIZE
+ *   - MLD_CONFIG_REDUCE_RAM
  *   - MLD_CONFIG_INTERNAL_API_QUALIFIER
  *   - MLD_CONFIG_NO_ASM
  *   - MLD_CONFIG_SERIAL_FIPS202_ONLY
@@ -323,7 +324,10 @@
  * relaxed performance requirements.
  *
  */
-/* #define MLD_CONFIG_REDUCE_RAM */
+#if defined(RUST_BIND_CONFIG_REDUCE_RAM)
+#define MLD_CONFIG_REDUCE_RAM
+#endif
+
 /******************************************************************************
  *
  * Build-only configuration options
