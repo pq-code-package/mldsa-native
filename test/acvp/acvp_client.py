@@ -27,6 +27,9 @@ exec_prefix = exec_prefix.split(" ") if exec_prefix != "" else []
 # Number of test cases to run concurrently; set from --jobs.
 jobs = 1
 
+# Path of the ACVP binary for parameter set {level}; set from --binary.
+binary = "./test/build/mldsa{level}/bin/acvp_mldsa{level}"
+
 
 def download_file(url, dest, token):
     """Fetch url to dest via the authenticated contents API, retrying on failure.
@@ -150,7 +153,7 @@ def loadAcvpData(prompt, expectedResults):
 
 def detect_supported_modes():
     """Run acvp_mldsa44 --info to detect which modes are supported."""
-    acvp_bin = "./test/build/mldsa44/bin/acvp_mldsa44"
+    acvp_bin = binary.format(level=44)
     acvp_call = exec_prefix + [acvp_bin, "--info"]
     try:
         result = subprocess.run(acvp_call, encoding="utf-8", capture_output=True)
@@ -223,9 +226,7 @@ def get_acvp_binary(tg):
         "ML-DSA-87": 87,
     }
     level = parameterSetToLevel[tg["parameterSet"]]
-    basedir = f"./test/build/mldsa{level}/bin"
-    acvp_bin = f"acvp_mldsa{level}"
-    return f"{basedir}/{acvp_bin}"
+    return binary.format(level=level)
 
 
 def run_keyGen_test(tg, tc):
@@ -316,6 +317,19 @@ def seed_key_format(tg, tc):
     # keyFormat 'seed' cases need keyGen to expand the key into the private key.
     if tg.get("keyFormat") == "seed":
         return "seed key format requires the keyGen API"
+    return None
+
+
+def prehash_interface(tg, tc):
+    if tg.get("preHash") == "preHash":
+        return "HashML-DSA excluded by --no-prehash"
+    return None
+
+
+def internal_interface(tg, tc):
+    # Cases with an external mu also use the external ML-DSA API.
+    if tg.get("signatureInterface") == "internal" and not tg["externalMu"]:
+        return "internal interface excluded by --no-internal"
     return None
 
 
@@ -610,7 +624,15 @@ def runTest(data, output):
     info(f"ALL GOOD! ({cases} cases in {time.time() - start:.1f}s)")
 
 
-def test(prompt, expected, output, version, supported_modes, skip_unsupported=False):
+def test(
+    prompt,
+    expected,
+    output,
+    version,
+    supported_modes,
+    skip_unsupported=False,
+    excluded=(),
+):
     assert prompt is not None or output is None, (
         "cannot produce output if there is no input"
     )
@@ -637,6 +659,11 @@ def test(prompt, expected, output, version, supported_modes, skip_unsupported=Fa
         if seed_reasons:
             summary = ", ".join(sorted(set(seed_reasons)))
             info(f"Skipping {len(seed_reasons)} test case(s): {summary}")
+
+    for should_drop in excluded:
+        reasons = filter_test_cases(data, should_drop)
+        if reasons:
+            info(f"Skipping {len(reasons)} test case(s): {reasons[0]}")
 
     reasons = filter_test_cases(data, unsupported_hash)
     if reasons:
@@ -685,6 +712,17 @@ parser.add_argument(
     help="Skip sigVer tests",
 )
 parser.add_argument(
+    "--no-prehash",
+    action="store_true",
+    help="Skip HashML-DSA test cases",
+)
+parser.add_argument(
+    "--no-internal",
+    action="store_true",
+    help="Skip test cases that sign or verify a message through the internal "
+    "interface; those with an external mu still run",
+)
+parser.add_argument(
     "--auto-detect",
     action="store_true",
     default=True,
@@ -703,8 +741,15 @@ parser.add_argument(
     help="Skip test cases whose hash algorithm is unavailable in this Python's "
     "hashlib (e.g. SHA2-512/224, SHA2-512/256) instead of failing",
 )
+parser.add_argument(
+    "--binary",
+    default=binary,
+    help="Path of the ACVP binary, with {level} for the parameter set "
+    "(default: %(default)s)",
+)
 args = parser.parse_args()
 jobs = args.jobs
+binary = args.binary
 
 # Determine supported modes
 if args.auto_detect and args.prompt is None:
@@ -721,6 +766,12 @@ if args.no_sign:
 if args.no_verify:
     supported_modes.discard("sigVer")
 
+excluded = []
+if args.no_prehash:
+    excluded.append(prehash_interface)
+if args.no_internal:
+    excluded.append(internal_interface)
+
 if args.prompt is None:
     print(f"Using ACVP test vectors version {args.version}", file=sys.stderr)
 
@@ -736,4 +787,5 @@ test(
     args.version,
     supported_modes,
     args.skip_unsupported,
+    excluded,
 )
