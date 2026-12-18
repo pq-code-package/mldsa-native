@@ -20,6 +20,9 @@ from pathlib import Path
 exec_prefix = os.environ.get("EXEC_WRAPPER", "")
 exec_prefix = exec_prefix.split(" ") if exec_prefix != "" else []
 
+# Path of the Wycheproof binary for parameter set {level}; set from --binary.
+binary = "./test/build/mldsa{level}/bin/wycheproof_mldsa{level}"
+
 # Pinned to a specific commit (2026-10-12).
 WYCHEPROOF_COMMIT = "7a325932231bd7a724c791c8b0d65ea4d6d2f435"
 WYCHEPROOF_BASE_URL = (
@@ -155,13 +158,12 @@ def download_wycheproof_files(data_dir):
 
 
 def get_binary(level):
-    basedir = f"./test/build/mldsa{level}/bin"
-    return f"{basedir}/wycheproof_mldsa{level}"
+    return binary.format(level=level)
 
 
 def detect_supported_modes():
     """Run wycheproof_mldsa44 --info to detect which modes are supported."""
-    wycheproof_bin = "./test/build/mldsa44/bin/wycheproof_mldsa44"
+    wycheproof_bin = get_binary(44)
     wycheproof_call = exec_prefix + [wycheproof_bin, "--info"]
     try:
         result = subprocess.run(wycheproof_call, encoding="utf-8", capture_output=True)
@@ -479,7 +481,14 @@ parser.add_argument(
     default=True,
     help="Auto-detect supported modes by running wycheproof_mldsa44 --info (default: True)",
 )
+parser.add_argument(
+    "--binary",
+    default=binary,
+    help="Path of the Wycheproof binary, with {level} for the parameter set "
+    "(default: %(default)s)",
+)
 args = parser.parse_args()
+binary = args.binary
 
 # Determine supported modes
 if args.auto_detect and args.file is None:
