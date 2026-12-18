@@ -737,6 +737,11 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
           #endif /* RUST_BIND_CONFIG_NO_ASM */
+      MLD_CONFIG_REDUCE_RAM:
+        content: |
+          #if defined(RUST_BIND_CONFIG_REDUCE_RAM)
+          #define MLD_CONFIG_REDUCE_RAM
+          #endif
       MLD_CONFIG_INTERNAL_API_QUALIFIER: static
       MLD_CONFIG_NO_ASM:
         content: |

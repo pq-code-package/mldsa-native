@@ -17,6 +17,7 @@ lists the features and how to choose them.
 | Features `mldsa44`, `mldsa65`, `mldsa87` | Parameter sets to build (default: all three) |
 | Features `keygen`, `sign`, `verify` | Operations to build (default: all three) |
 | `--cfg mldsa_native_no_asm` | No inline assembly in the C code |
+| `--cfg mldsa_native_reduce_ram` | Sets `MLD_CONFIG_REDUCE_RAM` |
 | `--cfg mldsa_native_serial_fips202` | Sets `MLD_CONFIG_SERIAL_FIPS202_ONLY` |
 
 The build fails without at least one parameter set and one operation. The
