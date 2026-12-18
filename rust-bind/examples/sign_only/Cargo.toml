@@ -1,0 +1,13 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "example-sign-only"
+edition.workspace = true
+
+[dependencies]
+# ML-DSA-87 signing only.
+mldsa-native = { path = "../../mldsa-native", default-features = false, features = ["mldsa87", "sign"] }
+# The random bytes come from the operating system and are cleared after use.
+getrandom = "0.4"
+zeroize.workspace = true
