@@ -202,6 +202,12 @@ contracts and loop invariants from the code; they will be ignored unless `CBMC` 
 
 Yes. mldsa-native supports all three ML-DSA security levels (ML-DSA-44, ML-DSA-65, ML-DSA-87) as defined in FIPS 204. The security level is a compile-time parameter configured by setting `MLD_CONFIG_PARAMETER_SET=44/65/87` in [mldsa_native_config.h](mldsa/mldsa_native_config.h).
 
+### Can I use mldsa-native from Rust?
+
+Yes. [rust-bind](rust-bind) contains the `mldsa-native` crate, a safe, allocation-free `no_std` binding of the deterministic API,
+and the `mldsa-native-sys` crate, which builds the C code. The Rust API is not yet stable. See the [crate README](rust-bind/mldsa-native/README.md) for usage and
+configuration.
+
 ### Can I reduce RAM usage for embedded systems?
 
 Yes. mldsa-native provides a compile-time option `MLD_CONFIG_REDUCE_RAM` that reduces RAM usage. This trades memory for performance. See the `MLD_TOTAL_ALLOC_*` constants in [mldsa_native.h](mldsa/mldsa_native.h) for memory usage per parameter set and operation.
