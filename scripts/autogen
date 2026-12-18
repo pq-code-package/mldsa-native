@@ -4518,6 +4518,89 @@ def gen_test_config(config_path, config_spec, default_config_content):
     update_file(config_path, content)
 
 
+def gen_rust_test_vectors():
+    """Generate the test vectors of the Rust bindings.
+
+    These are the vectors of the C tests, taken from
+    test/test_vectors/expected_test_vectors_multilevel.h, without those of
+    HashML-DSA, which the bindings do not provide.
+    """
+    header = read_file("test/test_vectors/expected_test_vectors_multilevel.h")
+    arrays = {
+        name: bytes(int(b, 16) for b in re.findall(r"0x([0-9a-fA-F]{2})", body))
+        for name, body in re.findall(
+            r"static const uint8_t test_vector_(\w+)\[\d+\]\s*=\s*\{([^}]*)\}",
+            header,
+        )
+    }
+    strings = dict(
+        re.findall(
+            r'^#define TEST_VECTOR_(MSG|CTX)\s+(?:\\\n\s*)?"([^"\\]*)"$', header, re.M
+        )
+    )
+    if "static const uint8_t test_vector_mu[64] = {0};" not in header:
+        raise ValueError("test_vector_mu is not all zeros")
+    description = re.search(
+        r"^/\*\n( \* Generated with:\n.*?) \*/$", header, re.M | re.S
+    )
+
+    def rust_array(comment, name, data, indent):
+        yield f"{indent}/// {comment}"
+        yield f"{indent}pub const {name}: [u8; {len(data)}] = ["
+        for i in range(0, len(data), 12):
+            chunk = data[i : i + 12]
+            yield f"{indent}    " + " ".join(f"0x{b:02x}," for b in chunk)
+        yield f"{indent}];"
+
+    def gen():
+        yield "// Copyright (c) The mldsa-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mldsa-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "// The test vectors of the mldsa-native C tests, from"
+        yield "// test/test_vectors/expected_test_vectors_multilevel.h of the"
+        yield "// mldsa-native repository. notrandombytes is the deterministic"
+        yield "// randombytes() of test/notrandombytes/ there."
+        yield ""
+        for line in description.group(1).splitlines():
+            yield f"//{line.removeprefix(' *')}"
+        yield ""
+        yield "/// message"
+        yield f'pub const MSG: &[u8] = b"{strings["MSG"]}";'
+        yield "/// context string"
+        yield f'pub const CTX: &[u8] = b"{strings["CTX"]}";'
+        yield from rust_array(
+            "keygen seed and signing rnd (first 32 bytes of a fresh notrandombytes stream)",
+            "RND",
+            arrays["rnd"],
+            "",
+        )
+        yield "/// message representative for SIG_EXTMU"
+        yield "pub const MU: [u8; 64] = [0; 64];"
+        for lvl in [44, 65, 87]:
+            yield ""
+            yield f"/// ML-DSA-{lvl}"
+            yield f"pub mod mldsa{lvl} {{"
+            yield from rust_array("public key", "PK", arrays[f"pk_{lvl}"], "    ")
+            yield from rust_array("secret key", "SK", arrays[f"sk_{lvl}"], "    ")
+            yield from rust_array(
+                "signature of MSG with CTX", "SIG", arrays[f"sig_{lvl}"], "    "
+            )
+            yield from rust_array(
+                "signature of MU", "SIG_EXTMU", arrays[f"sig_extmu_{lvl}"], "    "
+            )
+            yield "}"
+        yield ""
+
+    update_file(
+        "rust-bind/mldsa-native/tests/data/test_vectors.rs",
+        "\n".join(gen()),
+    )
+
+
 def gen_rust_sys_declarations():
     """Generate the declarations of the Rust sys crate from mldsa_native.h.
 
@@ -5707,6 +5790,7 @@ def _main():
             lambda: gen_test_vectors(args.test_vectors_msg, args.test_vectors_ctx),
             args.test_vectors,
         ),
+        ("Generate Rust test vectors", gen_rust_test_vectors),
         ("Generate ABI checker tests", gen_abicheck),
         ("Check macro typos", check_macro_typos),
         ("Generate preprocessor comments", gen_preprocessor_comments),
@@ -5716,7 +5800,12 @@ def _main():
 
     # When --test-vectors is set, only run test vector generation + formatting
     if args.test_vectors:
-        steps = [s for s in steps if s[0] in ("Generate test vectors", "Format files")]
+        steps = [
+            s
+            for s in steps
+            if s[0]
+            in ("Generate test vectors", "Generate Rust test vectors", "Format files")
+        ]
 
     global _progress, _main_task
     with Progress(
