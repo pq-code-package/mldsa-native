@@ -26,6 +26,8 @@ manifest instead:
 cargo run --manifest-path examples/signature_trait/Cargo.toml
 ```
 
+`scripts/tests examples -l <name>` runs any of them by directory name.
+
 The examples that need random bytes take them from the operating system
 through the `getrandom` crate. `sign_only` and `verify_only` cannot generate
 keys, so they import a secret key, or a public key and a signature, from the
