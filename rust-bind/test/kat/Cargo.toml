@@ -1,0 +1,46 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# The KAT binaries, one per parameter set. Each prints the same bytes as
+# test/src/gen_KAT.c of the mldsa-native repository, whose SHA-256 is
+# kat-sha256 in META.yml there. META.py there checks it; both are
+# symlinked in rust-bind/.
+[package]
+name = "kat-mldsa"
+edition.workspace = true
+# Keeps clippy to suggestions that Rust 1.85 supports.
+rust-version.workspace = true
+publish = false
+
+[features]
+default = ["mldsa44", "mldsa65", "mldsa87", "keygen", "sign", "verify"]
+
+mldsa44 = ["mldsa-native/mldsa44"]
+mldsa65 = ["mldsa-native/mldsa65"]
+mldsa87 = ["mldsa-native/mldsa87"]
+
+keygen = ["mldsa-native/keygen"]
+sign = ["mldsa-native/sign"]
+verify = ["mldsa-native/verify"]
+
+[dependencies]
+mldsa-native = { path = "../../mldsa-native", default-features = false }
+
+[lib]
+test = false
+doctest = false
+
+[[bin]]
+name = "gen_kat_mldsa44"
+required-features = ["mldsa44"]
+test = false
+
+[[bin]]
+name = "gen_kat_mldsa65"
+required-features = ["mldsa65"]
+test = false
+
+[[bin]]
+name = "gen_kat_mldsa87"
+required-features = ["mldsa87"]
+test = false
