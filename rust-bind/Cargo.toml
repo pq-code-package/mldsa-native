@@ -3,6 +3,17 @@
 
 [workspace]
 members = [
+    "examples/*",
+    "mldsa-native",
+    "mldsa-native-sys",
+]
+# signature_trait is its own workspace, so that the crates it needs only for the
+# example stay out of Cargo.lock of the bindings.
+exclude = ["examples/signature_trait"]
+# Each example selects its own features. Building the examples with the
+# crates would combine those features, so plain `cargo build` and
+# `cargo test` leave them out.
+default-members = [
     "mldsa-native",
     "mldsa-native-sys",
 ]
