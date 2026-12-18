@@ -17,7 +17,11 @@ fn feature(name: &str) -> bool {
 }
 
 /// The `--cfg` options of the C build.
-const CFG_OPTIONS: [&str; 2] = ["mldsa_native_no_asm", "mldsa_native_serial_fips202"];
+const CFG_OPTIONS: [&str; 3] = [
+    "mldsa_native_no_asm",
+    "mldsa_native_reduce_ram",
+    "mldsa_native_serial_fips202",
+];
 
 /// Fails the build for any other `--cfg mldsa_native_*` option, such as a
 /// misspelt one, which would otherwise build the default configuration.
@@ -33,7 +37,7 @@ fn check_cfg_options() {
         assert!(
             !cfg.starts_with("mldsa_native_") || CFG_OPTIONS.contains(&cfg.as_str()),
             "unknown --cfg {cfg}: mldsa-native-sys knows only {}",
-            CFG_OPTIONS.join(" and ")
+            CFG_OPTIONS.join(", ")
         );
     }
 }
@@ -290,6 +294,9 @@ fn main() {
     }
     if feature("CARGO_FEATURE_VERIFY") {
         build.define("RUST_BIND_CONFIG_VERIFY", None);
+    }
+    if feature("CARGO_CFG_MLDSA_NATIVE_REDUCE_RAM") {
+        build.define("RUST_BIND_CONFIG_REDUCE_RAM", None);
     }
     if feature("CARGO_CFG_MLDSA_NATIVE_SERIAL_FIPS202") {
         build.define("RUST_BIND_CONFIG_SERIAL_FIPS202", None);
