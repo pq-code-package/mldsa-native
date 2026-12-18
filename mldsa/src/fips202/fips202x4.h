@@ -21,14 +21,14 @@ typedef struct
 {
   uint64_t ctx[MLD_KECCAK_LANES *
                MLD_KECCAK_WAY]; /**< 4-way Keccak state, stored sequentially. */
-} mld_shake128x4ctx;
+} MLD_ALIGN mld_shake128x4ctx;
 
 /** Context for the 4-way batched SHAKE256 XOF. */
 typedef struct
 {
   uint64_t ctx[MLD_KECCAK_LANES *
                MLD_KECCAK_WAY]; /**< Interleaved 4-way Keccak state. */
-} mld_shake256x4ctx;
+} MLD_ALIGN mld_shake256x4ctx;
 
 #if !defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 #define mld_shake128x4_absorb_once MLD_NAMESPACE(shake128x4_absorb_once)
