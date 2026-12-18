@@ -33,6 +33,7 @@ jobs:
           - {host: ubuntu-latest, rust: msrv, config: {name: sign, features: "mldsa44,mldsa65,mldsa87,sign"}}
           - {host: ubuntu-latest, rust: msrv, config: {name: verify, features: "mldsa44,mldsa65,mldsa87,verify"}}
           - {host: ubuntu-latest, rust: msrv, config: {name: --cfg mldsa_native_no_asm, features: default, cfg: mldsa_native_no_asm}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: --cfg mldsa_native_reduce_ram, features: default, cfg: mldsa_native_reduce_ram}}
           - {host: ubuntu-latest, rust: msrv, config: {name: --cfg mldsa_native_serial_fips202, features: default, cfg: mldsa_native_serial_fips202}}
     defaults:
       run:
