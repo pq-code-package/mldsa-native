@@ -4518,6 +4518,225 @@ def gen_test_config(config_path, config_spec, default_config_content):
     update_file(config_path, content)
 
 
+def gen_rust_sys_declarations():
+    """Generate the declarations of the Rust sys crate from mldsa_native.h.
+
+    The sizes, error codes and function signatures that the Rust bindings
+    use come from the C header, so they cannot drift from the C.
+    """
+    header = read_file("mldsa/mldsa_native.h")
+
+    defines = dict(re.findall(r"^#define (MLDSA\w*) (\d+)$", header, re.M))
+    errors = re.findall(r"^#define (MLD_ERR_\w+) \((-\d+)\)$", header, re.M)
+
+    def evaluate(expr, lvl):
+        expr = re.sub(
+            r"MLDSA_(\w*)BYTES\(MLD_CONFIG_PARAMETER_SET\)",
+            lambda m: f"MLDSA{lvl}_{m.group(1)}BYTES",
+            expr,
+        )
+        return int(defines[expr])
+
+    # Rust names of the array sizes, keyed by parameter.
+    size_names = {
+        "pk": "PUBLIC_KEY_BYTES",
+        "sk": "SECRET_KEY_BYTES",
+        "sig": "SIGNATURE_BYTES",
+        "seed": "SEED_BYTES",
+        "rnd": "RND_BYTES",
+        "mu": "MU_BYTES",
+    }
+    size_docs = {
+        "PUBLIC_KEY_BYTES": "Size in bytes of an encoded public key.",
+        "SECRET_KEY_BYTES": "Size in bytes of an encoded secret key.",
+        "SIGNATURE_BYTES": "Size in bytes of a signature.",
+        "SEED_BYTES": "Size in bytes of the seed of `keypair_internal`.",
+        "RND_BYTES": "Size in bytes of the randomness of `signature_internal`.",
+        "MU_BYTES": "Size in bytes of the message representative mu.",
+    }
+
+    # Each C function, with the parameters before the optional context, as
+    # (name, Rust type, C array size or None). A parameter must be a byte
+    # array, a pointer to bytes followed by their number, or an `int`:
+    # anything else would need a different Rust declaration, so fail instead
+    # of dropping it. The parameters must end with the context block, so that
+    # no parameter can hide after another `#ifdef`.
+    def prototype(name):
+        m = re.search(
+            r"^int MLD_API_NAMESPACE\(" + name + r"\)\(([^;#]*)\n"
+            r"#ifdef MLD_CONFIG_CONTEXT_PARAMETER\n"
+            r"\s*,\s*MLD_CONFIG_CONTEXT_PARAMETER_TYPE context\n"
+            r"#endif\n\);$",
+            header,
+            re.M,
+        )
+        if m is None:
+            raise ValueError(
+                f"no prototype of {name} in mldsa_native.h that ends with "
+                "the context parameter"
+            )
+        params = []
+        texts = [" ".join(text.split()) for text in m.group(1).split(",")]
+        for i, text in enumerate(texts):
+            if p := re.fullmatch(r"(const )?uint8_t (\w+)\[([^\]]+)\]", text):
+                pointer = "*const" if p.group(1) else "*mut"
+                rust_type = f"{pointer} [u8; {size_names[p.group(2)]}]"
+                params.append((p.group(2), rust_type, p.group(3)))
+            elif (p := re.fullmatch(r"const uint8_t \*(\w+)", text)) and texts[
+                i + 1 : i + 2
+            ] == [f"size_t {p.group(1)}len"]:
+                params.append((p.group(1), "*const u8", None))
+            elif (p := re.fullmatch(r"size_t ((\w+)len)", text)) and texts[
+                i - 1
+            ] == f"const uint8_t *{p.group(2)}":
+                params.append((p.group(1), "usize", None))
+            elif p := re.fullmatch(r"int (\w+)", text):
+                params.append((p.group(1), "c_int", None))
+            else:
+                raise ValueError(f"cannot translate parameter `{text}` of {name}")
+        return params
+
+    # The Cargo feature that enables each function, from the
+    # `#if !defined(MLD_CONFIG_NO_<operation>_API)` guard around its
+    # prototype. Any other condition fails, as the Rust declarations could
+    # not follow it.
+    api_features = {
+        "KEYPAIR": "keygen",
+        "SIGN": "sign",
+        "VERIFY": "verify",
+    }
+    # The conditions that hold in mldsa_native_rs_config.h.
+    outer_conditions = {
+        "#ifndef MLD_H",
+        "#if !defined(MLD_CONFIG_CONSTANTS_ONLY)",
+        "#if !defined(MLD_CONFIG_CORE_API_ONLY)",
+    }
+
+    def feature_of(name):
+        conditions = []
+        for line in header.splitlines():
+            line = line.strip()
+            if line.startswith("#if"):
+                conditions.append(line)
+            elif line.startswith(("#else", "#elif")):
+                conditions[-1] = line
+            elif line.startswith("#endif"):
+                conditions.pop()
+            elif line.startswith(f"int MLD_API_NAMESPACE({name})("):
+                break
+        else:
+            raise ValueError(f"no prototype of {name} in mldsa_native.h")
+        guards = [c for c in conditions if c not in outer_conditions]
+        m = len(guards) == 1 and re.fullmatch(
+            r"#if !defined\(MLD_CONFIG_NO_(\w+)_API\)", guards[0]
+        )
+        if not m or m.group(1) not in api_features:
+            raise ValueError(f"unexpected conditions around {name}: {guards}")
+        return api_features[m.group(1)]
+
+    functions = [
+        (fn, feature_of(fn), prototype(fn))
+        for fn in [
+            "keypair_internal",
+            "pk_from_sk",
+            "signature_internal",
+            "verify",
+            "verify_extmu",
+        ]
+    ]
+
+    def gen_level(lvl):
+        sizes = {}
+        for _, _, params in functions:
+            for pname, _, size in params:
+                if size is None:
+                    continue
+                key = size_names[pname]
+                value = evaluate(size, lvl)
+                if sizes.setdefault(key, value) != value:
+                    raise ValueError(f"{key} differs between C functions")
+        yield f"/// ML-DSA-{lvl}"
+        yield f'#[cfg(feature = "mldsa{lvl}")]'
+        yield f"pub mod mldsa{lvl} {{"
+        yield "    use core::ffi::c_int;"
+        yield ""
+        for key, doc in size_docs.items():
+            yield f"    /// {doc}"
+            yield f"    pub const {key}: usize = {sizes[key]};"
+        yield ""
+        yield '    extern "C" {'
+        for i, (fn, feature, params) in enumerate(functions):
+            if i > 0:
+                yield ""
+            yield f"        /// `{fn}` of `mldsa_native.h` for ML-DSA-{lvl}."
+            yield "        ///"
+            yield "        /// # Safety"
+            yield "        ///"
+            yield "        /// Each pointer to an array must point to an initialized array of its"
+            yield "        /// type, valid for writes if the pointer is `*mut`."
+            if any(rust_type == "*const u8" for _, rust_type, _ in params):
+                yield "        /// Each `*const u8` must point to as many initialized bytes as the"
+                yield "        /// length after it says."
+            if any(pname == "externalmu" for pname, _, _ in params):
+                yield "        /// If `externalmu` is not 0, `mlen` must be `MU_BYTES`."
+            yield "        /// No two buffers may overlap, as the contract of the C function in"
+            yield "        /// `mldsa/src/sign.h` requires."
+            yield f'        #[cfg(feature = "{feature}")]'
+            # build.rs sets the prefix, which carries the crate version.
+            yield (
+                '        #[link_name = concat!(env!("RUST_BIND_NAMESPACE_PREFIX"), '
+                f'"{lvl}_{fn}")]'
+            )
+            # The layout rustfmt gives: one line if it fits in 100 columns,
+            # otherwise one parameter per line.
+            texts = [f"{pname}: {rust_type}" for pname, rust_type, _ in params]
+            line = f"        pub fn {fn}({', '.join(texts)}) -> c_int;"
+            if len(line) <= 100:
+                yield line
+            else:
+                yield f"        pub fn {fn}("
+                for text in texts:
+                    yield f"            {text},"
+                yield "        ) -> c_int;"
+        yield "    }"
+        yield "}"
+
+    def gen():
+        yield "// Copyright (c) The mldsa-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mldsa-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "//! Raw declarations of the derandomized mldsa-native API, generated by"
+        yield "//! `scripts/autogen` of the mldsa-native repository from the C header"
+        yield "//! `mldsa/mldsa_native.h`, which documents each function. `mldsa/` of"
+        yield "//! this crate is `mldsa/` of the mldsa-native repository. Most"
+        yield "//! applications should use the safe"
+        yield "//! [`mldsa-native`](https://crates.io/crates/mldsa-native) crate instead."
+        yield "//!"
+        yield "//! Every function returns 0 on success or one of the negative error codes"
+        yield "//! below. `signature_internal` does not check the secret key; `pk_from_sk`"
+        yield "//! does, and fails with [`MLD_ERR_INVALID_KEY`]."
+        yield ""
+        yield "#![no_std]"
+        yield "// docs.rs builds with `--cfg docsrs` and shows the features each item needs."
+        yield "#![cfg_attr(docsrs, feature(doc_cfg))]"
+        yield ""
+        yield "use core::ffi::c_int;"
+        yield ""
+        for name, value in errors:
+            yield f"/// The C error code `{name}`."
+            yield f"pub const {name}: c_int = {value};"
+        for lvl in [44, 65, 87]:
+            yield ""
+            yield from gen_level(lvl)
+        yield ""
+
+    update_file("rust-bind/mldsa-native-sys/src/lib.rs", "\n".join(gen()))
+
+
 def gen_test_configs():
     """Generate all test configuration files from metadata."""
     # Load metadata
@@ -5482,6 +5701,7 @@ def _main():
         ("Generate monolithic source files", gen_monolithic),
         ("Generate undefs", gen_undefs),
         ("Generate test configs", gen_test_configs),
+        ("Generate Rust sys declarations", gen_rust_sys_declarations),
         (
             "Generate test vectors",
             lambda: gen_test_vectors(args.test_vectors_msg, args.test_vectors_ctx),
