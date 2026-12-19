@@ -12519,6 +12519,90 @@ polyz_unpack_c/87:
   - proofs/cbmc/mldsa_native_config_cbmc.h
   - proofs/cbmc/polyz_unpack_c/Makefile
   - proofs/cbmc/polyz_unpack_c/polyz_unpack_c_harness.c
+polyz_unpack_inplace/44:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.h
+  - mldsa/src/poly_kl.c
+  - mldsa/src/poly_kl.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/polyz_unpack_inplace/Makefile
+  - proofs/cbmc/polyz_unpack_inplace/polyz_unpack_inplace_harness.c
+polyz_unpack_inplace/65:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.h
+  - mldsa/src/poly_kl.c
+  - mldsa/src/poly_kl.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/polyz_unpack_inplace/Makefile
+  - proofs/cbmc/polyz_unpack_inplace/polyz_unpack_inplace_harness.c
+polyz_unpack_inplace/87:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.h
+  - mldsa/src/poly_kl.c
+  - mldsa/src/poly_kl.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/polyz_unpack_inplace/Makefile
+  - proofs/cbmc/polyz_unpack_inplace/polyz_unpack_inplace_harness.c
 polyz_unpack_native/44:
   files:
   - mldsa/src/capability.h

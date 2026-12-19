@@ -314,7 +314,24 @@ __contract__(
 );
 #endif /* !MLD_CONFIG_NO_SIGN_API */
 
-#if !defined(MLD_CONFIG_NO_SIGN_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
+/* With MLD_CONFIG_REDUCE_RAM and no native routine for unpacking z,
+ * mld_poly_uniform_gamma1 squeezes into the output polynomial and unpacks it
+ * in place, so that the SHAKE256 output needs no buffer of its own. Signing
+ * then does not use mld_polyz_unpack. */
+#if !defined(MLD_CONFIG_NO_SIGN_API) && defined(MLD_CONFIG_REDUCE_RAM) && \
+    !(defined(MLD_USE_NATIVE_POLYZ_UNPACK_17) &&                          \
+      MLD_CONFIG_PARAMETER_SET == 44) &&                                  \
+    !(defined(MLD_USE_NATIVE_POLYZ_UNPACK_19) &&                          \
+      (MLD_CONFIG_PARAMETER_SET == 65 || MLD_CONFIG_PARAMETER_SET == 87))
+#define MLD_POLY_UNIFORM_GAMMA1_INPLACE
+#endif /* !MLD_CONFIG_NO_SIGN_API && MLD_CONFIG_REDUCE_RAM &&                 \
+          !(MLD_USE_NATIVE_POLYZ_UNPACK_17 && MLD_CONFIG_PARAMETER_SET == 44) \
+          && !(MLD_USE_NATIVE_POLYZ_UNPACK_19 && (MLD_CONFIG_PARAMETER_SET == \
+          65 || MLD_CONFIG_PARAMETER_SET == 87)) */
+
+#if !defined(MLD_CONFIG_NO_VERIFY_API) || \
+    (!defined(MLD_CONFIG_NO_SIGN_API) &&  \
+     (!defined(MLD_POLY_UNIFORM_GAMMA1_INPLACE) || defined(MLD_UNIT_TEST)))
 #define mld_polyz_unpack MLD_NAMESPACE_KL(polyz_unpack)
 /**
  * Unpack polynomial z with coefficients in
@@ -333,7 +350,10 @@ __contract__(
   assigns(memory_slice(r, sizeof(mld_poly)))
   ensures(array_bound(r->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
 );
+#endif /* !MLD_CONFIG_NO_VERIFY_API || (!MLD_CONFIG_NO_SIGN_API && \
+          (!MLD_POLY_UNIFORM_GAMMA1_INPLACE || MLD_UNIT_TEST)) */
 
+#if !defined(MLD_CONFIG_NO_SIGN_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
 #define mld_polyw1_pack MLD_NAMESPACE_KL(polyw1_pack)
 /**
  * Bit-pack polynomial w1. Input coefficients must be in
