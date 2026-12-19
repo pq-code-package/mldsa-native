@@ -325,6 +325,17 @@
  * string longer than 255 bytes. */
 #define MLD_ERR_INVALID_ARG (-9)
 
+/* Assign the result of call to ret, and goto cleanup if it is non-zero.
+ * The calling function must declare int ret and a cleanup label. */
+#define MLD_CHECK(call) \
+  do                    \
+  {                     \
+    ret = (call);       \
+    if (ret != 0)       \
+    {                   \
+      goto cleanup;     \
+    }                   \
+  } while (0)
 
 #endif /* !__ASSEMBLER__ */
 
