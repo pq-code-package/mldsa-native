@@ -26,6 +26,6 @@
 #define MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7
 #define MLD_USE_NATIVE_NTT_CUSTOM_ORDER
 
-#include "../../mldsa/src/native/api.h"
+#include "../../mldsa/src/native/backend_api.h"
 
 #endif /* !MLD_DUMMY_ARITH_BACKEND_H */

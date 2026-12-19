@@ -43,7 +43,7 @@
 #define MLD_RV32IM_NEED_SLOWMUL
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_rv32im.h"
 
 MLD_MUST_CHECK_RETURN_VALUE

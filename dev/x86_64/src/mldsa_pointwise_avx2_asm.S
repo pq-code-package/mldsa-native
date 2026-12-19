@@ -51,7 +51,7 @@
     !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)
 /* simpasm: header-end */
 
-#include "consts.h"
+#include "consts_avx2.h"
 
         .intel_syntax noprefix
         .text

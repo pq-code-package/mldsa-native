@@ -387,7 +387,7 @@
  */
 #if defined(MLD_CONFIG_USE_NATIVE_BACKEND_ARITH) && \
     !defined(MLD_CONFIG_ARITH_BACKEND_FILE)
-#define MLD_CONFIG_ARITH_BACKEND_FILE "native/meta.h"
+#define MLD_CONFIG_ARITH_BACKEND_FILE "native/backend.h"
 #endif
 
 /**
@@ -425,7 +425,7 @@
  */
 #if defined(MLD_CONFIG_USE_NATIVE_BACKEND_FIPS202) && \
     !defined(MLD_CONFIG_FIPS202_BACKEND_FILE)
-#define MLD_CONFIG_FIPS202_BACKEND_FILE "fips202/native/auto.h"
+#define MLD_CONFIG_FIPS202_BACKEND_FILE "fips202/native/backend_fips202.h"
 #endif
 
 /**

@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLD_FIPS202_NATIVE_API_H
-#define MLD_FIPS202_NATIVE_API_H
+#ifndef MLD_FIPS202_NATIVE_BACKEND_FIPS202_API_H
+#define MLD_FIPS202_NATIVE_BACKEND_FIPS202_API_H
 /*
  * FIPS-202 native interface
  *
@@ -126,4 +126,4 @@ __contract__(
   ensures(return_value == MLD_NATIVE_FUNC_FALLBACK || return_value == MLD_NATIVE_FUNC_SUCCESS));
 #endif /* MLD_USE_NATIVE_FIPS202_X4_EXTRACT_BYTES */
 
-#endif /* !MLD_FIPS202_NATIVE_API_H */
+#endif /* !MLD_FIPS202_NATIVE_BACKEND_FIPS202_API_H */
