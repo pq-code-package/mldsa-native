@@ -14,8 +14,8 @@ DEFINES += -DMLD_CONFIG_SERIAL_FIPS202_ONLY
 INCLUDES +=
 
 REMOVE_FUNCTION_BODY +=
-UNWINDSET += mld_sample_pack_s1_s2.0:8 # Largest value of MLDSA_K
-UNWINDSET += mld_sample_pack_s1_s2.1:7 # Largest value of MLDSA_L
+UNWINDSET += mld_sample_pack_s1_s2.1:8 # Largest value of MLDSA_K
+UNWINDSET += mld_sample_pack_s1_s2.3:7 # Largest value of MLDSA_L
 
 PROOF_SOURCES += $(PROOFDIR)/$(HARNESS_FILE).c
 PROJECT_SOURCES += $(SRCDIR)/mldsa/src/sign.c

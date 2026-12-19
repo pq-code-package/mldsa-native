@@ -118,6 +118,9 @@
  *                                         cannot be enabled simultaneously.
  * @retval MLD_ERR_PCT_FAIL                MLD_CONFIG_KEYGEN_PCT is enabled and
  *                                         the PCT check failed.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -134,7 +137,8 @@ __contract__(
   ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY ||
           return_value == MLD_ERR_RNG_FAIL ||
           return_value == MLD_ERR_SIGNING_PAUSED ||
-          return_value == MLD_ERR_PCT_FAIL)
+          return_value == MLD_ERR_PCT_FAIL ||
+          return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
@@ -173,6 +177,9 @@ __contract__(
  *                                         cannot be enabled simultaneously.
  * @retval MLD_ERR_PCT_FAIL                MLD_CONFIG_KEYGEN_PCT is enabled and
  *                                         the PCT check failed.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -187,7 +194,8 @@ __contract__(
   ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY ||
           return_value == MLD_ERR_RNG_FAIL ||
           return_value == MLD_ERR_SIGNING_PAUSED ||
-          return_value == MLD_ERR_PCT_FAIL)
+          return_value == MLD_ERR_PCT_FAIL ||
+          return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
@@ -240,6 +248,9 @@ __contract__(
  *                                         iterations.
  * @retval MLD_ERR_SIGNING_PAUSED          A MLD_CONFIG_SIGN_HOOK_ATTEMPT hook
  *                                         paused signing; re-invoke to resume.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -263,7 +274,8 @@ __contract__(
   ensures(return_value == 0 ||
           return_value == MLD_ERR_OUT_OF_MEMORY ||
           return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED ||
-          return_value == MLD_ERR_SIGNING_PAUSED)
+          return_value == MLD_ERR_SIGNING_PAUSED ||
+          return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(sig, MLDSA_CRYPTO_BYTES)));
@@ -303,6 +315,9 @@ __contract__(
  *                                         paused signing; re-invoke to resume.
  * @retval MLD_ERR_INVALID_ARG             The context string exceeded 255
  *                                         bytes.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -322,7 +337,8 @@ __contract__(
           return_value == MLD_ERR_RNG_FAIL ||
           return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED ||
           return_value == MLD_ERR_SIGNING_PAUSED ||
-          return_value == MLD_ERR_INVALID_ARG)
+          return_value == MLD_ERR_INVALID_ARG ||
+          return_value == MLD_ERR_FIPS202_FAIL)
   ensures((return_value == MLD_ERR_INVALID_ARG) ==> (ctxlen > 255))
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
@@ -360,6 +376,9 @@ __contract__(
  *                                         iterations.
  * @retval MLD_ERR_SIGNING_PAUSED          A MLD_CONFIG_SIGN_HOOK_ATTEMPT hook
  *                                         paused signing; re-invoke to resume.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -375,7 +394,8 @@ __contract__(
   ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY ||
           return_value == MLD_ERR_RNG_FAIL ||
           return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED ||
-          return_value == MLD_ERR_SIGNING_PAUSED)
+          return_value == MLD_ERR_SIGNING_PAUSED ||
+          return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(sig, MLDSA_CRYPTO_BYTES))
@@ -414,6 +434,9 @@ __contract__(
  *                                   used and an allocation via
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -431,7 +454,7 @@ __contract__(
   requires((externalmu == 0) ==> ((prelen == 0) || memory_no_alias(pre, prelen)))
   requires((externalmu != 0) ==> (mlen == MLDSA_CRHBYTES))
   requires(memory_no_alias(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_OUT_OF_MEMORY)
+  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_FIPS202_FAIL)
 );
 
 #if !defined(MLD_CONFIG_CORE_API_ONLY)
@@ -456,6 +479,9 @@ __contract__(
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
  * @retval MLD_ERR_INVALID_ARG       The context string exceeded 255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -470,7 +496,7 @@ __contract__(
   requires(memory_no_alias(m, mlen))
   requires(ctxlen == 0 || memory_no_alias(ctx, ctxlen))
   requires(memory_no_alias(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_OUT_OF_MEMORY)
+  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_FIPS202_FAIL)
   ensures((return_value == MLD_ERR_INVALID_ARG) ==> (ctxlen > 255))
 );
 
@@ -495,6 +521,9 @@ __contract__(
  *                                   used and an allocation via
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -505,7 +534,7 @@ int mld_sign_verify_extmu(const uint8_t sig[MLDSA_CRYPTO_BYTES],
 __contract__(  requires(memory_no_alias(sig, MLDSA_CRYPTO_BYTES))
   requires(memory_no_alias(mu, MLDSA_CRHBYTES))
   requires(memory_no_alias(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_OUT_OF_MEMORY)
+  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_FIPS202_FAIL)
 );
 
 #endif /* !MLD_CONFIG_CORE_API_ONLY */
@@ -562,6 +591,9 @@ __contract__(  requires(memory_no_alias(sig, MLDSA_CRYPTO_BYTES))
  *                                         phlen did not match the output
  *                                         length of hashalg, or the context
  *                                         string exceeded 255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -579,7 +611,7 @@ __contract__(
   requires(memory_no_alias(rnd, MLDSA_RNDBYTES))
   requires(memory_no_alias(sk, MLDSA_CRYPTO_SECRETKEYBYTES))
   assigns(memory_slice(sig, MLDSA_CRYPTO_BYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED || return_value == MLD_ERR_SIGNING_PAUSED || return_value == MLD_ERR_INVALID_ARG)
+  ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED || return_value == MLD_ERR_SIGNING_PAUSED || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(sig, MLDSA_CRYPTO_BYTES))
@@ -627,6 +659,9 @@ __contract__(
  *                                   did not match the output length of
  *                                   hashalg, or the context string exceeded
  *                                   255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -642,7 +677,7 @@ __contract__(
   requires(memory_no_alias(ph, phlen))
   requires(ctxlen == 0 || memory_no_alias(ctx, ctxlen))
   requires(memory_no_alias(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_OUT_OF_MEMORY)
+  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_FIPS202_FAIL)
 );
 #endif /* !MLD_CONFIG_NO_VERIFY_API */
 
@@ -680,6 +715,9 @@ __contract__(
  *                                         paused signing; re-invoke to resume.
  * @retval MLD_ERR_INVALID_ARG             The context string exceeded 255
  *                                         bytes.
+ * @retval MLD_ERR_FIPS202_FAIL            MLD_CONFIG_FIPS202_CAN_FAIL was used
+ *                                         and the custom FIPS202 implementation
+ *                                         reported a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -697,7 +735,7 @@ __contract__(
   requires(memory_no_alias(rnd, MLDSA_RNDBYTES))
   requires(memory_no_alias(sk, MLDSA_CRYPTO_SECRETKEYBYTES))
   assigns(memory_slice(sig, MLDSA_CRYPTO_BYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED || return_value == MLD_ERR_SIGNING_PAUSED || return_value == MLD_ERR_INVALID_ARG)
+  ensures(return_value == 0 || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_SIGN_ATTEMPTS_EXHAUSTED || return_value == MLD_ERR_SIGNING_PAUSED || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(sig, MLDSA_CRYPTO_BYTES))
@@ -728,6 +766,9 @@ __contract__(
  *                                   MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_SIGNATURE Signature verification failed.
  * @retval MLD_ERR_INVALID_ARG       The context string exceeded 255 bytes.
+ * @retval MLD_ERR_FIPS202_FAIL      MLD_CONFIG_FIPS202_CAN_FAIL was used and
+ *                                   the custom FIPS202 implementation reported
+ *                                   a failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -743,7 +784,7 @@ __contract__(
   requires(memory_no_alias(m, mlen))
   requires(ctxlen == 0 || memory_no_alias(ctx, ctxlen))
   requires(memory_no_alias(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_OUT_OF_MEMORY)
+  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_SIGNATURE || return_value == MLD_ERR_INVALID_ARG || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_FIPS202_FAIL)
 );
 #endif /* !MLD_CONFIG_NO_VERIFY_API */
 
@@ -832,6 +873,9 @@ __contract__(
  * @retval MLD_ERR_OUT_OF_MEMORY MLD_CONFIG_CUSTOM_ALLOC_FREE was used and an
  *                               allocation via MLD_CUSTOM_ALLOC returned NULL.
  * @retval MLD_ERR_INVALID_KEY   Secret key validation failed.
+ * @retval MLD_ERR_FIPS202_FAIL MLD_CONFIG_FIPS202_CAN_FAIL was used and the
+ *                              custom FIPS202 implementation reported a
+ *                              failure.
  */
 MLD_MUST_CHECK_RETURN_VALUE
 MLD_EXTERNAL_API
@@ -842,7 +886,7 @@ __contract__(
   requires(memory_no_alias(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
   requires(memory_no_alias(sk, MLDSA_CRYPTO_SECRETKEYBYTES))
   assigns(memory_slice(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))
-  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_KEY || return_value == MLD_ERR_OUT_OF_MEMORY)
+  ensures(return_value == 0 || return_value == MLD_ERR_INVALID_KEY || return_value == MLD_ERR_OUT_OF_MEMORY || return_value == MLD_ERR_FIPS202_FAIL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(pk, MLDSA_CRYPTO_PUBLICKEYBYTES))

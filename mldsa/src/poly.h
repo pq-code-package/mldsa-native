@@ -253,14 +253,19 @@ __contract__(
  * @param[out] a    Pointer to output polynomial.
  * @param[in]  seed Byte array with seed of length MLDSA_SEEDBYTES and the
  *                  packed 2-byte nonce.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_uniform(mld_poly *a, const uint8_t seed[MLDSA_SEEDBYTES + 2])
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_uniform(mld_poly *a, const uint8_t seed[MLDSA_SEEDBYTES + 2])
 __contract__(
   requires(memory_no_alias(a, sizeof(mld_poly)))
   requires(memory_no_alias(seed, MLDSA_SEEDBYTES + 2))
   assigns(memory_slice(a, sizeof(mld_poly)))
-  ensures(array_bound(a->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_bound(a->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
 );
 
 #if !defined(MLD_CONFIG_SERIAL_FIPS202_ONLY) && \
@@ -278,11 +283,15 @@ __contract__(
  * @param[out] vec3 Pointer to fourth polynomial to be sampled.
  * @param[in]  seed Pointer to consecutive array of seed buffers of size
  *                  MLDSA_SEEDBYTES + 2 each, plus padding for alignment.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 MLD_INTERNAL_API
-void mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
-                         mld_poly *vec3,
-                         uint8_t seed[4][MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)])
+MLD_MUST_CHECK_RETURN_VALUE
+int mld_poly_uniform_4x(mld_poly *vec0, mld_poly *vec1, mld_poly *vec2,
+                        mld_poly *vec3,
+                        uint8_t seed[4][MLD_ALIGN_UP(MLDSA_SEEDBYTES + 2)])
 __contract__(
   requires(memory_no_alias(vec0, sizeof(mld_poly)))
   requires(memory_no_alias(vec1, sizeof(mld_poly)))
@@ -293,10 +302,11 @@ __contract__(
   assigns(memory_slice(vec1, sizeof(mld_poly)))
   assigns(memory_slice(vec2, sizeof(mld_poly)))
   assigns(memory_slice(vec3, sizeof(mld_poly)))
-  ensures(array_bound(vec0->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
-  ensures(array_bound(vec1->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
-  ensures(array_bound(vec2->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
-  ensures(array_bound(vec3->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_bound(vec0->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(return_value == 0 ==> array_bound(vec1->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(return_value == 0 ==> array_bound(vec2->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(return_value == 0 ==> array_bound(vec3->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
 );
 #endif /* !MLD_CONFIG_SERIAL_FIPS202_ONLY && (!MLD_CONFIG_REDUCE_RAM || \
           MLD_UNIT_TEST) */
