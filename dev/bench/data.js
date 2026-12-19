@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797667242736,
+  "lastUpdate": 1797667279253,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -749400,6 +749400,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 189830,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "george.steed@arm.com",
+            "name": "George Steed",
+            "username": "georges-arm"
+          },
+          "committer": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "distinct": true,
+          "id": "a315a49bcb10ce118b9eeeac2a43cbca1c38a286",
+          "message": "AArch64: Keep a running max in poly_chknorm to improve perf\n\nThe existing code made use of a `chknorm` macro which performs a\ncomparison for each input entry and ORR-reduced that result. We can use\nfewer instructions by instead keeping a running maximum of absolue value\nencountered and then just perform a single check on the maximum value\nfound at the end of the loop.\n\nPropagate the new clean asm to opt and update the proofs to match.\n\nBenchmarking on Neoverse V1, we observe a ~62% reduction in cycles spent\nin the poly_chknorm kernel. Change in cycle counts for full benchmarks\non a Neoverse V1 machine:\n\n                Keypair    Sign  Verify\n    ML-DSA-44:   -0.07%  -0.71%  -0.42%\n    ML-DSA-65:   +0.01%  -0.71%  -0.33%\n    ML-DSA-87:   -0.03%  -0.62%  -0.31%\n\nSigned-off-by: George Steed <george.steed@arm.com>",
+          "timestamp": "2026-12-19T06:49:34Z",
+          "tree_id": "e13c9de395660c353e26417675cc5406cbb88374",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/a315a49bcb10ce118b9eeeac2a43cbca1c38a286"
+        },
+        "date": 1797666778534,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 67333,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 204494,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 70466,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 118336,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 334977,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 116004,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 190978,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 422201,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 189428,
             "unit": "cycles"
           }
         ]
