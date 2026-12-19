@@ -45,4 +45,8 @@ HeaderFilterRegex: 'mldsa/src/.*'
 # The CI job is blocking, so this keeps local runs honest with CI.
 WarningsAsErrors: '*'
 
+CheckOptions:
+  # Score macros such as MLD_CHECK as plain statements.
+  readability-function-cognitive-complexity.IgnoreMacros: true
+
 FormatStyle: file

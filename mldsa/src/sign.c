@@ -128,12 +128,8 @@ static int mld_check_pct(uint8_t const pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
   mld_memcpy(pk_test, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
 
   /* Sign a test message using the original secret key */
-  ret = mld_sign_signature(signature, message, sizeof(message), NULL, 0, sk,
-                           context);
-  if (ret != 0)
-  {
-    goto cleanup;
-  }
+  MLD_CHECK(mld_sign_signature(signature, message, sizeof(message), NULL, 0, sk,
+                               context));
 
 #if defined(MLD_CONFIG_KEYGEN_PCT_BREAKAGE_TEST)
   /* Deliberately break public key for testing purposes */
@@ -144,12 +140,8 @@ static int mld_check_pct(uint8_t const pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
 #endif /* MLD_CONFIG_KEYGEN_PCT_BREAKAGE_TEST */
 
   /* Verify the signature using the (potentially corrupted) public key. */
-  ret = mld_sign_verify(signature, message, sizeof(message), NULL, 0, pk_test,
-                        context);
-  if (ret != 0)
-  {
-    goto cleanup;
-  }
+  MLD_CHECK(mld_sign_verify(signature, message, sizeof(message), NULL, 0,
+                            pk_test, context));
 
 cleanup:
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
@@ -460,12 +452,9 @@ int mld_sign_keypair_internal(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
 
   /* Compute t = A*s1hat + s2 row by row, decompose into t1/t0, and pack
    * t1 into pk and t0 into the t0 region of sk; s2 is read back from sk. */
-  ret = mld_compute_pack_t0_t1(pk + MLDSA_PK_T1_OFFSET, sk + MLDSA_SK_T0_OFFSET,
-                               s1, sk + MLDSA_SK_S2_OFFSET, rho, context);
-  if (ret != 0)
-  {
-    goto cleanup;
-  }
+  MLD_CHECK(mld_compute_pack_t0_t1(pk + MLDSA_PK_T1_OFFSET,
+                                   sk + MLDSA_SK_T0_OFFSET, s1,
+                                   sk + MLDSA_SK_S2_OFFSET, rho, context));
 
   /* Compute tr = H(pk) */
   mld_shake256(tr, MLDSA_TRBYTES, pk, MLDSA_CRYPTO_PUBLICKEYBYTES);
@@ -858,11 +847,7 @@ __contract__(
    * remaining checks can be revealed @[KLS17, Lemma 4.3]
    * @[Round3_Spec, Appendix B]. That argument does not cover revealing them
    * for attempts whose z is rejected. */
-  ret = mld_compute_pack_z(sig, cp, s1hat, y, t, scratch_w);
-  if (ret != 0)
-  {
-    goto cleanup;
-  }
+  MLD_CHECK(mld_compute_pack_z(sig, cp, s1hat, y, t, scratch_w));
 
   /* The remaining steps realize @[FIPS204, Algorithm 7, lines 21-28] (the
    * low-bits norm check and the hint h) via the faster alternative formulation
@@ -978,11 +963,7 @@ __contract__(
    * recovered from its encoding one polynomial at a time into scratch_w.
    * Returns MLD_ERR_FAIL if h would exceed OMEGA nonzero coefficients (the
    * remaining part of the line-28 check), in which case we reject. */
-  ret = mld_pack_sig_h(sig, w0, w1_packed, scratch_w);
-  if (ret != 0)
-  {
-    goto cleanup;
-  }
+  MLD_CHECK(mld_pack_sig_h(sig, w0, w1_packed, scratch_w));
 
   /* Constant time: At this point it is clear that the signature is valid - it
    * can, hence, be considered public. */
@@ -1732,12 +1713,8 @@ int mld_sign_pk_from_sk(uint8_t pk[MLDSA_CRYPTO_PUBLICKEYBYTES],
 
   /* Recompute t row by row, decompose, and pack t1 into pk and t0 into
    * t0_packed. */
-  ret = mld_compute_pack_t0_t1(pk + MLDSA_PK_T1_OFFSET, t0_packed, s1,
-                               sk + MLDSA_SK_S2_OFFSET, rho, context);
-  if (ret != 0)
-  {
-    goto cleanup;
-  }
+  MLD_CHECK(mld_compute_pack_t0_t1(pk + MLDSA_PK_T1_OFFSET, t0_packed, s1,
+                                   sk + MLDSA_SK_S2_OFFSET, rho, context));
 
   /* Compare recomputed packed t0 against the t0 region of sk. */
   cmp0 = mld_ct_memcmp(t0_packed, sk + MLDSA_SK_T0_OFFSET,
