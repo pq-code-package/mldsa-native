@@ -114,7 +114,6 @@ source code and documentation.
   - [test/configs/custom_zeroize_config.h](test/configs/custom_zeroize_config.h)
   - [test/configs/low_signing_bound_config.h](test/configs/low_signing_bound_config.h)
   - [test/configs/no_asm_config.h](test/configs/no_asm_config.h)
-  - [test/configs/serial_fips202_config.h](test/configs/serial_fips202_config.h)
   - [test/configs/test_alloc_config.h](test/configs/test_alloc_config.h)
   - [test/configs/test_sign_hook_config.h](test/configs/test_sign_hook_config.h)
 
@@ -180,7 +179,6 @@ source code and documentation.
   - [test/configs/custom_zeroize_config.h](test/configs/custom_zeroize_config.h)
   - [test/configs/low_signing_bound_config.h](test/configs/low_signing_bound_config.h)
   - [test/configs/no_asm_config.h](test/configs/no_asm_config.h)
-  - [test/configs/serial_fips202_config.h](test/configs/serial_fips202_config.h)
   - [test/configs/test_alloc_config.h](test/configs/test_alloc_config.h)
   - [test/configs/test_sign_hook_config.h](test/configs/test_sign_hook_config.h)
   - [test/src/test_sign_hook.c](test/src/test_sign_hook.c)
@@ -221,7 +219,6 @@ source code and documentation.
   - [test/configs/custom_zeroize_config.h](test/configs/custom_zeroize_config.h)
   - [test/configs/low_signing_bound_config.h](test/configs/low_signing_bound_config.h)
   - [test/configs/no_asm_config.h](test/configs/no_asm_config.h)
-  - [test/configs/serial_fips202_config.h](test/configs/serial_fips202_config.h)
   - [test/configs/test_alloc_config.h](test/configs/test_alloc_config.h)
   - [test/configs/test_sign_hook_config.h](test/configs/test_sign_hook_config.h)
   - [test/src/test_sign_hook.c](test/src/test_sign_hook.c)
