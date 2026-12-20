@@ -228,14 +228,15 @@ runs:
       with:
         gh_token: ${{ inputs.gh_token }}
         platform: native
-        cflags: "${{ inputs.extra_cflags }} -std=c11 -D_GNU_SOURCE -Itest -DMLD_CONFIG_FILE=\\\"configs/serial_fips202_config.h\\\" -fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all"
+        cflags: "${{ inputs.extra_cflags }} -std=c11 -D_GNU_SOURCE -DMLD_CONFIG_SERIAL_FIPS202_ONLY -fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all"
         ldflags: "-fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all"
         func: true
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        extra_args: "--exclude-example bring_your_own_fips202_static" # Sets MLD_CONFIG_SERIAL_FIPS202_ONLY itself
+        alloc: true
         sign_hook: false # Requires custom config
         rng_fail: true
     - name: "Custom randombytes"
@@ -314,8 +315,8 @@ runs:
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        alloc: true
         sign_hook: false # Requires custom config
         rng_fail: true
     - name: "MLD_POLY_UNIFORM_NBLOCKS=4"
@@ -330,8 +331,8 @@ runs:
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        alloc: true
         sign_hook: false # Requires custom config
         rng_fail: true
     - name: "MLD_POLY_UNIFORM_NBLOCKS=6"
@@ -346,8 +347,8 @@ runs:
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        alloc: true
         sign_hook: false # Requires custom config
         rng_fail: true
     - name: "Keygen-only API"
