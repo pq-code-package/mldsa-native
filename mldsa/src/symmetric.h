@@ -14,24 +14,31 @@
 #endif
 
 /*
- * The macros below return 0 on success and MLD_ERR_FIPS202_FAIL if the
- * underlying FIPS202 call failed.
+ * MLD_FIPS202_CALL and MLD_FIPS202X4_CALL return 0 if the FIPS202 call
+ * succeeded and MLD_ERR_FIPS202_FAIL if it failed.
  *
- * The FIPS202 functions return 0 on success and any non-zero value on failure;
- * see fips202.h. Custom FIPS202 implementations without
- * MLD_CONFIG_FIPS202_CAN_FAIL instead have functions returning void, which
- * cannot fail.
+ * FIPS202 functions are expected to return 0 on success and non-zero on
+ * failure. Custom FIPS202 implementations without MLD_CONFIG_FIPS202_CAN_FAIL
+ * are the exception: their functions are expected to return void, as they
+ * cannot fail, so their calls are always treated as successful.
+ *
+ * A custom implementation that returns error codes but does not set
+ * MLD_CONFIG_FIPS202_CAN_FAIL would have its errors silently ignored. To
+ * prevent this, its calls are wrapped in (1 ? (call) : (void)0), which makes
+ * the compiler report any call that does not return void (GCC and clang
+ * report it with -Wpedantic). With -Wpedantic -Werror, such an implementation
+ * therefore fails to build instead of silently ignoring its errors.
  */
 #if defined(MLD_CONFIG_FIPS202_CUSTOM_HEADER) && \
     !defined(MLD_CONFIG_FIPS202_CAN_FAIL)
-#define MLD_FIPS202_CALL(call) ((call), 0)
+#define MLD_FIPS202_CALL(call) ((1 ? (call) : (void)0), 0)
 #else
 #define MLD_FIPS202_CALL(call) ((call) == 0 ? 0 : MLD_ERR_FIPS202_FAIL)
 #endif
 
 #if defined(MLD_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
     !defined(MLD_CONFIG_FIPS202_CAN_FAIL)
-#define MLD_FIPS202X4_CALL(call) ((call), 0)
+#define MLD_FIPS202X4_CALL(call) ((1 ? (call) : (void)0), 0)
 #else
 #define MLD_FIPS202X4_CALL(call) ((call) == 0 ? 0 : MLD_ERR_FIPS202_FAIL)
 #endif
