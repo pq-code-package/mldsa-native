@@ -33,6 +33,7 @@
 #define mld_poly_decompose_c MLD_ADD_PARAM_SET(mld_poly_decompose_c)
 #define mld_poly_use_hint_c MLD_ADD_PARAM_SET(mld_poly_use_hint_c)
 #define mld_polyz_unpack_c MLD_ADD_PARAM_SET(mld_polyz_unpack_c)
+#define mld_polyz_unpack_inplace MLD_ADD_PARAM_SET(mld_polyz_unpack_inplace)
 /* End of parameter set namespacing */
 
 
@@ -469,15 +470,82 @@ void mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
   ((MLDSA_POLYZ_PACKEDBYTES + MLD_STREAM256_BLOCKBYTES - 1) / \
    MLD_STREAM256_BLOCKBYTES)
 
-#if MLD_CONFIG_PARAMETER_SET == 65 ||              \
-    defined(MLD_CONFIG_SERIAL_FIPS202_ONLY) ||     \
+#if MLD_CONFIG_PARAMETER_SET == 65 ||          \
+    defined(MLD_CONFIG_SERIAL_FIPS202_ONLY) || \
     defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
+#if defined(MLD_POLY_UNIFORM_GAMMA1_INPLACE) || defined(MLD_UNIT_TEST)
+/*
+ * Unpack the polynomial z whose packed form occupies the first
+ * MLDSA_POLYZ_PACKEDBYTES bytes of r->coeffs, in place.
+ *
+ * The groups are processed from the last to the first. Group i is read
+ * from bytes [9*i, 9*i + 9) (ML-DSA-44) or [5*i, 5*i + 5) (ML-DSA-65/87)
+ * and written to bytes [16*i, 16*i + 16) or [8*i, 8*i + 8), which lie
+ * above the input of all groups that are still to be read. Each group is
+ * loaded completely before any of its coefficients is stored.
+ */
+MLD_STATIC_TESTABLE void mld_polyz_unpack_inplace(mld_poly *r)
+__contract__(
+  requires(memory_no_alias(r, sizeof(mld_poly)))
+  assigns(memory_slice(r, sizeof(mld_poly)))
+  ensures(array_bound(r->coeffs, 0, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+)
+{
+  const uint8_t *a = (const uint8_t *)r;
+  unsigned int i;
+#if MLD_CONFIG_PARAMETER_SET == 44
+  for (i = MLDSA_N / 4; i > 0; i--)
+  __loop__(
+    invariant(i <= MLDSA_N/4)
+    invariant(array_bound(r->coeffs, i*4, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+    decreases(i))
+  {
+    const unsigned int j = i - 1;
+    uint32_t t0, t1, t2, t3;
+    t0 = (uint32_t)a[9 * j + 0] | ((uint32_t)a[9 * j + 1] << 8) |
+         ((uint32_t)a[9 * j + 2] << 16);
+    t1 = ((uint32_t)a[9 * j + 2] >> 2) | ((uint32_t)a[9 * j + 3] << 6) |
+         ((uint32_t)a[9 * j + 4] << 14);
+    t2 = ((uint32_t)a[9 * j + 4] >> 4) | ((uint32_t)a[9 * j + 5] << 4) |
+         ((uint32_t)a[9 * j + 6] << 12);
+    t3 = ((uint32_t)a[9 * j + 6] >> 6) | ((uint32_t)a[9 * j + 7] << 2) |
+         ((uint32_t)a[9 * j + 8] << 10);
+
+    r->coeffs[4 * j + 0] = MLDSA_GAMMA1 - (int32_t)(t0 & 0x3FFFF);
+    r->coeffs[4 * j + 1] = MLDSA_GAMMA1 - (int32_t)(t1 & 0x3FFFF);
+    r->coeffs[4 * j + 2] = MLDSA_GAMMA1 - (int32_t)(t2 & 0x3FFFF);
+    r->coeffs[4 * j + 3] = MLDSA_GAMMA1 - (int32_t)(t3 & 0x3FFFF);
+  }
+#else  /* MLD_CONFIG_PARAMETER_SET == 44 */
+  for (i = MLDSA_N / 2; i > 0; i--)
+  __loop__(
+    invariant(i <= MLDSA_N/2)
+    invariant(array_bound(r->coeffs, i*2, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1))
+    decreases(i))
+  {
+    const unsigned int j = i - 1;
+    uint32_t t0, t1;
+    t0 = (uint32_t)a[5 * j + 0] | ((uint32_t)a[5 * j + 1] << 8) |
+         ((uint32_t)a[5 * j + 2] << 16);
+    t1 = ((uint32_t)a[5 * j + 2] >> 4) | ((uint32_t)a[5 * j + 3] << 4) |
+         ((uint32_t)a[5 * j + 4] << 12);
+
+    r->coeffs[2 * j + 0] = MLDSA_GAMMA1 - (int32_t)(t0 & 0xFFFFF);
+    r->coeffs[2 * j + 1] = MLDSA_GAMMA1 - (int32_t)t1;
+  }
+#endif /* MLD_CONFIG_PARAMETER_SET != 44 */
+  mld_assert_bound(r->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
+}
+#endif /* MLD_POLY_UNIFORM_GAMMA1_INPLACE || MLD_UNIT_TEST */
+
 MLD_INTERNAL_API
 void mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
                              uint16_t nonce)
 {
+#if !defined(MLD_POLY_UNIFORM_GAMMA1_INPLACE)
   MLD_ALIGN uint8_t
       buf[MLD_POLY_UNIFORM_GAMMA1_NBLOCKS * MLD_STREAM256_BLOCKBYTES];
+#endif
   MLD_ALIGN uint8_t extseed[MLDSA_CRHBYTES + 2];
   mld_xof256_ctx state;
 
@@ -488,15 +556,26 @@ void mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
   mld_xof256_init(&state);
   mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2);
 
+#if defined(MLD_POLY_UNIFORM_GAMMA1_INPLACE)
+  /* The squeezed blocks (680 bytes) fit into a (1024 bytes). Unpacking
+   * overwrites all of a, including the part of the last block that is not
+   * used. */
+  mld_xof256_squeezeblocks((uint8_t *)a, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS,
+                           &state);
+  mld_polyz_unpack_inplace(a);
+#else  /* MLD_POLY_UNIFORM_GAMMA1_INPLACE */
   mld_xof256_squeezeblocks(buf, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
   mld_polyz_unpack(a, buf);
+#endif /* !MLD_POLY_UNIFORM_GAMMA1_INPLACE */
 
   mld_xof256_release(&state);
 
   mld_assert_bound(a->coeffs, MLDSA_N, -(MLDSA_GAMMA1 - 1), MLDSA_GAMMA1 + 1);
 
   /* @[FIPS204, Section 3.6.3] Destruction of intermediate values. */
+#if !defined(MLD_POLY_UNIFORM_GAMMA1_INPLACE)
   mld_zeroize(buf, sizeof(buf));
+#endif
   mld_zeroize(extseed, sizeof(extseed));
 }
 #endif /* MLD_CONFIG_PARAMETER_SET == 65 || MLD_CONFIG_SERIAL_FIPS202_ONLY || \
@@ -805,7 +884,9 @@ void mld_polyz_pack(uint8_t r[MLDSA_POLYZ_PACKEDBYTES], const mld_poly *a)
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API */
 
-#if !defined(MLD_CONFIG_NO_SIGN_API) || !defined(MLD_CONFIG_NO_VERIFY_API)
+#if !defined(MLD_CONFIG_NO_VERIFY_API) || \
+    (!defined(MLD_CONFIG_NO_SIGN_API) &&  \
+     (!defined(MLD_POLY_UNIFORM_GAMMA1_INPLACE) || defined(MLD_UNIT_TEST)))
 MLD_STATIC_TESTABLE void mld_polyz_unpack_c(
     mld_poly *r, const uint8_t a[MLDSA_POLYZ_PACKEDBYTES])
 __contract__(
@@ -899,7 +980,8 @@ void mld_polyz_unpack(mld_poly *r, const uint8_t a[MLDSA_POLYZ_PACKEDBYTES])
 
   mld_polyz_unpack_c(r, a);
 }
-#endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API */
+#endif /* !MLD_CONFIG_NO_VERIFY_API || (!MLD_CONFIG_NO_SIGN_API && \
+          (!MLD_POLY_UNIFORM_GAMMA1_INPLACE || MLD_UNIT_TEST)) */
 
 /* To facilitate single-compilation-unit (SCU) builds, undefine all macros. */
 
@@ -910,5 +992,6 @@ void mld_polyz_unpack(mld_poly *r, const uint8_t a[MLDSA_POLYZ_PACKEDBYTES])
 #undef mld_poly_decompose_c
 #undef mld_poly_use_hint_c
 #undef mld_polyz_unpack_c
+#undef mld_polyz_unpack_inplace
 #undef MLD_POLY_UNIFORM_ETA_NBLOCKS
 #undef MLD_POLY_UNIFORM_GAMMA1_NBLOCKS
