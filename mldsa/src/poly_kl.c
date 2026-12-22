@@ -438,7 +438,8 @@ int mld_poly_uniform_eta(mld_poly *r, const uint8_t seed[MLDSA_CRHBYTES],
 
   MLD_CHECK(mld_xof256_init(&state));
 
-  MLD_CHECK(mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2));
+  MLD_CHECK(mld_xof256_absorb(&state, extseed, MLDSA_CRHBYTES + 2));
+  MLD_CHECK(mld_xof256_finalize(&state));
 
   /*
    * Initially, squeeze heuristic number of MLD_POLY_UNIFORM_ETA_NBLOCKS.
@@ -510,7 +511,8 @@ int mld_poly_uniform_gamma1(mld_poly *a, const uint8_t seed[MLDSA_CRHBYTES],
 
   MLD_CHECK(mld_xof256_init(&state));
 
-  MLD_CHECK(mld_xof256_absorb_once(&state, extseed, MLDSA_CRHBYTES + 2));
+  MLD_CHECK(mld_xof256_absorb(&state, extseed, MLDSA_CRHBYTES + 2));
+  MLD_CHECK(mld_xof256_finalize(&state));
 
   MLD_CHECK(
       mld_xof256_squeezeblocks(buf, MLD_POLY_UNIFORM_GAMMA1_NBLOCKS, &state));
@@ -612,7 +614,8 @@ int mld_poly_challenge(mld_poly *c, const uint8_t seed[MLDSA_CTILDEBYTES])
   int ret, ret_release;
 
   MLD_CHECK(mld_xof256_init(&state));
-  MLD_CHECK(mld_xof256_absorb_once(&state, seed, MLDSA_CTILDEBYTES));
+  MLD_CHECK(mld_xof256_absorb(&state, seed, MLDSA_CTILDEBYTES));
+  MLD_CHECK(mld_xof256_finalize(&state));
   MLD_CHECK(mld_xof256_squeezeblocks(buf, 1, &state));
 
   /* Convert the first 8 bytes of buf[] into an unsigned 64-bit value.   */

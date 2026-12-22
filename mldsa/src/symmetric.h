@@ -49,11 +49,6 @@
 #define mld_xof256_ctx mld_shake256ctx
 #define mld_xof256_init(CTX) MLD_FIPS202_CALL(mld_shake256_init(CTX))
 
-#define mld_xof256_absorb_once(CTX, IN, INBYTES)                \
-  (MLD_FIPS202_CALL(mld_shake256_absorb(CTX, IN, INBYTES)) != 0 \
-       ? MLD_ERR_FIPS202_FAIL                                   \
-       : MLD_FIPS202_CALL(mld_shake256_finalize(CTX)))
-
 #define mld_xof256_release(CTX) MLD_FIPS202_CALL(mld_shake256_release(CTX))
 #define mld_xof256_squeezeblocks(OUT, OUTBLOCKS, STATE) \
   MLD_FIPS202_CALL(                                     \
@@ -70,11 +65,9 @@
 #define mld_xof128_ctx mld_shake128ctx
 #define mld_xof128_init(CTX) MLD_FIPS202_CALL(mld_shake128_init(CTX))
 
-#define mld_xof128_absorb_once(CTX, IN, INBYTES)                \
-  (MLD_FIPS202_CALL(mld_shake128_absorb(CTX, IN, INBYTES)) != 0 \
-       ? MLD_ERR_FIPS202_FAIL                                   \
-       : MLD_FIPS202_CALL(mld_shake128_finalize(CTX)))
-
+#define mld_xof128_absorb(CTX, IN, INBYTES) \
+  MLD_FIPS202_CALL(mld_shake128_absorb(CTX, IN, INBYTES))
+#define mld_xof128_finalize(CTX) MLD_FIPS202_CALL(mld_shake128_finalize(CTX))
 #define mld_xof128_release(CTX) MLD_FIPS202_CALL(mld_shake128_release(CTX))
 #define mld_xof128_squeezeblocks(OUT, OUTBLOCKS, STATE) \
   MLD_FIPS202_CALL(                                     \

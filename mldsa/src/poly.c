@@ -661,7 +661,8 @@ int mld_poly_uniform(mld_poly *a, const uint8_t seed[MLDSA_SEEDBYTES + 2])
 
   MLD_CHECK(mld_xof128_init(&state));
 
-  MLD_CHECK(mld_xof128_absorb_once(&state, seed, MLDSA_SEEDBYTES + 2));
+  MLD_CHECK(mld_xof128_absorb(&state, seed, MLDSA_SEEDBYTES + 2));
+  MLD_CHECK(mld_xof128_finalize(&state));
 
   MLD_CHECK(mld_xof128_squeezeblocks(buf, MLD_POLY_UNIFORM_NBLOCKS, &state));
 

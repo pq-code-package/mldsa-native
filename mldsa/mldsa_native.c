@@ -515,8 +515,9 @@
 #undef MLD_STREAM128_BLOCKBYTES
 #undef MLD_STREAM256_BLOCKBYTES
 #undef MLD_SYMMETRIC_H
-#undef mld_xof128_absorb_once
+#undef mld_xof128_absorb
 #undef mld_xof128_ctx
+#undef mld_xof128_finalize
 #undef mld_xof128_init
 #undef mld_xof128_release
 #undef mld_xof128_squeezeblocks
@@ -527,7 +528,6 @@
 #undef mld_xof128_x4_squeezeblocks
 #undef mld_xof256
 #undef mld_xof256_absorb
-#undef mld_xof256_absorb_once
 #undef mld_xof256_ctx
 #undef mld_xof256_finalize
 #undef mld_xof256_init
