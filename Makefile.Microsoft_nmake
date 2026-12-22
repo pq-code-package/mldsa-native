@@ -8,6 +8,10 @@ ALLOC_CFLAGS = \
     $(CFLAGS) \
     /D MLD_CONFIG_FILE="\"../test/configs/test_alloc_config.h\""
 
+FIPS202_FAIL_CFLAGS = \
+    $(CFLAGS) \
+    /D MLD_CONFIG_FILE="\"../test/configs/test_fips202_fail_config.h\""
+
 OBJ_FILES = .\mldsa\*.obj \
             .\mldsa\fips202\*.obj
 
@@ -29,6 +33,13 @@ OBJ_FILES_65_ALLOC = $(MLDSA65_BUILD_DIR)\alloc\mldsa\*.obj \
                      $(MLDSA65_BUILD_DIR)\alloc\mldsa\fips202\*.obj
 OBJ_FILES_87_ALLOC = $(MLDSA87_BUILD_DIR)\alloc\mldsa\*.obj \
                      $(MLDSA87_BUILD_DIR)\alloc\mldsa\fips202\*.obj
+
+OBJ_FILES_44_FIPS202_FAIL = $(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\*.obj \
+                            $(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\fips202\*.obj
+OBJ_FILES_65_FIPS202_FAIL = $(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\*.obj \
+                            $(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\fips202\*.obj
+OBJ_FILES_87_FIPS202_FAIL = $(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\*.obj \
+                            $(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\fips202\*.obj
 
 # NOTE: We currently only build code for non-opt code, as we haven't yet made the assembly compatible on Windows
 !IFNDEF OPT
@@ -116,6 +127,45 @@ OPT = 0
 {test\src}.c{$(MLDSA87_BUILD_DIR)\test\alloc}.obj::
     @if NOT EXIST $(MLDSA87_BUILD_DIR)\test\alloc mkdir $(MLDSA87_BUILD_DIR)\test\alloc
     $(CC) $(ALLOC_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=87 /c /Fo$(MLDSA87_BUILD_DIR)\test\alloc\ $<
+
+# compilation for mldsa44 fips202_fail test
+{mldsa\src}.c{$(MLDSA44_BUILD_DIR)\fips202_fail\mldsa}.obj::
+    @if NOT EXIST $(MLDSA44_BUILD_DIR)\fips202_fail\mldsa mkdir $(MLDSA44_BUILD_DIR)\fips202_fail\mldsa
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=44 /c /Fo$(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\ $<
+
+{mldsa\src\fips202}.c{$(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\fips202}.obj::
+    @if NOT EXIST $(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\fips202 mkdir $(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\fips202
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=44 /c /Fo$(MLDSA44_BUILD_DIR)\fips202_fail\mldsa\fips202\ $<
+
+{test\src}.c{$(MLDSA44_BUILD_DIR)\test\fips202_fail}.obj::
+    @if NOT EXIST $(MLDSA44_BUILD_DIR)\test\fips202_fail mkdir $(MLDSA44_BUILD_DIR)\test\fips202_fail
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=44 /c /Fo$(MLDSA44_BUILD_DIR)\test\fips202_fail\ $<
+
+# compilation for mldsa65 fips202_fail test
+{mldsa\src}.c{$(MLDSA65_BUILD_DIR)\fips202_fail\mldsa}.obj::
+    @if NOT EXIST $(MLDSA65_BUILD_DIR)\fips202_fail\mldsa mkdir $(MLDSA65_BUILD_DIR)\fips202_fail\mldsa
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=65 /c /Fo$(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\ $<
+
+{mldsa\src\fips202}.c{$(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\fips202}.obj::
+    @if NOT EXIST $(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\fips202 mkdir $(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\fips202
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=65 /c /Fo$(MLDSA65_BUILD_DIR)\fips202_fail\mldsa\fips202\ $<
+
+{test\src}.c{$(MLDSA65_BUILD_DIR)\test\fips202_fail}.obj::
+    @if NOT EXIST $(MLDSA65_BUILD_DIR)\test\fips202_fail mkdir $(MLDSA65_BUILD_DIR)\test\fips202_fail
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=65 /c /Fo$(MLDSA65_BUILD_DIR)\test\fips202_fail\ $<
+
+# compilation for mldsa87 fips202_fail test
+{mldsa\src}.c{$(MLDSA87_BUILD_DIR)\fips202_fail\mldsa}.obj::
+    @if NOT EXIST $(MLDSA87_BUILD_DIR)\fips202_fail\mldsa mkdir $(MLDSA87_BUILD_DIR)\fips202_fail\mldsa
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=87 /c /Fo$(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\ $<
+
+{mldsa\src\fips202}.c{$(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\fips202}.obj::
+    @if NOT EXIST $(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\fips202 mkdir $(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\fips202
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=87 /c /Fo$(MLDSA87_BUILD_DIR)\fips202_fail\mldsa\fips202\ $<
+
+{test\src}.c{$(MLDSA87_BUILD_DIR)\test\fips202_fail}.obj::
+    @if NOT EXIST $(MLDSA87_BUILD_DIR)\test\fips202_fail mkdir $(MLDSA87_BUILD_DIR)\test\fips202_fail
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLD_CONFIG_PARAMETER_SET=87 /c /Fo$(MLDSA87_BUILD_DIR)\test\fips202_fail\ $<
 
 # compilation of acvp test for mldsa44
 {test\acvp}.c{$(MLDSA44_BUILD_DIR)\test\acvp}.obj::
@@ -222,6 +272,21 @@ test_alloc87: $(OBJ_FILES_87_ALLOC) $(MLDSA87_BUILD_DIR)\test\alloc\test_alloc.o
     @if NOT EXIST $(MLDSA87_BUILD_DIR)\bin mkdir $(MLDSA87_BUILD_DIR)\bin
     $(CC) $(CFLAGS) /D MLD_CONFIG_PARAMETER_SET=87 /Fe$(MLDSA87_BUILD_DIR)\bin\test_alloc87 $** /link
 
+# compile fips202_fail test for mldsa44
+test_fips202_fail44: $(OBJ_FILES_44_FIPS202_FAIL) $(MLDSA44_BUILD_DIR)\test\fips202_fail\test_fips202_fail.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
+    @if NOT EXIST $(MLDSA44_BUILD_DIR)\bin mkdir $(MLDSA44_BUILD_DIR)\bin
+    $(CC) $(CFLAGS) /D MLD_CONFIG_PARAMETER_SET=44 /Fe$(MLDSA44_BUILD_DIR)\bin\test_fips202_fail44 $** /link
+
+# compile fips202_fail test for mldsa65
+test_fips202_fail65: $(OBJ_FILES_65_FIPS202_FAIL) $(MLDSA65_BUILD_DIR)\test\fips202_fail\test_fips202_fail.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
+    @if NOT EXIST $(MLDSA65_BUILD_DIR)\bin mkdir $(MLDSA65_BUILD_DIR)\bin
+    $(CC) $(CFLAGS) /D MLD_CONFIG_PARAMETER_SET=65 /Fe$(MLDSA65_BUILD_DIR)\bin\test_fips202_fail65 $** /link
+
+# compile fips202_fail test for mldsa87
+test_fips202_fail87: $(OBJ_FILES_87_FIPS202_FAIL) $(MLDSA87_BUILD_DIR)\test\fips202_fail\test_fips202_fail.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
+    @if NOT EXIST $(MLDSA87_BUILD_DIR)\bin mkdir $(MLDSA87_BUILD_DIR)\bin
+    $(CC) $(CFLAGS) /D MLD_CONFIG_PARAMETER_SET=87 /Fe$(MLDSA87_BUILD_DIR)\bin\test_fips202_fail87 $** /link
+
 # compile wycheproof test for mldsa44
 wycheproof_mldsa44: $(OBJ_FILES_44) $(MLDSA44_BUILD_DIR)\test\wycheproof\wycheproof_mldsa.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
     @if NOT EXIST $(MLDSA44_BUILD_DIR)\bin mkdir $(MLDSA44_BUILD_DIR)\bin
@@ -269,7 +334,12 @@ run_alloc: test_alloc44 test_alloc65 test_alloc87
     $(MLDSA65_BUILD_DIR)\bin\test_alloc65.exe
     $(MLDSA87_BUILD_DIR)\bin\test_alloc87.exe
 
-test: run_func run_rng_fail run_alloc run_acvp run_kat run_wycheproof
+run_fips202_fail: test_fips202_fail44 test_fips202_fail65 test_fips202_fail87
+    $(MLDSA44_BUILD_DIR)\bin\test_fips202_fail44.exe
+    $(MLDSA65_BUILD_DIR)\bin\test_fips202_fail65.exe
+    $(MLDSA87_BUILD_DIR)\bin\test_fips202_fail87.exe
+
+test: run_func run_rng_fail run_alloc run_fips202_fail run_acvp run_kat run_wycheproof
     @echo   Everything checks fine!
 
 quickcheck: test

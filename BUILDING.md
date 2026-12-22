@@ -149,8 +149,8 @@ To build and run the tests, use the following `nmake` target:
 nmake /f .\Makefile.Microsoft_nmake quickcheck
 ```
 
-This runs the functional, RNG-failure, allocation, ACVP, KAT and Wycheproof tests. The assembly backends are not yet
-supported on Windows, so the tests are built for the C backend only.
+This runs the functional, RNG-failure, allocation, FIPS202-failure, ACVP, KAT and Wycheproof tests. The assembly
+backends are not yet supported on Windows, so the tests are built for the C backend only.
 
 # Checking the proofs
 
