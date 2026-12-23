@@ -164,7 +164,7 @@ barmul_bound_test_exceeds_3_quarters()
 
 #
 # Test bound on "Montgomery multiplication with signed canonical constant", as
-# used in AVX2 [I]NTT
+# used in AVX2 INTT
 #
 
 """
@@ -198,7 +198,7 @@ def montmul_pos_const_bound_test(a, b):
 def montmul_pos_const_bound_test_random():
     test_random(
         montmul_pos_const_bound_test,
-        "bound on Montgomery multiplication with constant, as used in AVX2 [I]NTT",
+        "bound on Montgomery multiplication with constant, as used in AVX2 INTT",
     )
 
 

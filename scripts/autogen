@@ -1730,8 +1730,14 @@ def prepare_root_for_montmul(root, mult):
 
 
 def gen_avx2_root_of_unity_for_block(layer, block, mult=False):
+    """Forward NTT zeta for the given (layer, block), as the constant z of a
+    Barrett multiplication or, with mult=True, its twisted constant w.
+
+    AVX2 has no signed 32-bit high multiplication, but `vpmuldq` gives the
+    full 64-bit product, hence sqrdmulh=False."""
     root = ntt_root_of_unity(layer, block)
-    return prepare_root_for_montmul(root, mult)
+    root, root_twisted = prepare_root_for_barrett(root, sqrdmulh=False)
+    return root_twisted if mult else root
 
 
 def gen_avx2_fwd_ntt_zetas(mult=False):
@@ -1751,12 +1757,11 @@ def gen_avx2_fwd_ntt_zetas(mult=False):
     # embed the scaling of 1/256 and correction of the Montgomery factor
     # from the basemul into last twiddle of the inverse NTT
     # - root^-128 * 2^64/256
+    # The last layer uses Montgomery multiplication, which has the smaller
+    # output bound, so this twiddle is in Montgomery form, unlike the others
     # In the forward NTT this twiddle is unused
-    f = signed_reduce(-pow(root_of_unity, -128, modulus) * 2**56)
-    if mult:
-        f = signed_reduce_u32(f * pow(modulus, -1, 2**32))
-
-    yield f
+    f = -pow(root_of_unity, -128, modulus) * 2 ** (32 - 8)
+    yield prepare_root_for_montmul(f, mult)
 
     # Layers 1 twiddle
     # In the inverse NTT this twiddle is unused
@@ -1795,23 +1800,23 @@ def gen_avx2_zetas_qdata():
     # MLD_AVX2_DIV
     div_dup = [pow(2, 64 - 8, modulus)] * 8
 
-    zetas_qinv = list(gen_avx2_fwd_ntt_zetas(mult=True))
+    zetas_twisted = list(gen_avx2_fwd_ntt_zetas(mult=True))
     zetas = list(gen_avx2_fwd_ntt_zetas(mult=False))
 
     q_idx = 0
     qinv_idx = q_idx + len(q_dup)
     div_qinv_idx = qinv_idx + len(qinv_dup)
     div_idx = div_qinv_idx + len(div_qinv_dup)
-    zetas_qinv_idx = div_idx + len(div_dup)
-    zetas_idx = zetas_qinv_idx + len(zetas_qinv)
+    zetas_twisted_idx = div_idx + len(div_dup)
+    zetas_idx = zetas_twisted_idx + len(zetas_twisted)
 
-    constants = q_dup + qinv_dup + div_qinv_dup + div_dup + zetas_qinv + zetas
+    constants = q_dup + qinv_dup + div_qinv_dup + div_dup + zetas_twisted + zetas
     offsets = {
         "q": q_idx,
         "qinv": qinv_idx,
         "div_qinv": div_qinv_idx,
         "div": div_idx,
-        "zetas_qinv": zetas_qinv_idx,
+        "zetas_twisted": zetas_twisted_idx,
         "zetas": zetas_idx,
     }
     return constants, offsets
@@ -1896,7 +1901,7 @@ def gen_avx2_zeta_file():
         yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV {offsets['qinv']}"
         yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV_QINV {offsets['div_qinv']}"
         yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV {offsets['div']}"
-        yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV {offsets['zetas_qinv']}"
+        yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED {offsets['zetas_twisted']}"
         yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS {offsets['zetas']}"
         yield ""
         yield "#ifndef __ASSEMBLER__"
