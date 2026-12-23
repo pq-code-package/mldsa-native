@@ -82,13 +82,6 @@ let WORD_UMAX_ZERO = prove(
 let MAX_VAL_WORD_UMAX32 =
   SYM(ISPECL [`x:32 word`; `y:32 word`] VAL_WORD_UMAX);;
 
-let CHKNORM_LOW32 = prove(
-  `(word_zx:64 word->32 word)
-    (word_zx (word_subword (word(val(x:32 word)):128 word) (0,32):32 word)) = x`,
-  SIMP_TAC[WORD_ZX_ZX; DIMINDEX_32; DIMINDEX_64; ARITH_RULE `32 <= 64`] THEN
-  SIMP_TAC[WORD_SUBWORD_WORD; DIMINDEX_128; ARITH_RULE `0 + 32 <= 128`] THEN
-  REWRITE_TAC[EXP; DIV_1; GSYM DIMINDEX_32; VAL_MOD_REFL; WORD_VAL]);;
-
 let CHKNORM_CARRY_LE = prove(
   `(&(val(x:32 word)) - &(val(y:32 word)):int = &(val(word_sub x y))) <=>
    val y <= val x`,
@@ -169,7 +162,7 @@ let MLDSA_POLY_CHKNORM_CORRECT = prove(
     RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV)) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[WORD_UMAX_ZERO; MAX_VAL_WORD_UMAX32;
       WORD_BLAST `val(word_subword (x:32 word) (0,32) : 128 word) = val x`;
-      CHKNORM_LOW32])) 1 THEN
+      WORD_ZX_SUBWORD_VAL_32])) 1 THEN
 
   (* Close the state relation *)
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN

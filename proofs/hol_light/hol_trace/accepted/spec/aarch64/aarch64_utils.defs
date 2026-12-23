@@ -6,7 +6,7 @@
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 # pin: hol_light https://github.com/jrh13/hol-light/commit/72f2059e632021b940636156925a7500a3f253fd
 # pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/67f472f3217d5b734e1e7a05d4cbc1477e7eec38
-# source: proofs/hol_light/aarch64/proofs/aarch64_utils.ml 50902557b3627252e4c9ac32fab722b7d718a393f673f5e00d62bed762fcd566
+# source: proofs/hol_light/aarch64/proofs/aarch64_utils.ml d1a9c007cfc4200f100a056d5e28c88c86e05c0f3b21574d31646d40e58bcb57
 
 definition NIBBLE_PAIR
   |- NIBBLE_PAIR
