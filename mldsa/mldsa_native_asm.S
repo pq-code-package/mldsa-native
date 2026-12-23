@@ -97,6 +97,11 @@
 #include "src/native/x86_64/src/mldsa_rej_uniform_avx2_asm.S"
 #include "src/native/x86_64/src/mldsa_rej_uniform_eta2_avx2_asm.S"
 #include "src/native/x86_64/src/mldsa_rej_uniform_eta4_avx2_asm.S"
+#include "src/native/x86_64/src/mldsa_small_basemul_avx2_asm.S"
+#include "src/native/x86_64/src/mldsa_small_intt_avx2_asm.S"
+#include "src/native/x86_64/src/mldsa_small_narrow_avx2_asm.S"
+#include "src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S"
+#include "src/native/x86_64/src/mldsa_small_widen_avx2_asm.S"
 #endif /* MLD_SYS_X86_64 */
 #if defined(MLD_SYS_RISCV32)
 #include "src/native/rv32im/src/mldsa_intt_rv32im_asm.S"
@@ -808,6 +813,7 @@
 #undef MLD_USE_NATIVE_POLY_CHKNORM
 #undef MLD_USE_NATIVE_POLY_DECOMPOSE_32
 #undef MLD_USE_NATIVE_POLY_DECOMPOSE_88
+#undef MLD_USE_NATIVE_POLY_SMALL_MUL
 #undef MLD_USE_NATIVE_POLY_USE_HINT_32
 #undef MLD_USE_NATIVE_POLY_USE_HINT_88
 #undef MLD_USE_NATIVE_REJ_UNIFORM
@@ -818,6 +824,7 @@
 #undef MLD_AVX2_REJ_UNIFORM_ETA2_BUFLEN
 #undef MLD_AVX2_REJ_UNIFORM_ETA4_BUFLEN
 #undef MLD_NATIVE_X86_64_SRC_ARITH_NATIVE_X86_64_H
+#undef MLD_SMALL_Q
 #undef mld_invntt_avx2_asm
 #undef mld_ntt_avx2_asm
 #undef mld_nttunpack_avx2_asm
@@ -837,6 +844,11 @@
 #undef mld_rej_uniform_eta2_avx2_asm
 #undef mld_rej_uniform_eta4_avx2_asm
 #undef mld_rej_uniform_table
+#undef mld_small_basemul_avx2_asm
+#undef mld_small_invntt_avx2_asm
+#undef mld_small_narrow_avx2_asm
+#undef mld_small_ntt_avx2_asm
+#undef mld_small_widen_avx2_asm
 /* mldsa/src/native/x86_64/src/consts.h */
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV_QINV
@@ -844,8 +856,13 @@
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS
 #undef MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV
+#undef MLD_AVX2_BACKEND_SMALL_DATA_OFFSET_REVIDXB
+#undef MLD_AVX2_BACKEND_SMALL_DATA_OFFSET_REVIDXD
+#undef MLD_AVX2_BACKEND_SMALL_DATA_OFFSET_ZETAS_BASEMUL
+#undef MLD_AVX2_BACKEND_SMALL_DATA_OFFSET_ZETAS_EXP
 #undef MLD_NATIVE_X86_64_SRC_CONSTS_H
 #undef mld_qdata
+#undef mld_small_qdata
 #endif /* MLD_SYS_X86_64 */
 #if defined(MLD_SYS_RISCV32)
 /*

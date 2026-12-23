@@ -8667,6 +8667,105 @@ poly_small_mul_native/87:
   - proofs/cbmc/mldsa_native_config_cbmc.h
   - proofs/cbmc/poly_small_mul_native/Makefile
   - proofs/cbmc/poly_small_mul_native/poly_small_mul_native_harness.c
+poly_small_mul_native_x86_64/44:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/native/api.h
+  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/x86_64/src/arith_native_x86_64.h
+  - mldsa/src/native/x86_64/src/consts.c
+  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.c
+  - mldsa/src/poly.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - mldsa/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/poly_small_mul_native_x86_64/Makefile
+  - proofs/cbmc/poly_small_mul_native_x86_64/poly_small_mul_native_x86_64_harness.c
+poly_small_mul_native_x86_64/65:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/native/api.h
+  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/x86_64/src/arith_native_x86_64.h
+  - mldsa/src/native/x86_64/src/consts.c
+  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.c
+  - mldsa/src/poly.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - mldsa/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/poly_small_mul_native_x86_64/Makefile
+  - proofs/cbmc/poly_small_mul_native_x86_64/poly_small_mul_native_x86_64_harness.c
+poly_small_mul_native_x86_64/87:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/native/api.h
+  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/x86_64/src/arith_native_x86_64.h
+  - mldsa/src/native/x86_64/src/consts.c
+  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.c
+  - mldsa/src/poly.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - mldsa/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/poly_small_mul_native_x86_64/Makefile
+  - proofs/cbmc/poly_small_mul_native_x86_64/poly_small_mul_native_x86_64_harness.c
 poly_small_ntt/44:
   files:
   - mldsa/src/capability.h
@@ -8841,6 +8940,105 @@ poly_small_ntt_native/87:
   - proofs/cbmc/mldsa_native_config_cbmc.h
   - proofs/cbmc/poly_small_ntt_native/Makefile
   - proofs/cbmc/poly_small_ntt_native/poly_small_ntt_native_harness.c
+poly_small_ntt_native_x86_64/44:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/native/api.h
+  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/x86_64/src/arith_native_x86_64.h
+  - mldsa/src/native/x86_64/src/consts.c
+  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.c
+  - mldsa/src/poly.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - mldsa/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/poly_small_ntt_native_x86_64/Makefile
+  - proofs/cbmc/poly_small_ntt_native_x86_64/poly_small_ntt_native_x86_64_harness.c
+poly_small_ntt_native_x86_64/65:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/native/api.h
+  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/x86_64/src/arith_native_x86_64.h
+  - mldsa/src/native/x86_64/src/consts.c
+  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.c
+  - mldsa/src/poly.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - mldsa/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/poly_small_ntt_native_x86_64/Makefile
+  - proofs/cbmc/poly_small_ntt_native_x86_64/poly_small_ntt_native_x86_64_harness.c
+poly_small_ntt_native_x86_64/87:
+  files:
+  - mldsa/src/capability.h
+  - mldsa/src/cbmc.h
+  - mldsa/src/common.h
+  - mldsa/src/context.h
+  - mldsa/src/ct.h
+  - mldsa/src/debug.h
+  - mldsa/src/fips202/fips202.h
+  - mldsa/src/fips202/fips202x4.h
+  - mldsa/src/fips202/keccakf1600.h
+  - mldsa/src/native/api.h
+  - mldsa/src/native/x86_64/meta.h
+  - mldsa/src/native/x86_64/src/arith_native_x86_64.h
+  - mldsa/src/native/x86_64/src/consts.c
+  - mldsa/src/native/x86_64/src/consts.h
+  - mldsa/src/params.h
+  - mldsa/src/poly.c
+  - mldsa/src/poly.h
+  - mldsa/src/reduce.h
+  - mldsa/src/rounding.h
+  - mldsa/src/symmetric.h
+  - mldsa/src/sys.h
+  - mldsa/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mldsa_native_config_cbmc.h
+  - proofs/cbmc/poly_small_ntt_native_x86_64/Makefile
+  - proofs/cbmc/poly_small_ntt_native_x86_64/poly_small_ntt_native_x86_64_harness.c
 poly_sub/44:
   files:
   - mldsa/src/capability.h

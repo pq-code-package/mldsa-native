@@ -266,6 +266,81 @@ __contract__(
   ensures(array_abs_bound(a, 0, MLDSA_N, 8380417))
 );
 
+#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)
+/* Modulus for products of small polynomials: the prime of ML-KEM */
+/* check-magic: 3329 == 13 * 256 + 1 */
+#define MLD_SMALL_Q 3329
+
+#define mld_small_narrow_avx2_asm MLD_NAMESPACE(small_narrow_avx2_asm)
+MLD_SYSV_ABI
+void mld_small_narrow_avx2_asm(int32_t *a)
+/* This must be kept in sync with the HOL-Light specification
+ * in proofs/hol_light/x86_64/proofs/mldsa_small_narrow_avx2_asm.ml */
+__contract__(
+  requires(memory_no_alias(a, sizeof(int32_t) * MLDSA_N))
+  requires(array_abs_bound(a, 0, MLDSA_N, MLD_SMALL_Q))
+  assigns(memory_slice(a, sizeof(int32_t) * MLDSA_N))
+  ensures(array_abs_bound((const int16_t *)a, 0, MLDSA_N, MLD_SMALL_Q))
+);
+
+#define mld_small_ntt_avx2_asm MLD_NAMESPACE(small_ntt_avx2_asm)
+MLD_SYSV_ABI
+void mld_small_ntt_avx2_asm(int16_t *r, const int16_t *qdata)
+/* This must be kept in sync with the HOL-Light specification
+ * in proofs/hol_light/x86_64/proofs/mldsa_small_ntt_avx2_asm.ml */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int16_t) * MLDSA_N))
+  requires(array_abs_bound(r, 0, MLDSA_N, MLD_SMALL_Q))
+  requires(qdata == mld_small_qdata)
+  assigns(memory_slice(r, sizeof(int16_t) * MLDSA_N))
+  /* check-magic: off */
+  ensures(array_abs_bound(r, 0, MLDSA_N, 16188))
+  /* check-magic: on */
+);
+
+#define mld_small_widen_avx2_asm MLD_NAMESPACE(small_widen_avx2_asm)
+MLD_SYSV_ABI
+void mld_small_widen_avx2_asm(int32_t *a)
+/* This must be kept in sync with the HOL-Light specification
+ * in proofs/hol_light/x86_64/proofs/mldsa_small_widen_avx2_asm.ml */
+__contract__(
+  requires(memory_no_alias(a, sizeof(int32_t) * MLDSA_N))
+  assigns(memory_slice(a, sizeof(int32_t) * MLDSA_N))
+  ensures(array_abs_bound(a, 0, MLDSA_N, (MLD_SMALL_Q + 1) / 2))
+);
+
+#define mld_small_basemul_avx2_asm MLD_NAMESPACE(small_basemul_avx2_asm)
+MLD_SYSV_ABI
+void mld_small_basemul_avx2_asm(int32_t *a, const int32_t *b,
+                                const int16_t *qdata)
+/* This must be kept in sync with the HOL-Light specification
+ * in proofs/hol_light/x86_64/proofs/mldsa_small_basemul_avx2_asm.ml.
+ *
+ * The result is only specified for inputs a, b that satisfy the bound
+ * ensured by mld_small_widen_avx2_asm(). This is no precondition here, since
+ * the contracts of the callers do not track this bound. */
+__contract__(
+  requires(memory_no_alias(a, sizeof(int32_t) * MLDSA_N))
+  requires(memory_no_alias(b, sizeof(int32_t) * MLDSA_N))
+  requires(qdata == mld_small_qdata)
+  assigns(memory_slice(a, sizeof(int32_t) * MLDSA_N))
+);
+
+#define mld_small_invntt_avx2_asm MLD_NAMESPACE(small_invntt_avx2_asm)
+MLD_SYSV_ABI
+void mld_small_invntt_avx2_asm(int16_t *r, const int16_t *qdata)
+/* This must be kept in sync with the HOL-Light specification
+ * in proofs/hol_light/x86_64/proofs/mldsa_small_intt_avx2_asm.ml */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int16_t) * MLDSA_N))
+  requires(qdata == mld_small_qdata)
+  assigns(memory_slice(r, sizeof(int16_t) * MLDSA_N))
+  /* check-magic: off */
+  ensures(array_abs_bound(r, 0, MLDSA_N, 26632))
+  /* check-magic: on */
+);
+#endif /* !MLD_CONFIG_NO_SIGN_API || MLD_UNIT_TEST */
+
 #define mld_pointwise_acc_l4_avx2_asm MLD_NAMESPACE(pointwise_acc_l4_avx2_asm)
 MLD_SYSV_ABI
 void mld_pointwise_acc_l4_avx2_asm(int32_t c[MLDSA_N],

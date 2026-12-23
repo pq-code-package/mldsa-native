@@ -26,6 +26,7 @@
 #define MLD_USE_NATIVE_POLYZ_UNPACK_17
 #define MLD_USE_NATIVE_POLYZ_UNPACK_19
 #define MLD_USE_NATIVE_POINTWISE_MONTGOMERY
+#define MLD_USE_NATIVE_POLY_SMALL_MUL
 #define MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4
 #define MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L5
 #define MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L7
@@ -273,6 +274,43 @@ static MLD_INLINE int mld_poly_pointwise_montgomery_native(
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
+
+#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)
+/* Products of small polynomials are computed modulo MLD_SMALL_Q, the prime of
+ * ML-KEM, with the NTT of ML-KEM on 16-bit coefficients. The coefficients of
+ * these products are at most 660 in absolute value (see api.h), which is less
+ * than MLD_SMALL_Q / 2. The representatives modulo MLD_SMALL_Q of smallest
+ * absolute value are therefore the exact coefficients.
+ *
+ * All kernels work in place. In between, the first half of the buffer holds the
+ * 256 coefficients as int16_t. */
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_poly_small_ntt_native(int32_t a[MLDSA_N])
+{
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
+  {
+    return MLD_NATIVE_FUNC_FALLBACK;
+  }
+  mld_small_narrow_avx2_asm(a);
+  mld_small_ntt_avx2_asm((int16_t *)a, mld_small_qdata);
+  mld_small_widen_avx2_asm(a);
+  return MLD_NATIVE_FUNC_SUCCESS;
+}
+
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_poly_small_mul_native(int32_t a[MLDSA_N],
+                                                const int32_t b[MLDSA_N])
+{
+  if (!mld_sys_check_capability(MLD_SYS_CAP_X86_64_AVX2))
+  {
+    return MLD_NATIVE_FUNC_FALLBACK;
+  }
+  mld_small_basemul_avx2_asm(a, b, mld_small_qdata);
+  mld_small_invntt_avx2_asm((int16_t *)a, mld_small_qdata);
+  mld_small_widen_avx2_asm(a);
+  return MLD_NATIVE_FUNC_SUCCESS;
+}
+#endif /* !MLD_CONFIG_NO_SIGN_API || MLD_UNIT_TEST */
 
 #if defined(MLD_CONFIG_MULTILEVEL_WITH_SHARED) || MLDSA_L == 4
 MLD_MUST_CHECK_RETURN_VALUE

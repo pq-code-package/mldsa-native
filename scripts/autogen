@@ -1817,6 +1817,95 @@ def gen_avx2_zetas_qdata():
     return constants, offsets
 
 
+# The AVX2 backend multiplies small polynomials with the NTT of ML-KEM, that is
+# modulo 3329, with the 256-th root of unity 17, and with 16-bit coefficients.
+small_modulus = 3329
+small_root_of_unity = 17
+
+
+def gen_avx2_small_root_of_unity_for_block(layer, block):
+    """Returns the pair of (a) the signed canonical representative of the
+    Montgomery form of the root of unity for the given layer and block, (b) the
+    twisted constant used in the low-mul part of the Montgomery
+    multiplication."""
+    # We are computing a negacyclic NTT; the twiddles needed here is
+    # the second half of the twiddles for a cyclic NTT of twice the size.
+    root = pow(small_root_of_unity, bitreverse(pow(2, layer) + block, 7), small_modulus)
+    root = root * 2**16 % small_modulus
+    if root >= small_modulus / 2:
+        root -= small_modulus
+    root_twisted = root * pow(small_modulus, -1, 2**16) % 2**16
+    if root_twisted >= 2**15:
+        root_twisted -= 2**16
+    return root, root_twisted
+
+
+def gen_avx2_small_fwd_ntt_zetas():
+    def gen_twiddles(layer, blocks, repeat):
+        """Generates twisted twiddles, then twiddles, for the given layer and
+        blocks. Each twiddle is repeated `repeat` times."""
+        roots = [gen_avx2_small_root_of_unity_for_block(layer, b) for b in blocks]
+        yield from (twisted for _, twisted in roots for _ in range(repeat))
+        yield from (root for root, _ in roots for _ in range(repeat))
+
+    # Layer 1 twiddle
+    yield from gen_twiddles(0, range(1), 4)
+    # Padding so that the subsequent twiddles are 32-byte aligned
+    yield from [0] * 8
+
+    # Layer 2-7 twiddles, separated by whether they belong to the upper or lower half
+    for i in range(2):
+        for layer in range(1, 6):
+            n = 2 ** (layer - 1)
+            yield from gen_twiddles(layer, range(i * n, (i + 1) * n), 16 // n)
+        yield from gen_twiddles(6, range(i * 32, (i + 1) * 32, 2), 1)
+        yield from gen_twiddles(6, range(i * 32 + 1, (i + 1) * 32, 2), 1)
+
+
+def gen_avx2_small_basemul_zetas():
+    # The roots of the last layer. A block of that layer consists of a polynomial
+    # modulo X^2 - zeta and a polynomial modulo X^2 + zeta, so one root serves both.
+    # The base multiplication handles 16 even blocks, then 16 odd blocks, of either
+    # half, and loads 16 coefficients in the order 0, 8, 1, 9, ..., 7, 15.
+    for i in range(2):
+        for j in range(2):
+            for idx in range(8):
+                for block in (idx, idx + 8):
+                    yield gen_avx2_small_root_of_unity_for_block(
+                        6, 32 * i + 2 * block + j
+                    )[0]
+
+
+def gen_avx2_small_qdata():
+    # Twiddle permutation indices for the inverse NTT (used with vpshufb and vpermd)
+    def offset_revidxb():
+        # vpshufb control: reverses 16-bit elements within each 128-bit lane
+        # Each int16 = (hi_byte_idx << 8) | lo_byte_idx
+        for _ in range(2):  # Same for both lanes
+            for i in range(8):
+                lo = 2 * (7 - i)
+                yield ((lo + 1) << 8) | lo
+
+    def offset_revidxd():
+        # vpermd control: reverses 32-bit dwords across YMM register
+        # Stored as int16 pairs (idx, 0) forming 32-bit indices
+        for i in range(8):
+            yield 7 - i
+            yield 0
+
+    constants = []
+    offsets = {}
+    for name, values in (
+        ("revidxb", offset_revidxb()),
+        ("revidxd", offset_revidxd()),
+        ("zetas_exp", gen_avx2_small_fwd_ntt_zetas()),
+        ("zetas_basemul", gen_avx2_small_basemul_zetas()),
+    ):
+        offsets[name] = len(constants)
+        constants += values
+    return constants, offsets
+
+
 def gen_aarch64_hol_light_zeta_file():
     def gen():
         yield from gen_hol_light_header()
@@ -1864,6 +1953,7 @@ def gen_avx2_hol_light_zeta_file():
 
 def gen_avx2_zeta_file():
     constants, offsets = gen_avx2_zetas_qdata()
+    small_constants, small_offsets = gen_avx2_small_qdata()
 
     def gen_c():
         yield from gen_header()
@@ -1879,6 +1969,15 @@ def gen_avx2_zeta_file():
         yield " * See autogen for details."
         yield " */"
         yield from emit_c_array("const int32_t", "mld_qdata", constants)
+        yield ""
+        yield "#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)"
+        yield "/*"
+        yield " * Table of constants used in the AVX2 forward and inverse NTT modulo 3329,"
+        yield " * for products of small polynomials"
+        yield " * See autogen for details."
+        yield " */"
+        yield from emit_c_array("const int16_t", "mld_small_qdata", small_constants)
+        yield "#endif"
         yield ""
         yield "#else"
         yield ""
@@ -1899,9 +1998,19 @@ def gen_avx2_zeta_file():
         yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV {offsets['zetas_qinv']}"
         yield f"#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS {offsets['zetas']}"
         yield ""
+        for name, offset in small_offsets.items():
+            yield f"#define MLD_AVX2_BACKEND_SMALL_DATA_OFFSET_{name.upper()} {offset}"
+        yield ""
         yield "#ifndef __ASSEMBLER__"
         yield "#define mld_qdata MLD_NAMESPACE(qdata)"
         yield emit_c_array_decl("const int32_t", "mld_qdata", len(constants))
+        yield ""
+        yield "#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)"
+        yield "#define mld_small_qdata MLD_NAMESPACE(small_qdata)"
+        yield emit_c_array_decl(
+            "const int16_t", "mld_small_qdata", len(small_constants)
+        )
+        yield "#endif"
         yield "#endif"
         yield ""
         yield "#endif"
