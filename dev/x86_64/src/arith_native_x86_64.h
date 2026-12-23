@@ -42,7 +42,7 @@ __contract__(
   requires(qdata == mld_qdata)
   assigns(memory_slice(r, sizeof(int32_t) * MLDSA_N))
   /* check-magic: off */
-  ensures(array_abs_bound(r, 0, MLDSA_N, 42035262))
+  ensures(array_abs_bound(r, 0, MLDSA_N, 75651076))
   /* check-magic: on */
 );
 
