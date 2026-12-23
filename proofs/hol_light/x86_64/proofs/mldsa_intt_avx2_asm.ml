@@ -3723,7 +3723,7 @@ let MLDSA_INTT_CORRECT = prove
 (*** Execute the inverse NTT simulation ***)
 
   (let step = X86_STEPS_TAC MLDSA_INTT_TMC_EXEC
-   and simplify = SIMD_SIMPLIFY_ABBREV_TAC[mldsa_montmul]
+   and simplify = SIMD_SIMPLIFY_ABBREV_TAC[mldsa_barmul; mldsa_montmul]
                         [WORD_ADD_MLDSA_MONTMUL;
                          WORD_ADD_MLDSA_MONTMUL_ALT; WORD_SUB_MLDSA_MONTMUL] in
    MAP_UNTIL_TARGET_PC (fun n -> step [n] THEN
@@ -3752,7 +3752,8 @@ let MLDSA_INTT_CORRECT = prove
 
   W(fun (asl,w) ->
      let asms =
-        map snd (filter (is_local_definition [mldsa_montmul] o concl o snd) asl) in
+        map snd (filter (is_local_definition
+                          [mldsa_barmul; mldsa_montmul] o concl o snd) asl) in
      MP_TAC(end_itlist CONJ (rev asms)) THEN
      MAP_EVERY (fun t -> UNDISCH_THEN (concl t) (K ALL_TAC)) asms) THEN
 
@@ -3772,7 +3773,8 @@ let MLDSA_INTT_CORRECT = prove
     let lfn = PROCESS_BOUND_ASSUMPTIONS
       (CONJUNCTS(tryfind (CONV_RULE EXPAND_CASES_CONV o snd) asl))
     and asms =
-      map snd (filter (is_local_definition [mldsa_montmul] o concl o snd) asl) in
+      map snd (filter (is_local_definition
+                        [mldsa_barmul; mldsa_montmul] o concl o snd) asl) in
     let lfn' = LOCAL_CONGBOUND_RULE lfn (rev asms) in
 
     REPEAT(GEN_REWRITE_TAC I
