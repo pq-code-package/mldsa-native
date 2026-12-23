@@ -100,6 +100,14 @@
   - Sprenkels, Amber
   url: https://eprint.iacr.org/2022/323
 
+- id: zeroRISC_Lattice_Acceleration
+  name: "From Artifact to Production: Integrating and Refining Lattice Cryptography Acceleration"
+  author:
+  - Apinis, Evan
+  - Fox, Kat
+  - Philipoom, Jade
+  url: https://www.zerorisc.com/blog/from-artifact-to-production-integrating-and-refining-lattice-cryptography-acceleration
+
 - id: Round3_Spec
   name: "CRYSTALS-Dilithium Algorithm Specifications and Supporting Documentation (Version 3.1)"
   author:

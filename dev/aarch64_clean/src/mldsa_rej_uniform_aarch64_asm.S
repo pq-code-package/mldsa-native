@@ -4,6 +4,16 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
+/* References
+ * ==========
+ *
+ * - [zeroRISC_Lattice_Acceleration]
+ *   From Artifact to Production: Integrating and Refining Lattice Cryptography
+ *   Acceleration
+ *   Apinis, Fox, Philipoom
+ *   https://www.zerorisc.com/blog/from-artifact-to-production-integrating-and-refining-lattice-cryptography-acceleration
+ */
+
 /*yaml
   Name: rej_uniform_aarch64_asm
   Description: AArch64 rejection sampling of uniform coefficients mod q
@@ -93,6 +103,7 @@
     val3                        .req v19
 
     t0                          .req d0
+    t0s                         .req s0
     t1                          .req d1
 
     unpack0                     .req v20
@@ -194,6 +205,21 @@ mld_rej_uniform_loop48:
         bic     val2.16b, val2.16b, bit23.16b
         bic     val3.16b, val3.16b, bit23.16b
 
+        // Fast path from @[zeroRISC_Lattice_Acceleration]. In about 98% of
+        // batches, all 16 samples can be stored without compaction.
+        umax    tmp0.4s, val0.4s, val1.4s
+        umax    tmp1.4s, val2.4s, val3.4s
+        umax    tmp0.4s, tmp0.4s, tmp1.4s
+        umaxv   t0s, tmp0.4s
+        fmov    sample, t0s
+        cmp     sample, q_scalar
+        b.hs    mld_rej_uniform_compact16
+
+        st1     {val0.4s, val1.4s, val2.4s, val3.4s}, [output], #64
+        add     count, count, #16
+        b       mld_rej_uniform_next48
+
+mld_rej_uniform_compact16:
         // Build a 4-bit validity bitmap for each vector, then use it to look
         // up a TBL permutation that moves valid lanes to the front of the
         // vector. Store each vector and advance the output by its valid count.
@@ -263,6 +289,7 @@ mld_rej_uniform_loop48:
         add     count, count, ctr01
         add     count, count, ctr23
 
+mld_rej_uniform_next48:
         cmp buflen, #48
         b.hs mld_rej_uniform_loop48
 mld_rej_uniform_block8:
@@ -380,6 +407,7 @@ mld_rej_uniform_return:
     .unreq val2
     .unreq val3
     .unreq t0
+    .unreq t0s
     .unreq t1
     .unreq unpack0
     .unreq unpack0d

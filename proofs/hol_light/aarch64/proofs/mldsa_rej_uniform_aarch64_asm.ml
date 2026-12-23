@@ -55,9 +55,9 @@ let mldsa_rej_uniform_mc = define_assert_from_elf
   0x4e268697;       (* arm_ADD_VEC Q23 Q20 Q6 8 128 *)
   0xd2800009;       (* arm_MOV X9 (rvalue (word 0)) *)
   0xf100c05f;       (* arm_CMP X2 (rvalue (word 48)) *)
-  0x54000703;       (* arm_BCC (word 224) *)
+  0x54000843;       (* arm_BCC (word 264) *)
   0xf103c13f;       (* arm_CMP X9 (rvalue (word 240)) *)
-  0x540006c8;       (* arm_BHI (word 216) *)
+  0x54000808;       (* arm_BHI (word 256) *)
   0xd100c042;       (* arm_SUB X2 X2 (rvalue (word 48)) *)
   0x4cdf6020;       (* arm_LDP3 Q0 Q1 Q2 X1 (Postimmediate_Offset (word 48)) *)
   0x4e140010;       (* arm_TBL Q16 [Q0] Q20 128 *)
@@ -68,6 +68,16 @@ let mldsa_rej_uniform_mc = define_assert_from_elf
   0x4e7c1e31;       (* arm_BIC_VEC Q17 Q17 Q28 128 *)
   0x4e7c1e52;       (* arm_BIC_VEC Q18 Q18 Q28 128 *)
   0x4e7c1e73;       (* arm_BIC_VEC Q19 Q19 Q28 128 *)
+  0x6eb16604;       (* arm_UMAX_VEC Q4 Q16 Q17 32 128 *)
+  0x6eb36645;       (* arm_UMAX_VEC Q5 Q18 Q19 32 128 *)
+  0x6ea56484;       (* arm_UMAX_VEC Q4 Q4 Q5 32 128 *)
+  0x6eb0a880;       (* arm_UMAXV Q0 Q4 4 32 *)
+  0x1e260005;       (* arm_FMOV_FtoI W5 Q0 0 32 *)
+  0x6b0400bf;       (* arm_CMP W5 W4 *)
+  0x54000082;       (* arm_BCS (word 16) *)
+  0x4c9f2810;       (* arm_STP4 Q16 Q17 Q18 Q19 X0 (Postimmediate_Offset (word 64)) *)
+  0x91004129;       (* arm_ADD X9 X9 (rvalue (word 16)) *)
+  0x1400002a;       (* arm_B (word 168) *)
   0x6eb037c4;       (* arm_CMHI_VEC Q4 Q30 Q16 32 128 *)
   0x6eb137c5;       (* arm_CMHI_VEC Q5 Q30 Q17 32 128 *)
   0x6eb237c6;       (* arm_CMHI_VEC Q6 Q30 Q18 32 128 *)
@@ -110,7 +120,7 @@ let mldsa_rej_uniform_mc = define_assert_from_elf
   0x8b0c0129;       (* arm_ADD X9 X9 X12 *)
   0x8b0e0129;       (* arm_ADD X9 X9 X14 *)
   0xf100c05f;       (* arm_CMP X2 (rvalue (word 48)) *)
-  0x54fff942;       (* arm_BCS (word 2096936) *)
+  0x54fff802;       (* arm_BCS (word 2096896) *)
   0xf100605f;       (* arm_CMP X2 (rvalue (word 24)) *)
   0x54000643;       (* arm_BCC (word 200) *)
   0xf103e13f;       (* arm_CMP X9 (rvalue (word 248)) *)
@@ -345,11 +355,11 @@ let MLDSA_REJ_UNIFORM_TEST16 = prove
      nonoverlapping (res,1024) (word pc,LENGTH mldsa_rej_uniform_mc)
      ==> ensures arm
        (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-            read PC s = word (pc + (if first then 0x74 else 0x150)) /\
+            read PC s = word (pc + (if first then 0x74 else 0x178)) /\
             rej_uniform_vectors s /\
             rej_uniform_prefix res buf buflen table inlist e (16 * i) s)
        (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-            read PC s = word (pc + (if take then 0x84 else 0x158)) /\
+            read PC s = word (pc + (if take then 0x84 else 0x180)) /\
             rej_uniform_vectors s /\
             rej_uniform_prefix res buf buflen table inlist e (16 * i) s)
        (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
@@ -385,11 +395,11 @@ let MLDSA_REJ_UNIFORM_TEST8 = prove
      nonoverlapping (res,1024) (word pc,LENGTH mldsa_rej_uniform_mc)
      ==> ensures arm
        (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-            read PC s = word(pc + 0x158) /\ rej_uniform_vectors s /\
+            read PC s = word(pc + 0x180) /\ rej_uniform_vectors s /\
             rej_uniform_prefix res buf buflen table inlist e (16 * i) s)
        (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
             read PC s = word(pc + (if 48 * i + 24 <= buflen then
-              if len <= 248 then 0x168 else 0x1e4 else 0x224)) /\
+              if len <= 248 then 0x190 else 0x20c else 0x24c)) /\
             rej_uniform_vectors s /\
             rej_uniform_prefix res buf buflen table inlist e (16 * i) s)
        (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
@@ -469,7 +479,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
                 read PC s = word (pc + 0x84) /\ rej_uniform_vectors s /\
                 rej_uniform_prefix res buf buflen table inlist e (16 * i) s)
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x150) /\ rej_uniform_vectors s /\
+                read PC s = word (pc + 0x178) /\ rej_uniform_vectors s /\
                 rej_uniform_prefix res buf buflen table inlist e (16 * (i + 1)) s)
            (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE [memory :> bytes (res,1024)])`,
@@ -575,9 +585,92 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
     COND_CASES_TAC THENL [REFL_TAC; ASM_MESON_TAC[]];
     ALL_TAC] THEN
 
-  (*** Steps 11-24: CMHI + TRN1 + AND + UADDLV + FMOV + UBFX ***)
+  (*** Steps 11-16: the largest candidate decides if any is rejected ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (11--24) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (11--16) THEN
+  RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV)) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE
+   [WORD_BLAST `val(word_subword (x:int32) (0,32):int128) = val x`;
+    GSYM(ISPECL [`x:int32`; `y:int32`] VAL_WORD_UMAX);
+    WORD_ZX_SUBWORD_VAL_32]) THEN
+  SUBGOAL_THEN
+   `read CF s16 <=> ~(!j. j < 16 ==> val((x:num->int32) j) < 8380417)`
+  MP_TAC THENL
+   [ASM_REWRITE_TAC[CONV_RULE WORD_REDUCE_CONV
+      (ISPECL [`x:int32`; `word 8380417:int32`] NOCARRY_WORD_SUB)] THEN
+    REWRITE_TAC[VAL_WORD_UMAX; GSYM NOT_LT;
+                ARITH_RULE `MAX a b < n <=> a < n /\ b < n`] THEN
+    CONV_TAC(ONCE_DEPTH_CONV EXPAND_CASES_CONV) THEN CONV_TAC TAUT;
+    DISCARD_MATCHING_ASSUMPTIONS
+     [`read CF s = x`; `read ZF s = x`; `read NF s = x`; `read VF s = x`;
+      `read X5 s = x`; `read Q0 s = x`; `read Q4 s = x`; `read Q5 s = x`] THEN
+    DISCH_TAC] THEN
+
+  (*** Fast path (steps 17-20): store all 16 candidates ***)
+
+  ASM_CASES_TAC `!j. j < 16 ==> val((x:num->int32) j) < 8380417` THENL
+   [ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (17--20) THEN
+    SUBGOAL_THEN
+     `REJ_SAMPLE (SUB_LIST (16 * i,16) inlist) =
+      [(x:num->int32) 0; x 1; x 2; x 3; x 4; x 5; x 6; x 7;
+       x 8; x 9; x 10; x 11; x 12; x 13; x 14; x 15]`
+    ASSUME_TAC THENL
+     [REWRITE_TAC[REJ_SAMPLE] THEN
+      SUBGOAL_THEN
+       `MAP (\x:24 word. word(val x MOD 2 EXP 23):int32)
+            (SUB_LIST (16 * i,16) inlist) =
+        [(x:num->int32) 0; x 1; x 2; x 3; x 4; x 5; x 6; x 7;
+         x 8; x 9; x 10; x 11; x 12; x 13; x 14; x 15]`
+      SUBST1_TAC THENL
+       [REWRITE_TAC[LIST_EQ] THEN CONV_TAC(ONCE_DEPTH_CONV LENGTH_CONV) THEN
+        REWRITE_TAC[LENGTH_MAP] THEN CONJ_TAC THENL
+         [REWRITE_TAC[LENGTH_SUB_LIST] THEN MATCH_MP_TAC(ARITH_RULE
+           `16 * (i + 1) <= l ==> MIN 16 (l - 16 * i) = 16`) THEN
+          MAP_EVERY UNDISCH_TAC
+           [`48 * i + 48 <= buflen`;
+            `8 * buflen = 24 * LENGTH(inlist:(24 word)list)`] THEN
+          ARITH_TAC;
+          CONV_TAC EXPAND_CASES_CONV THEN
+          CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+          FIRST_X_ASSUM(fun th -> REWRITE_TAC[CONV_RULE EXPAND_CASES_CONV
+           (check (can (find_term ((=) `EL:num->int32 list->int32`)) o concl)
+                  th)])];
+        UNDISCH_TAC `!j. j < 16 ==> val((x:num->int32) j) < 8380417` THEN
+        POP_ASSUM_LIST(K ALL_TAC) THEN
+        DISCH_THEN(STRIP_ASSUME_TAC o CONV_RULE EXPAND_CASES_CONV) THEN
+        ASM_REWRITE_TAC[FILTER]];
+      ALL_TAC] THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    REWRITE_TAC[ARITH_RULE `16 * (i + 1) = 16 * i + 16`] THEN
+    ASM_REWRITE_TAC[SUB_LIST_SPLIT; REJ_SAMPLE_APPEND; ADD_CLAUSES] THEN
+    CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
+    ASM_REWRITE_TAC[LENGTH_APPEND] THEN
+    CONV_TAC(ONCE_DEPTH_CONV LENGTH_CONV) THEN EXPAND_TAC "cur" THEN
+    REWRITE_TAC[ARITH_RULE `48 * (i + 1) = 48 * i + 48`;
+                ARITH_RULE `3 * (16 * i + 16) = 48 * i + 48`] THEN
+    REPEAT(CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC]) THEN
+    CONJ_TAC THENL
+     [REWRITE_TAC[LEFT_ADD_DISTRIB] THEN
+      W(MP_TAC o PART_MATCH (lhand o rand)
+        BYTES_EQ_NUM_OF_WORDLIST_APPEND o snd) THEN
+      ASM_REWRITE_TAC[DIMINDEX_32; ARITH_RULE `8 * 4 * l = 32 * l`] THEN
+      DISCH_THEN SUBST1_TAC THEN
+      REPLICATE_TAC 2
+       (GEN_REWRITE_TAC (RAND_CONV o ONCE_DEPTH_CONV)
+         [GSYM NUM_OF_PAIR_WORDLIST]) THEN
+      REWRITE_TAC[pair_wordlist] THEN CONV_TAC NUM_REDUCE_CONV THEN
+      CONV_TAC BYTES_EQ_NUM_OF_WORDLIST_EXPAND_CONV THEN
+      REWRITE_TAC[GSYM BYTES128_WBYTES; GSYM WORD_ADD_ASSOC; GSYM WORD_ADD;
+                  GSYM ADD_ASSOC] THEN
+      CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[];
+      DISCHARGE_MEMSAFE_ASM_TAC];
+    ALL_TAC] THEN
+
+  (*** Steps 17-31: B.HS + CMHI + TRN1 + AND + UADDLV + FMOV + UBFX ***)
+
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (17--31) THEN
+  UNDISCH_THEN `~(!j. j < 16 ==> val((x:num->int32) j) < 8380417)`
+    (K ALL_TAC) THEN
   RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV)) THEN
   RULE_ASSUM_TAC(CONV_RULE WORD_REDUCE_CONV) THEN
   RULE_ASSUM_TAC(REWRITE_RULE
@@ -588,22 +681,22 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
   (*** Each byte sums to at most 15, so the packed indices do not carry. ***)
 
   SUBGOAL_THEN
-   `read X12 s24 =
+   `read X12 s31 =
       word_add (word_add (if val ((x:num->int32) 0) < 8380417 then word 1 else word 0)
                          (if val (x 1) < 8380417 then word 2 else word 0))
                (word_add (if val (x 2) < 8380417 then word 4 else word 0)
                          (if val (x 3) < 8380417 then word 8 else word 0)) /\
-    read X13 s24 =
+    read X13 s31 =
       word_add (word_add (if val ((x:num->int32) 4) < 8380417 then word 1 else word 0)
                          (if val (x 5) < 8380417 then word 2 else word 0))
                (word_add (if val (x 6) < 8380417 then word 4 else word 0)
                          (if val (x 7) < 8380417 then word 8 else word 0)) /\
-    read X14 s24 =
+    read X14 s31 =
       word_add (word_add (if val ((x:num->int32) 8) < 8380417 then word 1 else word 0)
                          (if val (x 9) < 8380417 then word 2 else word 0))
                (word_add (if val (x 10) < 8380417 then word 4 else word 0)
                          (if val (x 11) < 8380417 then word 8 else word 0)) /\
-    read X15 s24 =
+    read X15 s31 =
       word_add (word_add (if val ((x:num->int32) 12) < 8380417 then word 1 else word 0)
                          (if val (x 13) < 8380417 then word 2 else word 0))
                (word_add (if val (x 14) < 8380417 then word 4 else word 0)
@@ -618,21 +711,21 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
   (*** Abbreviate table indices and entries ***)
 
   MAP_EVERY REABBREV_TAC
-   [`idx0 = read X12 s24`; `idx1 = read X13 s24`;
-    `idx2 = read X14 s24`; `idx3 = read X15 s24`] THEN
+   [`idx0 = read X12 s31`; `idx1 = read X13 s31`;
+    `idx2 = read X14 s31`; `idx3 = read X15 s31`] THEN
   MAP_EVERY ABBREV_TAC
    [`tab0 = read(memory :> bytes128(word_add table
-                (word(16 * val(idx0:int64))))) s24`;
+                (word(16 * val(idx0:int64))))) s31`;
     `tab1 = read(memory :> bytes128(word_add table
-                (word(16 * val(idx1:int64))))) s24`;
+                (word(16 * val(idx1:int64))))) s31`;
     `tab2 = read(memory :> bytes128(word_add table
-                (word(16 * val(idx2:int64))))) s24`;
+                (word(16 * val(idx2:int64))))) s31`;
     `tab3 = read(memory :> bytes128(word_add table
-                (word(16 * val(idx3:int64))))) s24`] THEN
+                (word(16 * val(idx3:int64))))) s31`] THEN
 
-  (*** Steps 25-39: table loads + packed counts + TBL ***)
+  (*** Steps 32-46: table loads + packed counts + TBL ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (25--39) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (32--46) THEN
 
   (* Normalize shifted-register table addresses for event containment *)
   RULE_ASSUM_TAC(REWRITE_RULE[WORD_RULE
@@ -649,17 +742,17 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
   (*** TBL correctness: Q16-Q19 = word(num_of_wordlist(FILTER ...)) ***)
 
   SUBGOAL_THEN
-   `read Q16 s39 = word(num_of_wordlist (FILTER (\x:int32. val x < 8380417)
+   `read Q16 s46 = word(num_of_wordlist (FILTER (\x:int32. val x < 8380417)
                      [(x:num->int32) 0; x 1; x 2; x 3])) /\
-    read Q17 s39 = word(num_of_wordlist (FILTER (\x. val x < 8380417)
+    read Q17 s46 = word(num_of_wordlist (FILTER (\x. val x < 8380417)
                      [x 4; x 5; x 6; x 7])) /\
-    read Q18 s39 = word(num_of_wordlist (FILTER (\x. val x < 8380417)
+    read Q18 s46 = word(num_of_wordlist (FILTER (\x. val x < 8380417)
                      [x 8; x 9; x 10; x 11])) /\
-    read Q19 s39 = word(num_of_wordlist (FILTER (\x. val x < 8380417)
+    read Q19 s46 = word(num_of_wordlist (FILTER (\x. val x < 8380417)
                      [x 12; x 13; x 14; x 15]))`
   MP_TAC THENL
    [UNDISCH_TAC
-     `read(memory :> bytes(table,256)) s39 =
+     `read(memory :> bytes(table,256)) s46 =
       num_of_wordlist mldsa_rej_uniform_table` THEN
     REPLICATE_TAC 4
      (GEN_REWRITE_TAC (LAND_CONV o ONCE_DEPTH_CONV)
@@ -707,13 +800,13 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
   (*** Counting: X12-X15 = word(LENGTH(FILTER ...)) ***)
 
   SUBGOAL_THEN
-   `read X12 s39 = word(LENGTH (FILTER (\x:int32. val x < 8380417)
+   `read X12 s46 = word(LENGTH (FILTER (\x:int32. val x < 8380417)
                      [(x:num->int32) 0; x 1; x 2; x 3])) /\
-    read X13 s39 = word(LENGTH (FILTER (\x. val x < 8380417)
+    read X13 s46 = word(LENGTH (FILTER (\x. val x < 8380417)
                      [x 4; x 5; x 6; x 7])) /\
-    read X14 s39 = word(LENGTH (FILTER (\x. val x < 8380417)
+    read X14 s46 = word(LENGTH (FILTER (\x. val x < 8380417)
                      [x 8; x 9; x 10; x 11])) /\
-    read X15 s39 = word(LENGTH (FILTER (\x. val x < 8380417)
+    read X15 s46 = word(LENGTH (FILTER (\x. val x < 8380417)
                      [x 12; x 13; x 14; x 15]))`
   MP_TAC THENL
    [ASM_REWRITE_TAC[WORD_AND_0; WORD_POPCOUNT_0; BITBLAST_RULE
@@ -725,7 +818,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
       word_popcount(word_and (word 32) x:byte) = bitval(bit 5 x) /\
       word_popcount(word_and (word 64) x:byte) = bitval(bit 6 x) /\
       word_popcount(word_and (word 128) x:byte) = bitval(bit 7 x)`] THEN
-    DISCARD_STATE_TAC "s39" THEN REPEAT CONJ_TAC THEN
+    DISCARD_STATE_TAC "s46" THEN REPEAT CONJ_TAC THEN
     REWRITE_TAC[BIT_WORD_MASK; DIMINDEX_8; LENGTH_FILTER_FOUR;
                 GSYM WORD_ADD] THEN
     CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC BITBLAST_RULE;
@@ -761,13 +854,13 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
 
   (*** First output store: ST1 Q16 + ADD X0 ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (40--41) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (47--48) THEN
   ABBREV_TAC `curlist1:int32 list = APPEND curlist lis0` THEN
   ABBREV_TAC `curlen1:num = curlen + len0` THEN
 
   SUBGOAL_THEN
    `curlen1 <= 244 /\
-    read (memory :> bytes (res,4*curlen1)) s41 =
+    read (memory :> bytes (res,4*curlen1)) s48 =
     num_of_wordlist(curlist1:int32 list)`
   STRIP_ASSUME_TAC THENL
    [MAP_EVERY EXPAND_TAC ["curlen1"; "curlist1"] THEN CONJ_TAC THENL
@@ -779,7 +872,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
     DISCH_THEN SUBST1_TAC THEN
     SUBGOAL_THEN
      `read (memory :> bytes128
-            (word_add res (word (4 * curlen)))) s41 =
+            (word_add res (word (4 * curlen)))) s48 =
       word (num_of_wordlist(lis0:int32 list))`
     MP_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o AP_TERM `val:int128->num`) THEN
@@ -807,12 +900,12 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
 
   (*** Second output store ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (42--43) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (49--50) THEN
   ABBREV_TAC `curlist2:int32 list = APPEND curlist1 lis1` THEN
   ABBREV_TAC `curlen2:num = curlen1 + len1` THEN
   SUBGOAL_THEN
    `curlen2 <= 248 /\
-    read (memory :> bytes (res,4*curlen2)) s43 =
+    read (memory :> bytes (res,4*curlen2)) s50 =
     num_of_wordlist(curlist2:int32 list)`
   STRIP_ASSUME_TAC THENL
    [MAP_EVERY EXPAND_TAC ["curlen2"; "curlist2"] THEN CONJ_TAC THENL
@@ -824,7 +917,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
     DISCH_THEN SUBST1_TAC THEN
     UNDISCH_THEN
      `read (memory :> bytes128
-            (word_add res (word (4 * curlen1)))) s43 =
+            (word_add res (word (4 * curlen1)))) s50 =
       word (num_of_wordlist(lis1:int32 list))`
      (MP_TAC o AP_TERM `val:int128->num`) THEN
     REWRITE_TAC[READ_COMPONENT_COMPOSE; BYTES128_WBYTES;
@@ -851,12 +944,12 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
 
   (*** Third output store ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (44--45) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (51--52) THEN
   ABBREV_TAC `curlist3:int32 list = APPEND curlist2 lis2` THEN
   ABBREV_TAC `curlen3:num = curlen2 + len2` THEN
   SUBGOAL_THEN
    `curlen3 <= 252 /\
-    read (memory :> bytes (res,4*curlen3)) s45 =
+    read (memory :> bytes (res,4*curlen3)) s52 =
     num_of_wordlist(curlist3:int32 list)`
   STRIP_ASSUME_TAC THENL
    [MAP_EVERY EXPAND_TAC ["curlen3"; "curlist3"] THEN CONJ_TAC THENL
@@ -868,7 +961,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
     DISCH_THEN SUBST1_TAC THEN
     UNDISCH_THEN
      `read (memory :> bytes128
-            (word_add res (word (4 * curlen2)))) s45 =
+            (word_add res (word (4 * curlen2)))) s52 =
       word (num_of_wordlist(lis2:int32 list))`
      (MP_TAC o AP_TERM `val:int128->num`) THEN
     REWRITE_TAC[READ_COMPONENT_COMPOSE; BYTES128_WBYTES;
@@ -895,12 +988,12 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
 
   (*** Fourth output store ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (46--47) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (53--54) THEN
   ABBREV_TAC `curlist4:int32 list = APPEND curlist3 lis3` THEN
   ABBREV_TAC `curlen4:num = curlen3 + len3` THEN
   SUBGOAL_THEN
    `curlen4 <= 256 /\
-    read (memory :> bytes (res,4*curlen4)) s47 =
+    read (memory :> bytes (res,4*curlen4)) s54 =
     num_of_wordlist(curlist4:int32 list)`
   STRIP_ASSUME_TAC THENL
    [MAP_EVERY EXPAND_TAC ["curlen4"; "curlist4"] THEN CONJ_TAC THENL
@@ -912,7 +1005,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
     DISCH_THEN SUBST1_TAC THEN
     UNDISCH_THEN
      `read (memory :> bytes128
-            (word_add res (word (4 * curlen3)))) s47 =
+            (word_add res (word (4 * curlen3)))) s54 =
       word (num_of_wordlist(lis3:int32 list))`
      (MP_TAC o AP_TERM `val:int128->num`) THEN
     REWRITE_TAC[READ_COMPONENT_COMPOSE; BYTES128_WBYTES;
@@ -939,7 +1032,7 @@ let MLDSA_REJ_UNIFORM_BLOCK16 = prove
 
   (*** The end of the loop body: 4 ADDs accumulating counts ***)
 
-  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (48--51) THEN
+  ARM_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (55--58) THEN
 
   (* Normalize store event addresses: word_shl from ADD Xn, Xn, Xm LSL #2 *)
   RULE_ASSUM_TAC(REWRITE_RULE[WORD_RULE
@@ -1019,10 +1112,10 @@ let MLDSA_REJ_UNIFORM_BLOCK8 = prove
        [(word pc,LENGTH mldsa_rej_uniform_mc); (buf,buflen); (table,256)]
      ==> ensures arm
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x168) /\ rej_uniform_vectors s /\
+                read PC s = word (pc + 0x190) /\ rej_uniform_vectors s /\
                 rej_uniform_prefix res buf buflen table inlist e (16 * N) s)
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x1e4) /\ rej_uniform_vectors s /\
+                read PC s = word (pc + 0x20c) /\ rej_uniform_vectors s /\
                 rej_uniform_prefix res buf buflen table inlist e (16 * N + 8) s)
            (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE [memory :> bytes (res,1024)])`,
@@ -1407,7 +1500,7 @@ let MLDSA_REJ_UNIFORM_LOOP = prove
             read PC s = word(pc + 0x74) /\ rej_uniform_vectors s /\
             rej_uniform_prefix res buf buflen table inlist e 0 s)
        (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-            read PC s = word(pc + 0x158) /\ rej_uniform_vectors s /\
+            read PC s = word(pc + 0x180) /\ rej_uniform_vectors s /\
             rej_uniform_prefix res buf buflen table inlist e (16 * N) s)
        (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
         MAYCHANGE [memory :> bytes(res,1024)])`,
@@ -1425,7 +1518,7 @@ let MLDSA_REJ_UNIFORM_LOOP = prove
     REWRITE_TAC[MULT_CLAUSES] THEN MATCH_MP_TAC(test `0` `T` `F`) THEN
     ASM_REWRITE_TAC[MULT_CLAUSES; ADD_CLAUSES; LE_0];
     ALL_TAC] THEN
-  ENSURES_WHILE_UP_TAC `N:num` `pc + 0x84` `pc + 0x150`
+  ENSURES_WHILE_UP_TAC `N:num` `pc + 0x84` `pc + 0x178`
    `\i s. rej_uniform_vectors s /\
           rej_uniform_prefix res buf buflen table inlist e (16 * i) s` THEN
   REPEAT CONJ_TAC THENL
@@ -1445,13 +1538,13 @@ let MLDSA_REJ_UNIFORM_FINAL = prove
     nonoverlapping (res,1024) (word pc,LENGTH mldsa_rej_uniform_mc)
     ==> ensures arm
        (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-            read PC s = word(pc + 0x224) /\
+            read PC s = word(pc + 0x24c) /\
             ?k. k <= LENGTH inlist /\
                 LENGTH(REJ_SAMPLE(SUB_LIST(0,k) inlist)) <= 256 /\
                 (k = LENGTH inlist \/
                  LENGTH(REJ_SAMPLE(SUB_LIST(0,k) inlist)) = 256) /\
                 rej_uniform_prefix res buf buflen table inlist e k s)
-       (\s. read PC s = word(pc + 0x228) /\
+       (\s. read PC s = word(pc + 0x250) /\
             let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
             C_RETURN s = word(LENGTH outlist) /\
             read (memory :> bytes(res,4 * LENGTH outlist)) s =
@@ -1525,10 +1618,10 @@ let MLDSA_REJ_UNIFORM_SCALAR_DONE = prove
      nonoverlapping (res,1024) (word pc,LENGTH mldsa_rej_uniform_mc)
      ==> ensures arm
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x1e4) /\
+                read PC s = word (pc + 0x20c) /\
                 rej_uniform_prefix res buf buflen table inlist e n s)
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x224) /\
+                read PC s = word (pc + 0x24c) /\
                 rej_uniform_prefix res buf buflen table inlist e n s)
            (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE [memory :> bytes (res,1024)])`,
@@ -1561,10 +1654,10 @@ let MLDSA_REJ_UNIFORM_SCALAR_STEP = prove
        [(word pc,LENGTH mldsa_rej_uniform_mc); (buf,buflen); (table,256)]
      ==> ensures arm
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x1e4) /\
+                read PC s = word (pc + 0x20c) /\
                 rej_uniform_prefix res buf buflen table inlist e n s)
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x1e4) /\
+                read PC s = word (pc + 0x20c) /\
                 rej_uniform_prefix res buf buflen table inlist e (n+1) s)
            (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE [memory :> bytes (res,1024)])`,
@@ -1653,10 +1746,10 @@ let MLDSA_REJ_UNIFORM_SCALAR = prove
      n <= LENGTH inlist /\ LENGTH(REJ_SAMPLE(SUB_LIST(0,n) inlist)) <= 256
      ==> ensures arm
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x1e4) /\
+                read PC s = word (pc + 0x20c) /\
                 rej_uniform_prefix res buf buflen table inlist e n s)
            (\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-                read PC s = word (pc + 0x224) /\
+                read PC s = word (pc + 0x24c) /\
                 ?k. k <= LENGTH inlist /\
                     LENGTH(REJ_SAMPLE(SUB_LIST(0,k) inlist)) <= 256 /\
                     (k = LENGTH inlist \/ LENGTH(REJ_SAMPLE(SUB_LIST(0,k) inlist)) = 256) /\
@@ -1670,7 +1763,7 @@ let MLDSA_REJ_UNIFORM_SCALAR = prove
     LENGTH(REJ_SAMPLE(SUB_LIST(0,n) inlist)) = 256` THENL
    [ENSURES_POSTCONDITION_TAC
       `\s. aligned_bytes_loaded s (word pc) mldsa_rej_uniform_mc /\
-           read PC s = word (pc+0x224) /\
+           read PC s = word (pc+0x24c) /\
            rej_uniform_prefix res buf buflen table inlist e n s` THEN
     CONJ_TAC THENL
      [BETA_TAC THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -1679,7 +1772,7 @@ let MLDSA_REJ_UNIFORM_SCALAR = prove
         MLDSA_REJ_UNIFORM_SCALAR_DONE) THEN
       ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[ALL]];
     ALL_TAC] THEN
-  ENSURES_SEQUENCE_TAC `pc+0x1e4`
+  ENSURES_SEQUENCE_TAC `pc+0x20c`
     `\s. rej_uniform_prefix res buf buflen table inlist e (n+1) s` THEN
   CONJ_TAC THENL
    [MATCH_MP_TAC(REWRITE_RULE[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI]
@@ -1702,7 +1795,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
             read (memory :> bytes(table,256)) s = num_of_wordlist mldsa_rej_uniform_table /\
             read (memory :> bytes(buf,val buflen)) s = num_of_wordlist inlist /\
             read events s = e)
-       (\s. read PC s = word(pc + 0x228) /\
+       (\s. read PC s = word(pc + 0x250) /\
             let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
             C_RETURN s = word(LENGTH outlist) /\
             read (memory :> bytes(res,4 * LENGTH outlist)) s =
@@ -1731,9 +1824,9 @@ let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
    [MATCH_MP_TAC(normalize MLDSA_REJ_UNIFORM_INIT) THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   MP_TAC(SPECL [`buflen:num`; `inlist:(24 word)list`] REJ_UNIFORM_BLOCK_COUNT) THEN
   DISCH_THEN(X_CHOOSE_THEN `N:num` (REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC)) THEN
-  state `pc + 0x158` `16 * N` THEN CONJ_TAC THENL
+  state `pc + 0x180` `16 * N` THEN CONJ_TAC THENL
    [MATCH_MP_TAC(normalize MLDSA_REJ_UNIFORM_LOOP) THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  ENSURES_SEQUENCE_TAC `pc + 0x224`
+  ENSURES_SEQUENCE_TAC `pc + 0x24c`
    `\s. ?k. k <= LENGTH inlist /\
             LENGTH(REJ_SAMPLE(SUB_LIST(0,k) inlist)) <= 256 /\
             (k = LENGTH inlist \/ LENGTH(REJ_SAMPLE(SUB_LIST(0,k) inlist)) = 256) /\
@@ -1747,13 +1840,13 @@ let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
   ASM_CASES_TAC `48 * N + 24 <= buflen` THEN ASM_REWRITE_TAC[] THENL
    [ASM_CASES_TAC `LENGTH(REJ_SAMPLE(SUB_LIST(0,16 * N) inlist)) <= 248` THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THENL
-     [state `pc + 0x168` `16 * N` THEN CONJ_TAC THENL
+     [state `pc + 0x190` `16 * N` THEN CONJ_TAC THENL
        [FIRST_ASSUM ACCEPT_TAC; ALL_TAC] THEN
-      state `pc + 0x1e4` `16 * N + 8` THEN CONJ_TAC THENL
+      state `pc + 0x20c` `16 * N + 8` THEN CONJ_TAC THENL
        [MATCH_MP_TAC(normalize MLDSA_REJ_UNIFORM_BLOCK8) THEN ASM_REWRITE_TAC[];
         MP_TAC(SPECL [`inlist:(24 word)list`; `16 * N`; `8`] REJ_UNIFORM_LENGTH_STEP) THEN
         DISCH_TAC THEN scalar `16 * N + 8`];
-      state `pc + 0x1e4` `16 * N` THEN CONJ_TAC THENL
+      state `pc + 0x20c` `16 * N` THEN CONJ_TAC THENL
        [FIRST_ASSUM ACCEPT_TAC; scalar `16 * N`]];
     DISCH_TAC THEN SUBGOAL_THEN `16 * N = LENGTH(inlist:(24 word)list)` ASSUME_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [divides]) THEN
@@ -1786,7 +1879,7 @@ let MLDSA_REJ_UNIFORM_CORRECT = prove
             read PC s = word pc /\ C_ARGUMENTS [res;buf;buflen;table] s /\
             read (memory :> bytes(table,256)) s = num_of_wordlist mldsa_rej_uniform_table /\
             read (memory :> bytes(buf,val buflen)) s = num_of_wordlist inlist)
-       (\s. read PC s = word(pc + 0x228) /\
+       (\s. read PC s = word(pc + 0x250) /\
             let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
             let outlen = LENGTH outlist in
             C_RETURN s = word outlen /\
@@ -1830,7 +1923,7 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
             wordlist_from_memory(table,256) s = mldsa_rej_uniform_table /\
             wordlist_from_memory(buf,LENGTH inlist) s = inlist /\
             read events s = e)
-       (\s. read PC s = word(pc + 0x228) /\
+       (\s. read PC s = word(pc + 0x250) /\
             ?e2. read events s = APPEND e2 e /\
                  memaccess_inbounds e2 [buf,val buflen;table,256] [res,1024])
        (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,

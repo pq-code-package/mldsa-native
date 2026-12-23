@@ -4,6 +4,16 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
+/* References
+ * ==========
+ *
+ * - [zeroRISC_Lattice_Acceleration]
+ *   From Artifact to Production: Integrating and Refining Lattice Cryptography
+ *   Acceleration
+ *   Apinis, Fox, Philipoom
+ *   https://www.zerorisc.com/blog/from-artifact-to-production-integrating-and-refining-lattice-cryptography-acceleration
+ */
+
 /*yaml
   Name: rej_uniform_aarch64_asm
   Description: AArch64 rejection sampling of uniform coefficients mod q
@@ -98,6 +108,18 @@ Lmld_rej_uniform_loop48:
         bic v17.16b, v17.16b, v28.16b
         bic v18.16b, v18.16b, v28.16b
         bic v19.16b, v19.16b, v28.16b
+        umax v4.4s, v16.4s, v17.4s
+        umax v5.4s, v18.4s, v19.4s
+        umax v4.4s, v4.4s, v5.4s
+        umaxv s0, v4.4s
+        fmov w5, s0
+        cmp w5, w4
+        b.hs Lmld_rej_uniform_compact16
+        st1 { v16.4s, v17.4s, v18.4s, v19.4s }, [x0], #64
+        add x9, x9, #0x10
+        b Lmld_rej_uniform_next48
+
+Lmld_rej_uniform_compact16:
         cmhi v4.4s, v30.4s, v16.4s
         cmhi v5.4s, v30.4s, v17.4s
         cmhi v6.4s, v30.4s, v18.4s
@@ -139,6 +161,8 @@ Lmld_rej_uniform_loop48:
         add x14, x14, x15
         add x9, x9, x12
         add x9, x9, x14
+
+Lmld_rej_uniform_next48:
         cmp x2, #0x30
         b.hs Lmld_rej_uniform_loop48
 

@@ -596,3 +596,15 @@ source code and documentation.
 * URL: https://github.com/C2SP/wycheproof
 * Referenced from:
   - [README.md](README.md)
+
+### `zeroRISC_Lattice_Acceleration`
+
+* From Artifact to Production: Integrating and Refining Lattice Cryptography Acceleration
+* Author(s):
+  - Evan Apinis
+  - Kat Fox
+  - Jade Philipoom
+* URL: https://www.zerorisc.com/blog/from-artifact-to-production-integrating-and-refining-lattice-cryptography-acceleration
+* Referenced from:
+  - [dev/aarch64_clean/src/mldsa_rej_uniform_aarch64_asm.S](dev/aarch64_clean/src/mldsa_rej_uniform_aarch64_asm.S)
+  - [dev/aarch64_opt/src/mldsa_rej_uniform_aarch64_asm.S](dev/aarch64_opt/src/mldsa_rej_uniform_aarch64_asm.S)

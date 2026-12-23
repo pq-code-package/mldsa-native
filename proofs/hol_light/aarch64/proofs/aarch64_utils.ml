@@ -541,6 +541,13 @@ let VAL_BYTE_NIB_MOD_65536 = prove(
   GEN_TAC THEN CONJ_TAC THEN MATCH_MP_TAC MOD_LT THEN
   MP_TAC(ISPEC `b:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8] THEN ARITH_TAC);;
 
+let WORD_ZX_SUBWORD_VAL_32 = prove
+ (`(word_zx:64 word->32 word)
+    (word_zx (word_subword (word(val(x:32 word)):128 word) (0,32):32 word)) = x`,
+  SIMP_TAC[WORD_ZX_ZX; DIMINDEX_32; DIMINDEX_64; ARITH_RULE `32 <= 64`] THEN
+  SIMP_TAC[WORD_SUBWORD_WORD; DIMINDEX_128; ARITH_RULE `0 + 32 <= 128`] THEN
+  REWRITE_TAC[EXP; DIV_1; GSYM DIMINDEX_32; VAL_MOD_REFL; WORD_VAL]);;
+
 let WORD_ADD_SHL1 = WORD_BLAST
  `!sp (x:int64) k.
     word_add (word_add sp (word(2 * k):int64))
