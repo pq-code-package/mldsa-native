@@ -66,6 +66,11 @@ OBJ = mldsa/mldsa_ntt_avx2_asm.o \
       mldsa/mldsa_pointwise_acc_l4_avx2_asm.o \
       mldsa/mldsa_pointwise_acc_l5_avx2_asm.o \
       mldsa/mldsa_pointwise_acc_l7_avx2_asm.o \
+      mldsa/mldsa_small_ntt_avx2_asm.o \
+      mldsa/mldsa_small_intt_avx2_asm.o \
+      mldsa/mldsa_small_narrow_avx2_asm.o \
+      mldsa/mldsa_small_widen_avx2_asm.o \
+      mldsa/mldsa_small_basemul_avx2_asm.o \
       mldsa/keccak_f1600_x4_avx2_asm.o \
       mldsa/keccak_f1600_x1_avx512_asm.o \
       mldsa/keccak_f1600_x4_avx512_asm.o \

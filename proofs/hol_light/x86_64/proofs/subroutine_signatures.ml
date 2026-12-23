@@ -287,6 +287,89 @@ let subroutine_signatures = [
    ])
 );
 
+("mldsa_small_ntt_x86",
+  ([(*args*)
+     ("a", "int16_t[static 256]", (*is const?*)"false");
+     ("zetas", "int16_t[static 560]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+    ("zetas", "560"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mldsa_small_intt_x86",
+  ([(*args*)
+     ("a", "int16_t[static 256]", (*is const?*)"false");
+     ("zetas", "int16_t[static 560]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+    ("zetas", "560"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mldsa_small_narrow_x86",
+  ([(*args*)
+     ("a", "int32_t[static 256]", (*is const?*)"false");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mldsa_small_widen_x86",
+  ([(*args*)
+     ("a", "int32_t[static 256]", (*is const?*)"false");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mldsa_small_basemul_x86",
+  ([(*args*)
+     ("a", "int32_t[static 256]", (*is const?*)"false");
+     ("b", "int32_t[static 256]", (*is const?*)"true");
+     ("zetas", "int16_t[static 560]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
+    ("b", "256"(* num elems *), 4(* elem bytesize *));
+    ("zetas", "560"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("mldsa_nttunpack",
   ([(*args*)
      ("a", "int32_t[static 256]", (*is const?*)"false");

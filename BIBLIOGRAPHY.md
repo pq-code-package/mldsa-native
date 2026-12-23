@@ -47,6 +47,8 @@ source code and documentation.
   - [dev/x86_64/src/mldsa_small_ntt_avx2_asm.S](dev/x86_64/src/mldsa_small_ntt_avx2_asm.S)
   - [mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S)
   - [mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S)
 
 ### `ArmARMv8M`
 
@@ -286,6 +288,8 @@ source code and documentation.
   - [dev/x86_64/src/mldsa_small_ntt_avx2_asm.S](dev/x86_64/src/mldsa_small_ntt_avx2_asm.S)
   - [mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S)
   - [mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S)
 
 ### `KyberSlash`
 

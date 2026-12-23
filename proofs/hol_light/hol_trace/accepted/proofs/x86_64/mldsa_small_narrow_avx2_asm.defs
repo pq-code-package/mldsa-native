@@ -1,0 +1,42 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mldsa_small_narrow_avx2_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mldsa_small_narrow_mc: 691 bytes
+# sha256 a920fa60a852617e9ac9419e1b013a8c640e46757577ad11f746c5770338acfb
+definition mldsa_small_narrow_mc
+  |- mldsa_small_narrow_mc
+     = #x[f3 0f 1e fa 48 b8 00 01 04 05 08 09 0c 0d c4 e1 f9 6e c0 48 b8 02 03 06 07 0a 0b 0e 0f c4
+          e3 f9 22 c0 01 c4 e3 7d 38 c0 01 c5 fd 6f 4f 20 c5 f5 72 f1 10 c4 e3 75 0e 0f 55 c4 e2 75
+          00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 0f c5 fd 6f 4f 60 c5 f5 72 f1 10 c4 e3 75 0e 4f 40 55 c4
+          e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 4f 20 c5 fd 6f 8f a0 00 00 00 c5 f5 72 f1 10 c4 e3
+          75 0e 8f 80 00 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 4f 40 c5 fd 6f 8f e0 00
+          00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f c0 00 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd
+          7f 4f 60 c5 fd 6f 8f 20 01 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f 00 01 00 00 55 c4 e2 75 00
+          c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f 80 00 00 00 c5 fd 6f 8f 60 01 00 00 c5 f5 72 f1 10 c4 e3
+          75 0e 8f 40 01 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f a0 00 00 00 c5 fd 6f
+          8f a0 01 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f 80 01 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9
+          d8 c5 fd 7f 8f c0 00 00 00 c5 fd 6f 8f e0 01 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f c0 01 00
+          00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f e0 00 00 00 c5 fd 6f 8f 20 02 00 00 c5
+          f5 72 f1 10 c4 e3 75 0e 8f 00 02 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f 00
+          01 00 00 c5 fd 6f 8f 60 02 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f 40 02 00 00 55 c4 e2 75 00
+          c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f 20 01 00 00 c5 fd 6f 8f a0 02 00 00 c5 f5 72 f1 10 c4 e3
+          75 0e 8f 80 02 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f 40 01 00 00 c5 fd 6f
+          8f e0 02 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f c0 02 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9
+          d8 c5 fd 7f 8f 60 01 00 00 c5 fd 6f 8f 20 03 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f 00 03 00
+          00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f 80 01 00 00 c5 fd 6f 8f 60 03 00 00 c5
+          f5 72 f1 10 c4 e3 75 0e 8f 40 03 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f a0
+          01 00 00 c5 fd 6f 8f a0 03 00 00 c5 f5 72 f1 10 c4 e3 75 0e 8f 80 03 00 00 55 c4 e2 75 00
+          c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f c0 01 00 00 c5 fd 6f 8f e0 03 00 00 c5 f5 72 f1 10 c4 e3
+          75 0e 8f c0 03 00 00 55 c4 e2 75 00 c8 c4 e3 fd 00 c9 d8 c5 fd 7f 8f e0 01 00 00 c5 f8 77
+          c3]
+
+definition mldsa_small_narrow_tmc
+  |- mldsa_small_narrow_tmc = TRIM_LIST (4, 0) mldsa_small_narrow_mc

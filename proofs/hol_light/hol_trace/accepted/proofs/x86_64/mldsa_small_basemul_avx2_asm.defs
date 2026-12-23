@@ -1,0 +1,85 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mldsa_small_basemul_avx2_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mldsa_small_basemul_mc: 1994 bytes
+# sha256 e4a3b63f10dd7a0c84d918480bc19af89f7bf80e9101320607ec1c28f744a9ba
+definition mldsa_small_basemul_mc
+  |- mldsa_small_basemul_mc
+     = #x[f3 0f 1e fa b8 01 0d 01 0d c5 f9 6e c0 c4 e2 7d 58 c0 b8 01 f3 01 f3 c5 f9 6e c8 c4 e2 7d
+          58 c9 48 b8 00 01 04 05 08 09 0c 0d c4 e1 f9 6e d0 48 b8 02 03 06 07 0a 0b 0e 0f c4 e3 e9
+          22 d0 01 c4 e3 6d 38 d2 01 c5 fd 6f 5f 20 c5 e5 72 f3 10 c4 e3 65 0e 1f 55 c5 fd 6f 67 60
+          c5 dd 72 f4 10 c4 e3 5d 0e 67 40 55 c5 fd 6f 6e 20 c5 d5 72 f5 10 c4 e3 55 0e 2e 55 c5 fd
+          6f 76 60 c5 cd 72 f6 10 c4 e3 4d 0e 76 40 55 c5 d5 d5 f9 c5 4d d5 c1 c5 3d d5 ba e0 03 00
+          00 c5 4d e5 8a e0 03 00 00 c5 05 e5 f8 c4 41 35 f9 cf c5 35 d5 d1 c5 45 d5 fb c5 55 e5 db
+          c5 05 e5 f8 c4 41 25 f9 df c5 2d d5 fc c5 35 e5 e4 c5 05 e5 f8 c4 41 1d f9 e7 c5 3d d5 fb
+          c5 4d e5 eb c5 05 e5 f8 c4 41 15 f9 ef c5 45 d5 fc c5 55 e5 f4 c5 05 e5 f8 c4 41 0d f9 f7
+          c4 41 25 fd dc c4 41 15 fd ee c4 62 25 00 da c4 43 fd 00 db d8 c5 7d 7f 1f c4 62 15 00 ea
+          c4 43 fd 00 ed d8 c5 7d 7f 6f 20 c5 fd 6f 9f a0 00 00 00 c5 e5 72 f3 10 c4 e3 65 0e 9f 80
+          00 00 00 55 c5 fd 6f a7 e0 00 00 00 c5 dd 72 f4 10 c4 e3 5d 0e a7 c0 00 00 00 55 c5 fd 6f
+          ae a0 00 00 00 c5 d5 72 f5 10 c4 e3 55 0e ae 80 00 00 00 55 c5 fd 6f b6 e0 00 00 00 c5 cd
+          72 f6 10 c4 e3 4d 0e b6 c0 00 00 00 55 c5 d5 d5 f9 c5 4d d5 c1 c5 3d d5 ba e0 03 00 00 c5
+          4d e5 8a e0 03 00 00 c5 05 e5 f8 c4 41 35 f9 cf c5 35 d5 d1 c5 45 d5 fb c5 55 e5 db c5 05
+          e5 f8 c4 41 25 f9 df c5 2d d5 fc c5 35 e5 e4 c5 05 e5 f8 c4 41 1d f9 e7 c5 3d d5 fb c5 4d
+          e5 eb c5 05 e5 f8 c4 41 15 f9 ef c5 45 d5 fc c5 55 e5 f4 c5 05 e5 f8 c4 41 0d f9 f7 c4 41
+          25 f9 dc c4 41 15 fd ee c4 62 25 00 da c4 43 fd 00 db d8 c5 7d 7f 5f 40 c4 62 15 00 ea c4
+          43 fd 00 ed d8 c5 7d 7f 6f 60 c5 fd 6f 9f 20 01 00 00 c5 e5 72 f3 10 c4 e3 65 0e 9f 00 01
+          00 00 55 c5 fd 6f a7 60 01 00 00 c5 dd 72 f4 10 c4 e3 5d 0e a7 40 01 00 00 55 c5 fd 6f ae
+          20 01 00 00 c5 d5 72 f5 10 c4 e3 55 0e ae 00 01 00 00 55 c5 fd 6f b6 60 01 00 00 c5 cd 72
+          f6 10 c4 e3 4d 0e b6 40 01 00 00 55 c5 d5 d5 f9 c5 4d d5 c1 c5 3d d5 ba 00 04 00 00 c5 4d
+          e5 8a 00 04 00 00 c5 05 e5 f8 c4 41 35 f9 cf c5 35 d5 d1 c5 45 d5 fb c5 55 e5 db c5 05 e5
+          f8 c4 41 25 f9 df c5 2d d5 fc c5 35 e5 e4 c5 05 e5 f8 c4 41 1d f9 e7 c5 3d d5 fb c5 4d e5
+          eb c5 05 e5 f8 c4 41 15 f9 ef c5 45 d5 fc c5 55 e5 f4 c5 05 e5 f8 c4 41 0d f9 f7 c4 41 25
+          fd dc c4 41 15 fd ee c4 62 25 00 da c4 43 fd 00 db d8 c5 7d 7f 9f 80 00 00 00 c4 62 15 00
+          ea c4 43 fd 00 ed d8 c5 7d 7f af a0 00 00 00 c5 fd 6f 9f a0 01 00 00 c5 e5 72 f3 10 c4 e3
+          65 0e 9f 80 01 00 00 55 c5 fd 6f a7 e0 01 00 00 c5 dd 72 f4 10 c4 e3 5d 0e a7 c0 01 00 00
+          55 c5 fd 6f ae a0 01 00 00 c5 d5 72 f5 10 c4 e3 55 0e ae 80 01 00 00 55 c5 fd 6f b6 e0 01
+          00 00 c5 cd 72 f6 10 c4 e3 4d 0e b6 c0 01 00 00 55 c5 d5 d5 f9 c5 4d d5 c1 c5 3d d5 ba 00
+          04 00 00 c5 4d e5 8a 00 04 00 00 c5 05 e5 f8 c4 41 35 f9 cf c5 35 d5 d1 c5 45 d5 fb c5 55
+          e5 db c5 05 e5 f8 c4 41 25 f9 df c5 2d d5 fc c5 35 e5 e4 c5 05 e5 f8 c4 41 1d f9 e7 c5 3d
+          d5 fb c5 4d e5 eb c5 05 e5 f8 c4 41 15 f9 ef c5 45 d5 fc c5 55 e5 f4 c5 05 e5 f8 c4 41 0d
+          f9 f7 c4 41 25 f9 dc c4 41 15 fd ee c4 62 25 00 da c4 43 fd 00 db d8 c5 7d 7f 9f c0 00 00
+          00 c4 62 15 00 ea c4 43 fd 00 ed d8 c5 7d 7f af e0 00 00 00 c5 fd 6f 9f 20 02 00 00 c5 e5
+          72 f3 10 c4 e3 65 0e 9f 00 02 00 00 55 c5 fd 6f a7 60 02 00 00 c5 dd 72 f4 10 c4 e3 5d 0e
+          a7 40 02 00 00 55 c5 fd 6f ae 20 02 00 00 c5 d5 72 f5 10 c4 e3 55 0e ae 00 02 00 00 55 c5
+          fd 6f b6 60 02 00 00 c5 cd 72 f6 10 c4 e3 4d 0e b6 40 02 00 00 55 c5 d5 d5 f9 c5 4d d5 c1
+          c5 3d d5 ba 20 04 00 00 c5 4d e5 8a 20 04 00 00 c5 05 e5 f8 c4 41 35 f9 cf c5 35 d5 d1 c5
+          45 d5 fb c5 55 e5 db c5 05 e5 f8 c4 41 25 f9 df c5 2d d5 fc c5 35 e5 e4 c5 05 e5 f8 c4 41
+          1d f9 e7 c5 3d d5 fb c5 4d e5 eb c5 05 e5 f8 c4 41 15 f9 ef c5 45 d5 fc c5 55 e5 f4 c5 05
+          e5 f8 c4 41 0d f9 f7 c4 41 25 fd dc c4 41 15 fd ee c4 62 25 00 da c4 43 fd 00 db d8 c5 7d
+          7f 9f 00 01 00 00 c4 62 15 00 ea c4 43 fd 00 ed d8 c5 7d 7f af 20 01 00 00 c5 fd 6f 9f a0
+          02 00 00 c5 e5 72 f3 10 c4 e3 65 0e 9f 80 02 00 00 55 c5 fd 6f a7 e0 02 00 00 c5 dd 72 f4
+          10 c4 e3 5d 0e a7 c0 02 00 00 55 c5 fd 6f ae a0 02 00 00 c5 d5 72 f5 10 c4 e3 55 0e ae 80
+          02 00 00 55 c5 fd 6f b6 e0 02 00 00 c5 cd 72 f6 10 c4 e3 4d 0e b6 c0 02 00 00 55 c5 d5 d5
+          f9 c5 4d d5 c1 c5 3d d5 ba 20 04 00 00 c5 4d e5 8a 20 04 00 00 c5 05 e5 f8 c4 41 35 f9 cf
+          c5 35 d5 d1 c5 45 d5 fb c5 55 e5 db c5 05 e5 f8 c4 41 25 f9 df c5 2d d5 fc c5 35 e5 e4 c5
+          05 e5 f8 c4 41 1d f9 e7 c5 3d d5 fb c5 4d e5 eb c5 05 e5 f8 c4 41 15 f9 ef c5 45 d5 fc c5
+          55 e5 f4 c5 05 e5 f8 c4 41 0d f9 f7 c4 41 25 f9 dc c4 41 15 fd ee c4 62 25 00 da c4 43 fd
+          00 db d8 c5 7d 7f 9f 40 01 00 00 c4 62 15 00 ea c4 43 fd 00 ed d8 c5 7d 7f af 60 01 00 00
+          c5 fd 6f 9f 20 03 00 00 c5 e5 72 f3 10 c4 e3 65 0e 9f 00 03 00 00 55 c5 fd 6f a7 60 03 00
+          00 c5 dd 72 f4 10 c4 e3 5d 0e a7 40 03 00 00 55 c5 fd 6f ae 20 03 00 00 c5 d5 72 f5 10 c4
+          e3 55 0e ae 00 03 00 00 55 c5 fd 6f b6 60 03 00 00 c5 cd 72 f6 10 c4 e3 4d 0e b6 40 03 00
+          00 55 c5 d5 d5 f9 c5 4d d5 c1 c5 3d d5 ba 40 04 00 00 c5 4d e5 8a 40 04 00 00 c5 05 e5 f8
+          c4 41 35 f9 cf c5 35 d5 d1 c5 45 d5 fb c5 55 e5 db c5 05 e5 f8 c4 41 25 f9 df c5 2d d5 fc
+          c5 35 e5 e4 c5 05 e5 f8 c4 41 1d f9 e7 c5 3d d5 fb c5 4d e5 eb c5 05 e5 f8 c4 41 15 f9 ef
+          c5 45 d5 fc c5 55 e5 f4 c5 05 e5 f8 c4 41 0d f9 f7 c4 41 25 fd dc c4 41 15 fd ee c4 62 25
+          00 da c4 43 fd 00 db d8 c5 7d 7f 9f 80 01 00 00 c4 62 15 00 ea c4 43 fd 00 ed d8 c5 7d 7f
+          af a0 01 00 00 c5 fd 6f 9f a0 03 00 00 c5 e5 72 f3 10 c4 e3 65 0e 9f 80 03 00 00 55 c5 fd
+          6f a7 e0 03 00 00 c5 dd 72 f4 10 c4 e3 5d 0e a7 c0 03 00 00 55 c5 fd 6f ae a0 03 00 00 c5
+          d5 72 f5 10 c4 e3 55 0e ae 80 03 00 00 55 c5 fd 6f b6 e0 03 00 00 c5 cd 72 f6 10 c4 e3 4d
+          0e b6 c0 03 00 00 55 c5 d5 d5 f9 c5 4d d5 c1 c5 3d d5 ba 40 04 00 00 c5 4d e5 8a 40 04 00
+          00 c5 05 e5 f8 c4 41 35 f9 cf c5 35 d5 d1 c5 45 d5 fb c5 55 e5 db c5 05 e5 f8 c4 41 25 f9
+          df c5 2d d5 fc c5 35 e5 e4 c5 05 e5 f8 c4 41 1d f9 e7 c5 3d d5 fb c5 4d e5 eb c5 05 e5 f8
+          c4 41 15 f9 ef c5 45 d5 fc c5 55 e5 f4 c5 05 e5 f8 c4 41 0d f9 f7 c4 41 25 f9 dc c4 41 15
+          fd ee c4 62 25 00 da c4 43 fd 00 db d8 c5 7d 7f 9f c0 01 00 00 c4 62 15 00 ea c4 43 fd 00
+          ed d8 c5 7d 7f af e0 01 00 00 c5 f8 77 c3]
+
+definition mldsa_small_basemul_tmc
+  |- mldsa_small_basemul_tmc = TRIM_LIST (4, 0) mldsa_small_basemul_mc
