@@ -3233,7 +3233,7 @@ let MLDSA_NTT_CORRECT = prove
                         ==> let zi =
                       read(memory :> bytes32(word_add a (word(4 * i)))) s in
                       (ival zi == mldsa_forward_ntt (ival o x) i) (mod &8380417) /\
-                      abs(ival zi) <= &42035261))
+                      abs(ival zi) <= &75651075))
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
           MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
                      ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
@@ -3310,9 +3310,7 @@ let MLDSA_NTT_CORRECT = prove
 (*** Do the entire simulation (very slow!) ****)
 
   (let step = X86_STEPS_TAC MLDSA_NTT_TMC_EXEC
-   and simplify = SIMD_SIMPLIFY_ABBREV_TAC[mldsa_montmul]
-                        [WORD_ADD_MLDSA_MONTMUL;
-                         WORD_ADD_MLDSA_MONTMUL_ALT; WORD_SUB_MLDSA_MONTMUL] in
+   and simplify = SIMD_SIMPLIFY_ABBREV_TAC[mldsa_barmul] [] in
    MAP_UNTIL_TARGET_PC (fun n -> step [n] THEN
                       simplify)
         1) THEN
@@ -3339,7 +3337,7 @@ let MLDSA_NTT_CORRECT = prove
 
   W(fun (asl,w) ->
      let asms =
-        map snd (filter (is_local_definition [mldsa_montmul] o concl o snd) asl) in
+        map snd (filter (is_local_definition [mldsa_barmul] o concl o snd) asl) in
      MP_TAC(end_itlist CONJ (rev asms)) THEN
      MAP_EVERY (fun t -> UNDISCH_THEN (concl t) (K ALL_TAC)) asms) THEN
 
@@ -3359,15 +3357,14 @@ let MLDSA_NTT_CORRECT = prove
     let lfn = PROCESS_BOUND_ASSUMPTIONS
       (CONJUNCTS(tryfind (CONV_RULE EXPAND_CASES_CONV o snd) asl))
     and asms =
-      map snd (filter (is_local_definition [mldsa_montmul] o concl o snd) asl) in
+      map snd (filter (is_local_definition [mldsa_barmul] o concl o snd) asl) in
     let lfn' = LOCAL_CONGBOUND_RULE lfn (rev asms) in
 
     REPEAT(GEN_REWRITE_TAC I
      [TAUT `p /\ q /\ r /\ s <=> (p /\ q /\ r) /\ s`] THEN CONJ_TAC) THEN
     W(MP_TAC o ASM_CONGBOUND_RULE lfn' o rand o lhand o rator o lhand o snd) THEN
    (MATCH_MP_TAC MONO_AND THEN CONJ_TAC THENL
-     [REWRITE_TAC[INVERSE_MOD_CONV `inverse_mod 8380417 4294967296`] THEN
-      MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ_ALT] INT_CONG_TRANS) THEN
+     [MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ_ALT] INT_CONG_TRANS) THEN
       CONV_TAC(ONCE_DEPTH_CONV MLDSA_FORWARD_NTT_CONV) THEN
       REWRITE_TAC[GSYM INT_REM_EQ; o_THM] THEN CONV_TAC INT_REM_DOWN_CONV THEN
       REWRITE_TAC[INT_REM_EQ] THEN
@@ -3414,7 +3411,7 @@ let MLDSA_NTT_NOIBT_SUBROUTINE_CORRECT = prove
                         ==> let zi =
                       read(memory :> bytes32(word_add a (word(4 * i)))) s in
                       (ival zi == mldsa_forward_ntt (ival o x) i) (mod &8380417) /\
-                      abs(ival zi) <= &42035261))
+                      abs(ival zi) <= &75651075))
           (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
           MAYCHANGE [memory :> bytes(a,1024)])`,
   let TWEAK_CONV = ONCE_DEPTH_CONV WORDLIST_FROM_MEMORY_CONV in
@@ -3448,7 +3445,7 @@ let MLDSA_NTT_SUBROUTINE_CORRECT = prove
                         ==> let zi =
                       read(memory :> bytes32(word_add a (word(4 * i)))) s in
                       (ival zi == mldsa_forward_ntt (ival o x) i) (mod &8380417) /\
-                      abs(ival zi) <= &42035261))
+                      abs(ival zi) <= &75651075))
           (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
           MAYCHANGE [memory :> bytes(a,1024)])`,
   let TWEAK_CONV = ONCE_DEPTH_CONV WORDLIST_FROM_MEMORY_CONV in
