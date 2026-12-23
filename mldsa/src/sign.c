@@ -61,6 +61,7 @@
 #define mld_get_hash_oid MLD_ADD_PARAM_SET(mld_get_hash_oid)
 #define mld_H MLD_ADD_PARAM_SET(mld_H)
 #define mld_compute_pack_z MLD_ADD_PARAM_SET(mld_compute_pack_z)
+#define mld_challenge_small_to_ntt MLD_ADD_PARAM_SET(mld_challenge_small_to_ntt)
 #define mld_attempt_signature_generation \
   MLD_ADD_PARAM_SET(mld_attempt_signature_generation) MLD_CONTEXT_PARAMETERS_8
 #define mld_compute_pack_t0_t1 \
@@ -621,8 +622,8 @@ cleanup:
  * reference implementation.}
  *
  * @param[in,out] sig   Output signature.
- * @param[in]     cp    Challenge polynomial.
- * @param[in]     s1hat Secret vector s1 in NTT domain.
+ * @param[in]     cp    Challenge polynomial after mld_poly_small_ntt().
+ * @param[in]     s1hat Secret vector s1 after mld_poly_small_ntt().
  * @param[in]     y     Masking vector y (or seed in REDUCE_RAM mode).
  * @param[out]    z     Scratch polynomial for z computation.
  * @param[out]    tmp   Scratch polynomial.
@@ -678,8 +679,7 @@ __contract__(
   )
   {
     mld_sk_s1hat_get_poly(z, s1hat, i);
-    mld_poly_pointwise_montgomery(z, cp);
-    mld_poly_invntt_tomont(z);
+    mld_poly_small_mul(z, cp);
     ret = mld_yvec_get_poly(tmp, y, i);
     if (ret != 0)
     {
@@ -710,6 +710,46 @@ __contract__(
      * signature buffer. */
     mld_pack_sig_z(sig, z, i);
   }
+  return 0;
+}
+
+/**
+ * Convert the challenge polynomial from the format of mld_poly_small_ntt() to
+ * that of mld_poly_ntt(), which the products with t0 need.
+ *
+ * By default, both formats are the same. If mld_poly_small_ntt() has a native
+ * implementation, this samples the challenge again and computes its NTT.
+ *
+ * @param[in,out] cp              Challenge polynomial.
+ * @param[in]     challenge_bytes Seed of the challenge polynomial.
+ *
+ * @return 0 on success, or MLD_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLD_CONFIG_FIPS202_CAN_FAIL) reported a failure.
+ */
+MLD_MUST_CHECK_RETURN_VALUE
+static int mld_challenge_small_to_ntt(
+    mld_poly *cp, const uint8_t challenge_bytes[MLDSA_CTILDEBYTES])
+__contract__(
+  requires(memory_no_alias(cp, sizeof(mld_poly)))
+  requires(memory_no_alias(challenge_bytes, MLDSA_CTILDEBYTES))
+  requires(array_abs_bound(cp->coeffs, 0, MLDSA_N, MLD_NTT_BOUND))
+  assigns(memory_slice(cp, sizeof(mld_poly)))
+  ensures(return_value == 0 || return_value == MLD_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> array_abs_bound(cp->coeffs, 0, MLDSA_N, MLD_NTT_BOUND))
+)
+{
+#if defined(MLD_USE_NATIVE_POLY_SMALL_MUL)
+  int ret;
+  ret = mld_poly_challenge(cp, challenge_bytes);
+  if (ret != 0)
+  {
+    return ret;
+  }
+  mld_poly_ntt(cp);
+#else  /* MLD_USE_NATIVE_POLY_SMALL_MUL */
+  ((void)cp);
+  ((void)challenge_bytes);
+#endif /* !MLD_USE_NATIVE_POLY_SMALL_MUL */
   return 0;
 }
 
@@ -772,8 +812,8 @@ __contract__(
  * @param[in]  rhoprime Pointer to randomness seed.
  * @param      kappa    Counter for this iteration (= attempt*MLDSA_L).
  * @param[in]  mat      Expanded matrix.
- * @param[in]  s1hat    Secret vector s1 in NTT domain.
- * @param[in]  s2hat    Secret vector s2 in NTT domain.
+ * @param[in]  s1hat    Secret vector s1 after mld_poly_small_ntt().
+ * @param[in]  s2hat    Secret vector s2 after mld_poly_small_ntt().
  * @param[in]  t0hat    Vector t0 in NTT domain.
  * @param      context  Application context. Only present when
  *                      MLD_CONFIG_CONTEXT_PARAMETER is defined; type set by
@@ -880,9 +920,10 @@ __contract__(
    * See Section 5.5 of @[Round3_Spec]. */
   MLD_CT_TESTING_DECLASSIFY(challenge_bytes, MLDSA_CTILDEBYTES);
   /* @[FIPS204, Algorithm 7, line 16] c <- SampleInBall(ctilde) and
-   * @[FIPS204, Algorithm 7, line 17] c_hat <- NTT(c). */
+   * @[FIPS204, Algorithm 7, line 17] c_hat <- NTT(c), for now in the format of
+   * mld_poly_small_ntt() for the products with s1 and s2. */
   MLD_CHECK(mld_poly_challenge(cp, challenge_bytes));
-  mld_poly_ntt(cp);
+  mld_poly_small_ntt(cp);
 
   /* @[FIPS204, Algorithm 7, lines 18+20] cs1 <- invNTT(c_hat o s1_hat) and
    * z <- y + cs1, followed by the line-23 norm check ||z||_inf >= GAMMA1 -
@@ -949,8 +990,7 @@ __contract__(
     /* @[FIPS204, Algorithm 7, line 19] cs2[k] <- invNTT(c_hat o s2_hat)[k],
      * then subtract from w0[k] to form (w0 - cs2)[k]. */
     mld_sk_s2hat_get_poly(scratch_w, s2hat, k);
-    mld_poly_pointwise_montgomery(scratch_w, cp);
-    mld_poly_invntt_tomont(scratch_w);
+    mld_poly_small_mul(scratch_w, cp);
 
     mld_poly_sub(&w0->vec[k], scratch_w);
     mld_poly_reduce(&w0->vec[k]);
@@ -967,6 +1007,9 @@ __contract__(
       goto cleanup;
     }
   }
+
+  /* t0 is too large for mld_poly_small_mul(), so ct0 needs c in NTT domain. */
+  MLD_CHECK(mld_challenge_small_to_ntt(cp, challenge_bytes));
 
   for (k = 0; k < MLDSA_K; k++)
   __loop__(
@@ -1089,7 +1132,8 @@ int mld_sign_signature_internal(uint8_t sig[MLDSA_CRYPTO_BYTES],
   rhoprime = mu + MLDSA_CRHBYTES;
   /* @[FIPS204, Algorithm 7, line 1] (rho, K, tr, s1, s2, t0) <- skDecode(sk)
    * and @[FIPS204, Algorithm 7, lines 2-4] s1_hat/s2_hat/t0_hat <- NTT(...):
-   * mld_unpack_sk returns s1hat, s2hat, t0hat already in NTT domain. The spec's
+   * mld_unpack_sk returns s1hat, s2hat, t0hat already transformed, by
+   * mld_poly_small_ntt for s1 and s2, and by mld_poly_ntt for t0. The spec's
    * private random seed K is held in the local variable key. */
   mld_unpack_sk(rho, tr, key, t0hat, s1hat, s2hat, sk);
 
@@ -1838,6 +1882,7 @@ cleanup:
 #undef mld_get_hash_oid
 #undef mld_H
 #undef mld_compute_pack_z
+#undef mld_challenge_small_to_ntt
 #undef mld_attempt_signature_generation
 #undef mld_compute_pack_t0_t1
 #undef mld_get_max_signing_attempts

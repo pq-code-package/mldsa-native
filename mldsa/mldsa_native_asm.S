@@ -523,6 +523,7 @@
 #undef MLD_INTT_BOUND
 #undef MLD_NTT_BOUND
 #undef MLD_POLY_H
+#undef MLD_POLY_SMALL_BOUND
 #undef mld_poly_add
 #undef mld_poly_caddq
 #undef mld_poly_chknorm
@@ -532,6 +533,8 @@
 #undef mld_poly_power2round
 #undef mld_poly_reduce
 #undef mld_poly_shiftl
+#undef mld_poly_small_mul
+#undef mld_poly_small_ntt
 #undef mld_poly_sub
 #undef mld_poly_uniform
 #undef mld_poly_uniform_4x
@@ -727,6 +730,7 @@
 #undef MLD_NATIVE_FUNC_FALLBACK
 #undef MLD_NATIVE_FUNC_SUCCESS
 #undef MLD_NTT_BOUND
+#undef MLD_POLY_SMALL_BOUND
 #undef MLD_REDUCE32_RANGE_MAX
 /* mldsa/src/native/meta.h */
 #undef MLD_NATIVE_META_H
