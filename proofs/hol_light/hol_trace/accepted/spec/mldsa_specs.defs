@@ -6,7 +6,7 @@
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 # pin: hol_light https://github.com/jrh13/hol-light/commit/72f2059e632021b940636156925a7500a3f253fd
 # pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/67f472f3217d5b734e1e7a05d4cbc1477e7eec38
-# source: proofs/hol_light/common/mldsa_specs.ml 29e55d80e671b31be6aa0a40a111373ee35031f28bdd4c3a74ec7443ab783c16
+# source: proofs/hol_light/common/mldsa_specs.ml 97e875b6c4d8ca91bd9b66ab466fc4b93d8458210477c82a727d57a5a244893c
 
 definition bitreverse8
   |- bitreverse8
@@ -180,6 +180,15 @@ definition mldsa_montmul
                    (word 8380417 : int64))
                  (32, 32)
                  : int32))
+
+definition mldsa_barmul
+  |- mldsa_barmul
+     = (specification "mldsa_barmul" mldsa_barmul:(int32 # int64 -> int32 -> int32).
+         !a:int32 b:int64 x:int32.
+           mldsa_barmul (a, b) x
+           = word_sub (word_mul x a) (word_mul
+               (word_subword (word_mul (word_sx x : int64) b) (32, 32) : int32)
+               (word 8380417 : int32)))
 
 definition mldsa_pointwise
   |- mldsa_pointwise
