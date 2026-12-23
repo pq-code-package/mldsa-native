@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797953659786,
+  "lastUpdate": 1798014614954,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1014647,6 +1014647,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 129888,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "64612dd1c8265ce570e9d6f6301ddc067cd47c41",
+          "message": "auto.mk: Detect BMI1 and enable it for AUTO=1 builds\n\nWith AUTO=1, auto.mk passes the ISA flags that the host supports. It\npasses `-mbmi2`, but not `-mbmi`, and `-mbmi2` does not imply it. The\nC code of the Keccak permutation computes 25 terms `~a & b` per round.\nBMI1 has one instruction for this (ANDN); without it, the compiler\nneeds a NOT and an AND. The AVX2 backend uses the C code for every\nKeccak call on a single state.\n\nDetect BMI1 like BMI2, pass `-mbmi`, and show it in `make host_info`.\n\nOn an AMD EPYC 9R14 with gcc 16.2, ML-DSA needs 2-5% fewer cycles with\nthe AVX2 backend and 5-11% fewer with the C backend. With the AVX-512\nKeccak code, nothing changes. The benchmarks in bench.yml do not\nchange either, since their `-march` flags already include BMI1.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-23T07:16:07Z",
+          "tree_id": "bbc6b5639d676bf14ef3149711bdf922518f5d50",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/64612dd1c8265ce570e9d6f6301ddc067cd47c41"
+        },
+        "date": 1798014613163,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 44493,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 127569,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 45123,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 77255,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 208826,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 75221,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 125416,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 267480,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 129864,
             "unit": "cycles"
           }
         ]
