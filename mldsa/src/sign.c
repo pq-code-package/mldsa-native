@@ -903,11 +903,15 @@ __contract__(
    * computation of h may instead be implemented "as described in Section 5.1 of
    * [6]", and that reference is @[Round3_Spec, Section 5.1].
    *
-   * The loop below builds w0 - cs2 + ct0 in place in w0; w1_packed is
+   * The two loops below build w0 - cs2 + ct0 in place in w0; w1_packed is
    * unmodified, and holds w1Encode(HighBits(w)) from line 13. Those are the
    * inputs to the streamlined computation of MakeHint explained below.
    *
-   * Low-bits norm check:
+   * Order: the first loop completes the low-bits norm check for all k before
+   * the second loop computes any ct0[k]. The low-bits norm check rejects more
+   * than half of the attempts that get here, and those do not need ct0.
+   *
+   * Low-bits norm check (first loop):
    *   @[FIPS204, Algorithm 7, line 21] computes r0 = LowBits(w - cs2) and line
    *   23 rejects when ||r0||_inf >= GAMMA2 - BETA. By @[Round3_Spec, Section
    *   5.1] (Lemma 3), this line-23 check on r0 = LowBits(w - cs2) is implied by
@@ -916,7 +920,7 @@ __contract__(
    *   after subtracting cs2 from it in place, the mld_poly_chknorm(w0, GAMMA2 -
    *   BETA) call below is exactly that check.
    *
-   * Hint:
+   * Hint (second loop):
    *   @[FIPS204, Algorithm 7, line 26] sets h = MakeHint(-ct0, w - cs2 + ct0),
    *   and line 28 rejects when ||ct0||_inf >= GAMMA2 or h has more than OMEGA
    *   nonzero coefficients. @[Round3_Spec, Section 5.1] provides the following
@@ -937,7 +941,7 @@ __contract__(
             object_whole(scratch_w),
             object_whole(w0))
     invariant(k <= MLDSA_K)
-    invariant(forall(k0, k, MLDSA_K,
+    invariant(forall(k0, 0, MLDSA_K,
       array_abs_bound(w0->vec[k0].coeffs, 0, MLDSA_N, MLDSA_GAMMA2 + 1)))
     decreases(MLDSA_K - k)
   )
@@ -962,7 +966,19 @@ __contract__(
       ret = MLD_ERR_FAIL; /* reject */
       goto cleanup;
     }
+  }
 
+  for (k = 0; k < MLDSA_K; k++)
+  __loop__(
+    assigns(k,
+            object_whole(scratch_w),
+            object_whole(w0))
+    invariant(k <= MLDSA_K)
+    invariant(forall(k1, k, MLDSA_K,
+      array_abs_bound(w0->vec[k1].coeffs, 0, MLDSA_N, MLDSA_GAMMA2 + 1)))
+    decreases(MLDSA_K - k)
+  )
+  {
     /* @[FIPS204, Algorithm 7, line 25] ct0[k] <- invNTT(c_hat o t0_hat)[k]. */
     mld_sk_t0hat_get_poly(scratch_w, t0hat, k);
     mld_poly_pointwise_montgomery(scratch_w, cp);
