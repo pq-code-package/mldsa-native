@@ -37,8 +37,8 @@ invntt_avx2_asm:
   arch: x86_64
   function: mldsa_intt_avx2_asm
   sha256:
-    mldsa_intt_mc: a0d8ff6f8ba8e801018047f4a8dcdf28bf242c1be0a0ff88139098fdc68c8764
-    mldsa_intt_tmc: c72d9b8bb5d89dda5db4df978d724b6d40949c6b8069fd54f88c4c27026a01a2
+    mldsa_intt_mc: eb6affeeaa075a0266613f61f5789b993c96868c0b1f119b4d0dc3af799cce1b
+    mldsa_intt_tmc: ba27230033467a2c961718031b884e6aecb83cee593be98012c536a8623815b3
 keccak_f1600_x1_avx512_asm:
   arch: x86_64
   function: keccak_f1600_x1_avx512_asm
@@ -91,8 +91,8 @@ ntt_avx2_asm:
   arch: x86_64
   function: mldsa_ntt_avx2_asm
   sha256:
-    mldsa_ntt_mc: b4b6e76f13c7b59fe3af512349d84e675352153db5f8d3c1927c24db7c8bfade
-    mldsa_ntt_tmc: a009bd2694a4769bd63b209c699eb2cc9bcc01257b5cb006b9730409a03884a5
+    mldsa_ntt_mc: 29d600b0e4450b55c38a61bd4b8fe72dcb14c1ec2a55cbd4fafe625ec344bd34
+    mldsa_ntt_tmc: dd9e62d24389ea6a10cc4cc427db923a7f6200826c4b7df4d8234b8a8d64dc00
 ntt_rv32im_fastmul_asm:
   arch: riscv32
   function: mldsa_ntt_rv32im_asm
