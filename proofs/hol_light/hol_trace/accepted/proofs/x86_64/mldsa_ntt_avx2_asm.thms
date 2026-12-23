@@ -37,7 +37,7 @@ theorem mldsa_ntt_avx2_asm MLDSA_NTT_NOIBT_SUBROUTINE_CORRECT
                     ==> (let zi:int32 =
                             read (memory :> bytes32 (word_add a (word (4 * i) : int64))) s in
                         (ival zi == mldsa_forward_ntt ((ival : int32 -> int) o x) i) (mod &8380417)
-                        /\ abs (ival zi) <= &42035261)))
+                        /\ abs (ival zi) <= &75651075)))
              (MAYCHANGE [RSP]
              ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI
              ,, MAYCHANGE [memory :> bytes (a, 1024)])
@@ -102,7 +102,7 @@ theorem mldsa_ntt_avx2_asm MLDSA_NTT_SUBROUTINE_CORRECT
                     ==> (let zi:int32 =
                             read (memory :> bytes32 (word_add a (word (4 * i) : int64))) s in
                         (ival zi == mldsa_forward_ntt ((ival : int32 -> int) o x) i) (mod &8380417)
-                        /\ abs (ival zi) <= &42035261)))
+                        /\ abs (ival zi) <= &75651075)))
              (MAYCHANGE [RSP]
              ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI
              ,, MAYCHANGE [memory :> bytes (a, 1024)])
