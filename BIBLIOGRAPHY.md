@@ -608,3 +608,6 @@ source code and documentation.
 * Referenced from:
   - [dev/aarch64_clean/src/mldsa_rej_uniform_aarch64_asm.S](dev/aarch64_clean/src/mldsa_rej_uniform_aarch64_asm.S)
   - [dev/aarch64_opt/src/mldsa_rej_uniform_aarch64_asm.S](dev/aarch64_opt/src/mldsa_rej_uniform_aarch64_asm.S)
+  - [dev/x86_64/src/mldsa_rej_uniform_avx2_asm.S](dev/x86_64/src/mldsa_rej_uniform_avx2_asm.S)
+  - [mldsa/src/native/x86_64/src/mldsa_rej_uniform_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_rej_uniform_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_rej_uniform_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_rej_uniform_avx2_asm.S)

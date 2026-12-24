@@ -67,6 +67,17 @@ let mldsa_rej_uniform_mc = define_assert_from_elf
   0xc5; 0xdd; 0xdb; 0xe1;  (* VPAND (%_% ymm4) (%_% ymm4) (%_% ymm1) *)
   0xc5; 0xe5; 0xfa; 0xea;  (* VPSUBD (%_% ymm5) (%_% ymm3) (%_% ymm2) *)
   0xc5; 0xdd; 0xfa; 0xf2;  (* VPSUBD (%_% ymm6) (%_% ymm4) (%_% ymm2) *)
+  0xc5; 0xcd; 0xdb; 0xfd;  (* VPAND (%_% ymm7) (%_% ymm6) (%_% ymm5) *)
+  0xc5; 0x7c; 0x50; 0xc7;  (* VMOVMSKPS (% r8d) (%_% ymm7) *)
+  0x41; 0x81; 0xf8; 0xff; 0x00; 0x00; 0x00;
+                           (* CMP (% r8d) (Imm32 (word 255)) *)
+  0x75; 0x10;              (* JNE (Imm8 (word 16)) *)
+  0xc5; 0xfe; 0x7f; 0x1c; 0x87;
+                           (* VMOVDQU (Memop Word256 (%%% (rdi,2,rax))) (%_% ymm3) *)
+  0xc5; 0xfe; 0x7f; 0x64; 0x87; 0x20;
+                           (* VMOVDQU (Memop Word256 (%%%% (rdi,2,rax,&32))) (%_% ymm4) *)
+  0x83; 0xc0; 0x10;        (* ADD (% eax) (Imm8 (word 16)) *)
+  0xeb; 0x42;              (* JMP (Imm8 (word 66)) *)
   0xc5; 0x7c; 0x50; 0xc5;  (* VMOVMSKPS (% r8d) (%_% ymm5) *)
   0xf3; 0x45; 0x0f; 0xb8; 0xc8;
                            (* POPCNT (% r9d) (% r8d) *)
@@ -93,7 +104,8 @@ let mldsa_rej_uniform_mc = define_assert_from_elf
   0x44; 0x01; 0xc8;        (* ADD (% eax) (% r9d) *)
   0x81; 0xf9; 0x00; 0x03; 0x00; 0x00;
                            (* CMP (% ecx) (Imm32 (word 768)) *)
-  0x72; 0x8a;              (* JB (Imm8 (word 138)) *)
+  0x0f; 0x82; 0x65; 0xff; 0xff; 0xff;
+                           (* JB (Imm32 (word 4294967141)) *)
   0x3d; 0x00; 0x01; 0x00; 0x00;
                            (* CMP (% eax) (Imm32 (word 256)) *)
   0x73; 0x36;              (* JAE (Imm8 (word 54)) *)
@@ -1065,9 +1077,20 @@ let LENGTH_LANES = prove
  (`!d. LENGTH(lanes d) = 8`,
   REWRITE_TAC[LANES; LENGTH; ARITH]);;
 
+let NUM_OF_WORDLIST_LANES = prove
+ (`!d. num_of_wordlist(lanes d) = val d`,
+  GEN_TAC THEN
+  GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [GSYM WORD_JOIN_SUBWORDS_256] THEN
+  REWRITE_TAC[LANES; VAL_WORD_JOIN8; num_of_wordlist; DIMINDEX_32] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC);;
+
 let LENGTH_FILTER_LANES = prove
  (`!P d. LENGTH(FILTER P (lanes d)) <= 8`,
   MESON_TAC[LENGTH_FILTER; LENGTH_LANES]);;
+
+let FILTER_ALL = prove
+ (`!P (l:A list). ALL P l ==> FILTER P l = l`,
+  GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_SIMP_TAC[ALL; FILTER]);;
 
 (* The candidates in a 32-byte load. Only its lower 24 bytes are used. *)
 let CANDIDATES_OF_LOAD =
@@ -1136,6 +1159,41 @@ let MOVEMASK = new_definition
         32 * bitval(bit 31 (word_subword c (160,32):int32)) +
         64 * bitval(bit 31 (word_subword c (192,32):int32)) +
         128 * bitval(bit 31 (word_subword c (224,32):int32)))`;;
+
+(* The result of VMOVMSKPS is 255 if and only if all sign bits are set. *)
+let MOVEMASK_ALL = prove
+ (`!b0 b1 b2 b3 b4 b5 b6 b7.
+     word(bitval b0 + 2 * bitval b1 + 4 * bitval b2 + 8 * bitval b3 +
+          16 * bitval b4 + 32 * bitval b5 + 64 * bitval b6 +
+          128 * bitval b7):byte = word 255 <=>
+     b0 /\ b1 /\ b2 /\ b3 /\ b4 /\ b5 /\ b6 /\ b7`,
+  REPEAT GEN_TAC THEN
+  MAP_EVERY BOOL_CASES_TAC
+   [`b0:bool`; `b1:bool`; `b2:bool`; `b3:bool`;
+    `b4:bool`; `b5:bool`; `b6:bool`; `b7:bool`] THEN
+  REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC(DEPTH_CONV WORD_NUM_RED_CONV));;
+
+(* The zero flag after CMP r8d, 255. *)
+let MOVEMASK_COMPARE = prove
+ (`!m:byte.
+     val(word_sub (word_zx(word_zx(word_zx m:int32):int64):int32)
+                  (word 255)) = 0 <=>
+     m = word 255`,
+  GEN_TAC THEN REWRITE_TAC[VAL_EQ_0; WORD_SUB_EQ_0] THEN
+  CONV_TAC WORD_BLAST);;
+
+(* The joint test of the 16 candidates in d0 and d1 *)
+let MOVEMASK_JOINT = prove
+ (`!c0 c1 d0 d1.
+     MAP (bit 31) (lanes c0) = MAP (\c. val c < 8380417) (lanes d0) /\
+     MAP (bit 31) (lanes c1) = MAP (\c. val c < 8380417) (lanes d1)
+     ==> (movemask(word_and c1 c0) = word 255 <=>
+          ALL (\c. val c < 8380417) (lanes d0) /\
+          ALL (\c. val c < 8380417) (lanes d1))`,
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[LANES; MAP; CONS_11; ALL; MOVEMASK; MOVEMASK_ALL;
+              WORD_SUBWORD_AND; BIT_WORD_AND; DIMINDEX_32; ARITH] THEN
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC TAUT);;
 
 let VAL_WORD_BITVALS = prove
  (`!b0 b1 b2 b3 b4 b5 b6 b7.
@@ -1209,6 +1267,20 @@ let BYTES_EQ_APPEND_VECTOR = prove
   MATCH_MP_TAC VPERMD_MEMORY_BRIDGE THEN EXISTS_TAC `val(d:int256)` THEN
   ASM_REWRITE_TAC[] THEN EXPAND_TAC "d" THEN
   REWRITE_TAC[READ_COMPONENT_COMPOSE; VAL_READ_BYTES256]);;
+
+(* A 32-byte store of candidates that are all valid *)
+let BYTES_EQ_APPEND_LANES = prove
+ (`!(s:x86state) a l (d:int256).
+     read (memory :> bytes(a,4 * LENGTH l)) s =
+     num_of_wordlist(l:int32 list) /\
+     read (memory :> bytes256(word_add a (word(4 * LENGTH l)))) s = d
+     ==> read (memory :> bytes(a,4 * LENGTH(APPEND l (lanes d)))) s =
+         num_of_wordlist(APPEND l (lanes d))`,
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC BYTES_EQ_APPEND_VECTOR THEN
+  EXISTS_TAC `d:int256` THEN
+  ASM_REWRITE_TAC[LENGTH_LANES; NUM_OF_WORDLIST_LANES; LE_REFL] THEN
+  MATCH_MP_TAC MOD_LT THEN MP_TAC(ISPEC `d:int256` VAL_BOUND) THEN
+  REWRITE_TAC[DIMINDEX_256] THEN CONV_TAC NUM_REDUCE_CONV);;
 
 let LENGTH_REJ_SAMPLE_LE = prove
  (`!l. LENGTH(REJ_SAMPLE l) <= LENGTH l`,
@@ -1348,7 +1420,7 @@ let LOOP_BODY_LEMMA_MEMSAFE = prove
  (`!res buf table (inlist:(24 word)list) (e:(uarch_event)list) pc
    stackpointer i.
    LENGTH inlist = 280 /\
-   nonoverlapping (word pc, 287) (res, 1024) /\
+   nonoverlapping (word pc, 324) (res, 1024) /\
    nonoverlapping (res, 1024) (buf, 840) /\
    nonoverlapping (res, 1024) (table, 2048) /\
    i < 16
@@ -1377,7 +1449,7 @@ let LOOP_BODY_LEMMA_MEMSAFE = prove
                 memaccess_inbounds e_acc
                   [buf,840; table,2048] [res,1024]))
         (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_tmc) /\
-             read RIP s = word(if i + 1 < 16 then pc + 104 else pc + 222) /\
+             read RIP s = word(if i + 1 < 16 then pc + 104 else pc + 259) /\
              read RSP s = stackpointer /\
              read (memory :> bytes (buf,840)) s = num_of_wordlist inlist /\
              read (memory :> bytes (table,2048)) s =
@@ -1472,12 +1544,50 @@ let LOOP_BODY_LEMMA_MEMSAFE = prove
     DISCARD_MATCHING_ASSUMPTIONS
      [`(c:int256) = word_join (x:int128) (y:int128)`]] THEN
 
-  (* Append the valid ones to the output *)
-  APPEND_VALID_TAC (`YMM3`,`c0:int256`,`d0:int256`)
-    (`curlist:int32 list`,`curlen:num`) (`l1:int32 list`,`len1:num`) 10 THEN
-  APPEND_VALID_TAC (`YMM4`,`c1:int256`,`d1:int256`)
-    (`l1:int32 list`,`len1:num`) (`l2:int32 list`,`len2:num`) 17 THEN
-  LOOP_END_TAC 24);;
+  (* The joint test *)
+  X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (10--11) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[GSYM MOVEMASK]) THEN
+  X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (12--13) THEN
+  FIRST_X_ASSUM(MP_TAC o check (can
+   (term_match [] `read RIP s = (if b then x else y)`) o concl)) THEN
+  REWRITE_TAC[MOVEMASK_COMPARE] THEN
+  MP_TAC(ISPECL [`c0:int256`; `c1:int256`; `d0:int256`; `d1:int256`]
+    MOVEMASK_JOINT) THEN
+  ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
+  ASM_CASES_TAC `ALL (\c. val c < 8380417) (lanes d0) /\
+                 ALL (\c. val c < 8380417) (lanes d1)` THEN
+  ASM_REWRITE_TAC[] THEN DISCH_TAC THENL
+
+   [(* Fast path: all candidates are valid *)
+    FIRST_X_ASSUM(CONJUNCTS_THEN
+     (fun th -> REWRITE_TAC[MATCH_MP FILTER_ALL th]) o
+      check (is_conj o concl)) THEN
+    ABBREV_TAC `l2 = APPEND (APPEND curlist (lanes d0)) (lanes d1)` THEN
+    SUBGOAL_THEN `LENGTH(l2:int32 list) = curlen + 16` ASSUME_TAC THENL
+     [EXPAND_TAC "l2" THEN ASM_REWRITE_TAC[LENGTH_APPEND; LENGTH_LANES] THEN
+      ARITH_TAC;
+      ALL_TAC] THEN
+    X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC (14--17) THEN
+    MP_TAC(ISPECL [`s17:x86state`; `res:int64`; `curlist:int32 list`;
+                   `d0:int256`] BYTES_EQ_APPEND_LANES) THEN
+    MP_TAC(ISPECL [`s17:x86state`; `res:int64`; `APPEND curlist (lanes d0)`;
+                   `d1:int256`] BYTES_EQ_APPEND_LANES) THEN
+    ASM_REWRITE_TAC[LENGTH_APPEND; LENGTH_LANES] THEN
+    ASM_REWRITE_TAC[ARITH_RULE `4 * (n + 8) = 4 * n + 32`] THEN
+    DISCH_THEN(fun th -> DISCH_THEN(ASSUME_TAC o
+      REWRITE_RULE[ARITH_RULE `(4 * n + 32) + 32 = 4 * (n + 16)`] o
+      MATCH_MP th)) THEN
+    MP_TAC(CONV_RULE(DEPTH_CONV WORD_NUM_RED_CONV)
+            (SPECL [`curlen:num`; `16`] WORD_ADD_COUNTERS)) THEN
+    ANTS_TAC THENL [SIMPLE_ARITH_TAC; DISCH_TAC] THEN
+    LOOP_END_TAC 18;
+
+    (* Some candidate is not valid: compact both groups *)
+    APPEND_VALID_TAC (`YMM3`,`c0:int256`,`d0:int256`)
+      (`curlist:int32 list`,`curlen:num`) (`l1:int32 list`,`len1:num`) 14 THEN
+    APPEND_VALID_TAC (`YMM4`,`c1:int256`,`d1:int256`)
+      (`l1:int32 list`,`len1:num`) (`l2:int32 list`,`len2:num`) 21 THEN
+    LOOP_END_TAC 28]);;
 
 (* ========================================================================= *)
 (* Scalar loop.                                                              *)
@@ -1486,9 +1596,9 @@ let LOOP_BODY_LEMMA_MEMSAFE = prove
 let SCALAR_BODY_LEMMA_MEMSAFE = prove
  (`!res buf table (inlist:(24 word)list) e pc stackpointer N K i.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 287) (res, 1024) /\
-    nonoverlapping (word pc, 287) (buf, 840) /\
-    nonoverlapping (word pc, 287) (table, 2048) /\
+    nonoverlapping (word pc, 324) (res, 1024) /\
+    nonoverlapping (word pc, 324) (buf, 840) /\
+    nonoverlapping (word pc, 324) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048) /\
     24 * N <= 832 /\
@@ -1502,7 +1612,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
     ==>
     ensures x86
      (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_tmc) /\
-          read RIP s = word(pc + 222) /\
+          read RIP s = word(pc + 259) /\
           read RSP s = stackpointer /\
           read (memory :> bytes (buf,840)) s = num_of_wordlist inlist /\
           read (memory :> bytes (table,2048)) s =
@@ -1524,7 +1634,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
                            [buf,840; table,2048]
                            [res,1024]))
      (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_tmc) /\
-          read RIP s = word (if i + 1 < K then pc + 222 else pc + 283) /\
+          read RIP s = word (if i + 1 < K then pc + 259 else pc + 320) /\
           read RSP s = stackpointer /\
           read (memory :> bytes (buf,840)) s = num_of_wordlist inlist /\
           read (memory :> bytes (table,2048)) s =
@@ -1577,7 +1687,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
   ASM_REWRITE_TAC[] THEN
   ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
   X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [36;37] THEN
-  SUBGOAL_THEN `read RIP s37 = word(pc + 229):int64`
+  SUBGOAL_THEN `read RIP s37 = word(pc + 266):int64`
     (fun th -> TRY(FIRST_X_ASSUM(K ALL_TAC o check (fun th' ->
        let c = concl th' in is_eq c && can (find_term is_cond) c &&
        can (find_term ((=) `s37:x86state`)) c &&
@@ -1593,7 +1703,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
     REWRITE_TAC[REAL_EQ_SUB_RADD; REAL_OF_NUM_ADD; REAL_OF_NUM_EQ] THEN
     UNDISCH_TAC `curlen < 256` THEN ARITH_TAC; ALL_TAC] THEN
   X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [38;39] THEN
-  SUBGOAL_THEN `read RIP s39 = word(pc + 237):int64`
+  SUBGOAL_THEN `read RIP s39 = word(pc + 274):int64`
     (fun th -> TRY(FIRST_X_ASSUM(K ALL_TAC o check (fun th' ->
        let c = concl th' in is_eq c && can (find_term is_cond) c &&
        can (find_term ((=) `s39:x86state`)) c &&
@@ -1613,7 +1723,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
   ASM_CASES_TAC `val(r8val:int64) < 8380417` THENL
    [(* ACCEPT branch: val(r8val) < 8380417, so JAE not taken; store + ADD + JMP *)
     X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [47] THEN
-    SUBGOAL_THEN `read RIP s47 = word(pc + 274):int64` ASSUME_TAC THENL
+    SUBGOAL_THEN `read RIP s47 = word(pc + 311):int64` ASSUME_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o check (fun th ->
         is_eq(concl th) && can (find_term ((=) `read RIP s47`)) (concl th) &&
         can (find_term is_cond) (concl th))) THEN
@@ -1824,8 +1934,8 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
         (* MAYCHANGE closure *)
         DISCHARGE_MEMSAFE_ASM_TAC;
           REWRITE_TAC[SOME_FLAGS] THEN MONOTONE_MAYCHANGE_TAC];
-      (* ACCEPT i+1=K branch: step through CMP EAX,256; JAE (pc+283) to reach
-         pc+283, using the strengthened lemma's WOP disjunct *)
+      (* ACCEPT i+1=K branch: step through CMP EAX,256; JAE (pc+320) to reach
+         pc+320, using the strengthened lemma's WOP disjunct *)
       SUBGOAL_THEN `i + 1 = K` ASSUME_TAC THENL
        [UNDISCH_TAC `~(i + 1 < K)` THEN UNDISCH_TAC `i < K` THEN ARITH_TAC;
         ALL_TAC] THEN
@@ -1846,7 +1956,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
           UNDISCH_TAC `LENGTH (curlist:int32 list) = curlen` THEN
           UNDISCH_TAC `curlen < 256` THEN ARITH_TAC;
           ALL_TAC] THEN
-        SUBGOAL_THEN `read RIP s52 = word(pc + 283):int64` ASSUME_TAC THENL
+        SUBGOAL_THEN `read RIP s52 = word(pc + 320):int64` ASSUME_TAC THENL
          [FIRST_X_ASSUM(SUBST1_TAC o check (fun th ->
             let c = concl th in
             is_eq c && can (find_term ((=) `read RIP s52`)) c &&
@@ -1925,7 +2035,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
            [UNDISCH_TAC `256 <= curlen + 1` THEN
             UNDISCH_TAC `curlen < 256` THEN ARITH_TAC;
             ALL_TAC] THEN
-          SUBGOAL_THEN `read RIP s52 = word(pc + 283):int64` ASSUME_TAC THENL
+          SUBGOAL_THEN `read RIP s52 = word(pc + 320):int64` ASSUME_TAC THENL
            [FIRST_X_ASSUM(SUBST1_TAC o check (fun th ->
               let c = concl th in
               is_eq c && can (find_term ((=) `read RIP s52`)) c &&
@@ -2000,7 +2110,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
           (* Case B: curlen+1 < 256 *)
           (* Case B: curlen+1 < 256. Step through CMP ECX,837; JA at s52,
              then X86_STEPS [53;54] after `wa` abbreviation, then close. *)
-          SUBGOAL_THEN `read RIP s52 = word(pc + 229):int64` ASSUME_TAC THENL
+          SUBGOAL_THEN `read RIP s52 = word(pc + 266):int64` ASSUME_TAC THENL
            [FIRST_X_ASSUM(SUBST1_TAC o check (fun th ->
              let c = concl th in
              is_eq c && can (find_term ((=) `read RIP s52`)) c &&
@@ -2050,7 +2160,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
            [ASM_REWRITE_TAC[] THEN CONV_TAC WORD_BLAST;
             ALL_TAC] THEN
           X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [53;54] THEN
-          SUBGOAL_THEN `read RIP s54 = word(pc + 283):int64` ASSUME_TAC THENL
+          SUBGOAL_THEN `read RIP s54 = word(pc + 320):int64` ASSUME_TAC THENL
            [MP_TAC(SPECL [`N:num`; `i:num`] VAL_RCX_ADD3_ZX) THEN
             ANTS_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC] THEN
             DISCH_TAC THEN
@@ -2130,9 +2240,9 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
             (* MAYCHANGE *)
             DISCHARGE_MEMSAFE_ASM_TAC;
           REWRITE_TAC[SOME_FLAGS] THEN MONOTONE_MAYCHANGE_TAC]]]];
-    (* REJECT branch: val(r8val) >= 8380417, JAE taken to pc+222 *)
+    (* REJECT branch: val(r8val) >= 8380417, JAE taken to pc+259 *)
     X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [47] THEN
-    SUBGOAL_THEN `read RIP s47 = word(pc + 222):int64` ASSUME_TAC THENL
+    SUBGOAL_THEN `read RIP s47 = word(pc + 259):int64` ASSUME_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o check (fun th ->
         is_eq(concl th) && can (find_term ((=) `read RIP s47`)) (concl th) &&
         can (find_term is_cond) (concl th))) THEN
@@ -2264,10 +2374,10 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
           REWRITE_TAC[SOME_FLAGS] THEN MONOTONE_MAYCHANGE_TAC];
       (* i + 1 = K branch of REJECT — fully closed via WOP offset-exit.
          Mirrors Case B ACCEPT i+1=K: JA not taken on curlen<256, then
-         CMP RCX,837 / JA taken to pc+283 using VAL_RCX_ADD3_ZX. *)
+         CMP RCX,837 / JA taken to pc+320 using VAL_RCX_ADD3_ZX. *)
       X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [48] THEN
       X86_VSTEPS_TAC MLDSA_REJ_UNIFORM_EXEC [49] THEN
-      SUBGOAL_THEN `read RIP s49 = word(pc + 229):int64` ASSUME_TAC THENL
+      SUBGOAL_THEN `read RIP s49 = word(pc + 266):int64` ASSUME_TAC THENL
        [FIRST_X_ASSUM(SUBST1_TAC o check (fun th ->
          let c = concl th in
          is_eq c && can (find_term ((=) `read RIP s49`)) c &&
@@ -2312,7 +2422,7 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
         SUBGOAL_THEN `i + 1 = K` ASSUME_TAC THENL
          [UNDISCH_TAC `~(i + 1 < K)` THEN UNDISCH_TAC `i < K` THEN ARITH_TAC;
           ALL_TAC] THEN
-        SUBGOAL_THEN `read RIP s51 = word(pc + 283):int64` ASSUME_TAC THENL
+        SUBGOAL_THEN `read RIP s51 = word(pc + 320):int64` ASSUME_TAC THENL
          [MP_TAC(SPECL [`N:num`; `i:num`] VAL_RCX_ADD3_ZX) THEN
           ANTS_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC] THEN
           DISCH_TAC THEN
@@ -2362,16 +2472,16 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
 let SCALAR_LOOP_LEMMA_MEMSAFE = prove
  (`!res buf table (inlist:(24 word)list) e pc stackpointer N.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 287) (res, 1024) /\
-    nonoverlapping (word pc, 287) (buf, 840) /\
-    nonoverlapping (word pc, 287) (table, 2048) /\
+    nonoverlapping (word pc, 324) (res, 1024) /\
+    nonoverlapping (word pc, 324) (buf, 840) /\
+    nonoverlapping (word pc, 324) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048) /\
     24 * N <= 832 /\
     LENGTH(REJ_SAMPLE(SUB_LIST(0,8 * N) inlist)) <= 256
     ==> ensures x86
          (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_tmc) /\
-              read RIP s = word(pc + 222) /\
+              read RIP s = word(pc + 259) /\
               read RSP s = stackpointer /\
               read (memory :> bytes (buf,840)) s = num_of_wordlist inlist /\
               read (memory :> bytes (table,2048)) s =
@@ -2393,7 +2503,7 @@ let SCALAR_LOOP_LEMMA_MEMSAFE = prove
                  read events s = APPEND e_acc e /\
                  memaccess_inbounds e_acc
                    [buf,840; table,2048] [res,1024]))
-         (\s. read RIP s = word(pc + 286) /\
+         (\s. read RIP s = word(pc + 323) /\
               (let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
                let outlen = LENGTH outlist in
                read RAX s = word outlen /\
@@ -2435,7 +2545,7 @@ let SCALAR_LOOP_LEMMA_MEMSAFE = prove
     DISCH_THEN(fun th ->
       ASSUME_TAC(REWRITE_RULE[DE_MORGAN_THM; NOT_LE; NOT_LT] th)) THEN
     ASM_CASES_TAC `K = 0` THENL
-     [(* K = 0: no scalar iterations. JAE at pc+222 fires to pc+283. *)
+     [(* K = 0: no scalar iterations. JAE at pc+259 fires to pc+320. *)
       SUBGOAL_THEN `outlen = 256` ASSUME_TAC THENL
        [RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `K = 0`; ADD_CLAUSES; MULT_CLAUSES]) THEN
         UNDISCH_TAC
@@ -2451,7 +2561,7 @@ let SCALAR_LOOP_LEMMA_MEMSAFE = prove
       STRIP_EXISTS_ASSUM_TAC THEN
       X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC [40;41] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `outlen = 256`]) THEN
-      (* RIP s41 = pc+283 already resolved by VSTEPS (since outlen=256 makes
+      (* RIP s41 = pc+320 already resolved by VSTEPS (since outlen=256 makes
          JAE fire statically); no COND elimination needed. *)
       X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC [42] THEN
       ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -2483,7 +2593,7 @@ let SCALAR_LOOP_LEMMA_MEMSAFE = prove
         with _ -> NO_TAC));
       (* K > 0: scalar tail runs K iterations. Use ENSURES_WHILE_UP2_TAC with
          events-tracking invariant, body discharged via SCALAR_BODY_LEMMA_MEMSAFE. *)
-      ENSURES_WHILE_UP2_TAC `K:num` `pc + 222` `pc + 283`
+      ENSURES_WHILE_UP2_TAC `K:num` `pc + 259` `pc + 320`
         `\i s. read RSP s = stackpointer /\
                read (memory :> bytes (buf,840)) s = num_of_wordlist inlist /\
                read (memory :> bytes (table,2048)) s =
@@ -2716,9 +2826,9 @@ let SCALAR_LOOP_LEMMA_MEMSAFE = prove
 let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
  (`!res buf table (inlist:(24 word)list) e pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 287) (res, 1024) /\
-    nonoverlapping (word pc, 287) (buf, 840) /\
-    nonoverlapping (word pc, 287) (table, 2048) /\
+    nonoverlapping (word pc, 324) (res, 1024) /\
+    nonoverlapping (word pc, 324) (buf, 840) /\
+    nonoverlapping (word pc, 324) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -2729,7 +2839,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
               read(memory :> bytes(table,2048)) s =
                 num_of_wordlist(mldsa_rej_uniform_table:byte list) /\
               read events s = e)
-         (\s. read RIP s = word(pc + 286) /\
+         (\s. read RIP s = word(pc + 323) /\
               (let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
                let outlen = LENGTH outlist in
                C_RETURN s = word outlen /\
@@ -2754,7 +2864,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
   GHOST_INTRO_TAC `stackpointer:int64` `read RSP` THEN
 
   (* The main loop has 16 iterations with 16 candidates each *)
-  ENSURES_WHILE_UP2_TAC `16` `pc + 104` `pc + 222`
+  ENSURES_WHILE_UP2_TAC `16` `pc + 104` `pc + 259`
    `\i s.
           read RSP s = stackpointer /\
           read (memory :> bytes (buf,840)) s = num_of_wordlist inlist /\
@@ -2822,9 +2932,9 @@ let PROJECT_REJ_UNIFORM_CORE_TAC args initial_events =
 let MLDSA_REJ_UNIFORM_CORRECT = prove
  (`!res buf table (inlist:(24 word)list) pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 287) (res, 1024) /\
-    nonoverlapping (word pc, 287) (buf, 840) /\
-    nonoverlapping (word pc, 287) (table, 2048) /\
+    nonoverlapping (word pc, 324) (res, 1024) /\
+    nonoverlapping (word pc, 324) (buf, 840) /\
+    nonoverlapping (word pc, 324) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -2834,7 +2944,7 @@ let MLDSA_REJ_UNIFORM_CORRECT = prove
               read(memory :> bytes(buf,840)) s = num_of_wordlist inlist /\
               read(memory :> bytes(table,2048)) s =
                 num_of_wordlist(mldsa_rej_uniform_table:byte list))
-         (\s. read RIP s = word(pc + 286) /\
+         (\s. read RIP s = word(pc + 323) /\
               let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
               let outlen = LENGTH outlist in
               C_RETURN s = word outlen /\
@@ -2929,9 +3039,9 @@ let VAL_READ_BYTES32_FROM_WORDLIST = prove
 let MLDSA_REJ_UNIFORM_CORRECT_BOUND = prove
  (`!res buf table (inlist:(24 word)list) pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 287) (res, 1024) /\
-    nonoverlapping (word pc, 287) (buf, 840) /\
-    nonoverlapping (word pc, 287) (table, 2048) /\
+    nonoverlapping (word pc, 324) (res, 1024) /\
+    nonoverlapping (word pc, 324) (buf, 840) /\
+    nonoverlapping (word pc, 324) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -2941,7 +3051,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_BOUND = prove
               read(memory :> bytes(buf,840)) s = num_of_wordlist inlist /\
               read(memory :> bytes(table,2048)) s =
                 num_of_wordlist(mldsa_rej_uniform_table:byte list))
-         (\s. read RIP s = word(pc + 286) /\
+         (\s. read RIP s = word(pc + 323) /\
               let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
               let outlen = LENGTH outlist in
               C_RETURN s = word outlen /\
@@ -2960,7 +3070,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_BOUND = prove
   MATCH_MP_TAC ENSURES_STRENGTHEN_POST_X86 THEN
   EXISTS_TAC
    `\s:x86state.
-      read RIP s = word(pc + 286) /\
+      read RIP s = word(pc + 323) /\
       (let outlist = SUB_LIST(0,256) (REJ_SAMPLE (inlist:(24 word)list)) in
        let outlen = LENGTH outlist in
        C_RETURN s = word outlen /\
@@ -3063,9 +3173,9 @@ let MLDSA_REJ_UNIFORM_SUBROUTINE_CORRECT = prove
 let MLDSA_REJ_UNIFORM_MEMSAFE = prove
  (`!res buf table (inlist:(24 word)list) e pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 287) (res, 1024) /\
-    nonoverlapping (word pc, 287) (buf, 840) /\
-    nonoverlapping (word pc, 287) (table, 2048) /\
+    nonoverlapping (word pc, 324) (res, 1024) /\
+    nonoverlapping (word pc, 324) (buf, 840) /\
+    nonoverlapping (word pc, 324) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -3076,7 +3186,7 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
               read(memory :> bytes(table,2048)) s =
                 num_of_wordlist(mldsa_rej_uniform_table:byte list) /\
               read events s = e)
-         (\s. read RIP s = word(pc + 286) /\
+         (\s. read RIP s = word(pc + 323) /\
               (exists e2.
                  read events s = APPEND e2 e /\
                  memaccess_inbounds e2
