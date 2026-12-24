@@ -10,9 +10,9 @@
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 
 # mldsa_poly_chknorm_mc: 80 bytes
-# sha256 b7e7b7c6ba15cbd788d19bfb6bf0f54d6960048e9f9451a6106810d1724e2674
+# sha256 b735628ae0bbe48a8954a46ab3e5d977bcdb67210fe15e5990bb893d4b0d4348
 definition mldsa_poly_chknorm_mc
   |- mldsa_poly_chknorm_mc
      = #x[15 e4 00 4f 02 02 80 d2 00 04 40 ad 02 0c 41 ad 00 00 01 91 00 b8 a0 4e 21 b8 a0 4e 42 b8
           a0 4e 63 b8 a0 4e 00 64 a1 6e 41 64 a3 6e 00 64 a1 6e b5 66 a0 6e 42 04 00 f1 81 fe ff 54
-          b5 aa b0 6e a0 02 26 1e 1f 00 01 6b e0 37 9f 1a c0 03 5f d6]
+          b5 aa b0 6e a0 3e 04 0e 1f 00 01 6b e0 37 9f 1a c0 03 5f d6]
