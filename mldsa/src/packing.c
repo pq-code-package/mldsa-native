@@ -66,7 +66,7 @@ int mld_pack_sig_h(uint8_t sig[MLDSA_CRYPTO_BYTES], const mld_polyveck *w0,
                    const uint8_t w1_packed[MLDSA_K * MLDSA_POLYW1_PACKEDBYTES],
                    mld_poly *scratch)
 {
-  unsigned int j, k, n;
+  unsigned int i, j, k, n;
 
   /* The hint section of sig[] is MLDSA_POLYVECH_PACKEDBYTES long, where
    * MLDSA_POLYVECH_PACKEDBYTES = MLDSA_OMEGA + MLDSA_K.
@@ -90,7 +90,7 @@ int mld_pack_sig_h(uint8_t sig[MLDSA_CRYPTO_BYTES], const mld_polyveck *w0,
    * before the call), so a data-dependent early return is fine. */
   for (k = 0; k < MLDSA_K; k++)
   __loop__(
-    assigns(k, j, n, memory_slice(sig_h, MLDSA_POLYVECH_PACKEDBYTES),
+    assigns(k, i, j, n, memory_slice(sig_h, MLDSA_POLYVECH_PACKEDBYTES),
             memory_slice(scratch, sizeof(mld_poly)))
     invariant(k <= MLDSA_K && n <= MLDSA_OMEGA)
     decreases(MLDSA_K - k)
@@ -98,26 +98,51 @@ int mld_pack_sig_h(uint8_t sig[MLDSA_CRYPTO_BYTES], const mld_polyveck *w0,
   {
     mld_polyw1_unpack(scratch, w1_packed + k * MLDSA_POLYW1_PACKEDBYTES);
 
+    /* Replace each coefficient of w1 by its hint bit. Keep this loop free of
+     * early exits, so that compilers can vectorize it. */
     for (j = 0; j < MLDSA_N; j++)
     __loop__(
-      assigns(j, n, memory_slice(sig_h, MLDSA_POLYVECH_PACKEDBYTES))
-      invariant(j <= MLDSA_N && n <= MLDSA_OMEGA)
+      assigns(j, memory_slice(scratch, sizeof(mld_poly)))
+      invariant(j <= MLDSA_N)
       decreases(MLDSA_N - j)
     )
     {
-      const unsigned int hint_bit =
-          mld_make_hint(w0->vec[k].coeffs[j], scratch->coeffs[j]);
-      if (hint_bit)
+      scratch->coeffs[j] =
+          (int32_t)mld_make_hint(w0->vec[k].coeffs[j], scratch->coeffs[j]);
+    }
+
+    /* Record the indices of the hints. Hints are rare, so skip groups of 8
+     * coefficients without one. */
+    for (j = 0; j < MLDSA_N / 8; j++)
+    __loop__(
+      assigns(i, j, n, memory_slice(sig_h, MLDSA_POLYVECH_PACKEDBYTES))
+      invariant(j <= MLDSA_N / 8 && n <= MLDSA_OMEGA)
+      decreases(MLDSA_N / 8 - j)
+    )
+    {
+      const int32_t *h = &scratch->coeffs[8 * j];
+      if ((h[0] | h[1] | h[2] | h[3] | h[4] | h[5] | h[6] | h[7]) != 0)
       {
-        if (n == MLDSA_OMEGA)
+        for (i = 0; i < 8; i++)
+        __loop__(
+          assigns(i, n, memory_slice(sig_h, MLDSA_POLYVECH_PACKEDBYTES))
+          invariant(i <= 8 && n <= MLDSA_OMEGA)
+          decreases(8 - i)
+        )
         {
-          return MLD_ERR_FAIL;
+          if (h[i] != 0)
+          {
+            if (n == MLDSA_OMEGA)
+            {
+              return MLD_ERR_FAIL;
+            }
+            /* Safety: branch above ensures n < MLDSA_OMEGA so n is a valid
+             * index into the OMEGA-sized index array; 8 * j + i < MLDSA_N
+             * <= 256 fits in uint8_t. */
+            sig_h[n] = (uint8_t)(8 * j + i);
+            n++;
+          }
         }
-        /* Safety: branch above ensures n < MLDSA_OMEGA so n is a valid index
-         * into the OMEGA-sized index array; j < MLDSA_N <= 256 fits in
-         * uint8_t. */
-        sig_h[n] = (uint8_t)j;
-        n++;
       }
     }
     /* Record the running tally into the correct slot for this polynomial.

@@ -85,7 +85,7 @@ __contract__(
  * @param[in]     w1_packed Bit-packed high part of input vector, as produced
  *                          by mld_polyw1_pack.
  * @param[out]    scratch   Scratch polynomial, used to unpack one row of the
- *                          high part at a time.
+ *                          high part and to hold its hint bits.
  *
  * @retval 0            Success.
  * @retval MLD_ERR_FAIL The total number of hints exceeds MLDSA_OMEGA. In this
