@@ -73,8 +73,11 @@
 #define idx8 %ymm0
 #define mask %ymm1
 #define bound %ymm2
-#define data %ymm3
-#define cmp_result %ymm4
+#define data0 %ymm3
+#define data1 %ymm4
+#define cmp0 %ymm5
+#define cmp1 %ymm6
+#define perm %ymm7
 
 /*
  * Loop bounds. MLD_AVX2_REJ_UNIFORM_BUFLEN (= 5 * 168 = 840) is defined in
@@ -85,9 +88,24 @@
 #define MLDSA_Q 8380417
 #define MASK_23 0x7FFFFF              /* low 23 bits */
 #define BUFLEN 840
-#define SIMD_CTR_BOUND (MLDSA_N - 8)   /* 248: need room for 8 coefficients */
-#define SIMD_POS_BOUND (BUFLEN - 32)   /* 808: need room for a 32-byte load */
+#define SIMD_POS_BOUND (3 * MLDSA_N)   /* 768: end of the first MLDSA_N samples */
 #define SCALAR_POS_BOUND (BUFLEN - 3)  /* 837: need room for a 3-byte sample */
+
+/*
+ * Move the valid ones among the 8 samples in \data to the front, and append
+ * them to the output. \cmp has the sign bit set for valid samples.
+ */
+.macro append_valid data, cmp
+        vmovmskps \cmp, good                   /* extract sign bits as 8-bit mask */
+        popcntl good, cnt                      /* count valid coefficients */
+
+        vmovq   (tab, good_q, 8), %xmm7        /* load permutation from table[good] */
+        vpmovzxbd %xmm7, perm                  /* zero-extend to 8 dword indices */
+        vpermd  \data, perm, \data             /* compact valid coefficients to front */
+
+        vmovdqu \data, (out, ctr_q, 4)         /* store at r[ctr] */
+        addl    cnt, ctr                       /* ctr += popcount(good) */
+.endm
 
         .text
 
@@ -133,34 +151,30 @@ MLD_ASM_FN_SYMBOL(rej_uniform_avx2_asm)
         xorl    pos, pos                       /* pos = 0 */
 
 /*
- * Main SIMD loop: process 24 input bytes into up to 8 coefficients
- * per iteration. Loops while ctr <= MLDSA_N - 8 and pos <= BUFLEN - 32.
+ * Main SIMD loop: process 48 input bytes into up to 16 coefficients
+ * per iteration.
+ *
+ * It processes the first MLDSA_N samples, so it cannot overflow the output,
+ * and ctr needs no check. If samples are rejected, the scalar loop below
+ * replaces them.
  */
 mld_rej_uniform_avx2_asm_loop:
-        cmpl    $SIMD_CTR_BOUND, ctr
-        ja      mld_rej_uniform_avx2_asm_scalar
+        vpermq  $0x94, (in, pos_q), data0      /* load 32 bytes from buf[pos], */
+        vpermq  $0x94, 24(in, pos_q), data1    /* rearrange 64-bit lanes: [2,1,1,0] */
+        addl    $48, pos                       /* advance pos */
+        vpshufb idx8, data0, data0             /* extract 8 x 3-byte groups */
+        vpshufb idx8, data1, data1
+        vpand   mask, data0, data0             /* mask to 23 bits */
+        vpand   mask, data1, data1
+
+        vpsubd  bound, data0, cmp0             /* d - Q: negative if d < Q (valid) */
+        vpsubd  bound, data1, cmp1
+
+        append_valid data0, cmp0
+        append_valid data1, cmp1
+
         cmpl    $SIMD_POS_BOUND, pos
-        ja      mld_rej_uniform_avx2_asm_scalar
-
-        vmovdqu (in, pos_q), data              /* load 32 bytes from buf[pos] */
-        addl    $24, pos                       /* advance pos */
-        vpermq  $0x94, data, data              /* rearrange 64-bit lanes: [2,1,1,0] */
-        vpshufb idx8, data, data               /* extract 8 x 3-byte groups */
-        vpand   mask, data, data               /* mask to 23 bits */
-
-        vpsubd  bound, data, cmp_result        /* d - Q: negative if d < Q (valid) */
-        vmovmskps cmp_result, good             /* extract sign bits as 8-bit mask */
-
-        popcntl good, cnt                      /* count valid coefficients */
-
-        vmovq   (tab, good_q, 8), %xmm4        /* load permutation from table[good] */
-        vpmovzxbd %xmm4, cmp_result            /* zero-extend to 8 dword indices */
-        vpermd  data, cmp_result, data         /* compact valid coefficients to front */
-
-        vmovdqu data, (out, ctr_q, 4)          /* store at r[ctr] */
-        addl    cnt, ctr                       /* ctr += popcount(good) */
-
-        jmp     mld_rej_uniform_avx2_asm_loop
+        jb      mld_rej_uniform_avx2_asm_loop
 
 /*
  * Scalar fallback loop: process remaining bytes one coefficient at a time.
@@ -208,11 +222,13 @@ mld_rej_uniform_avx2_asm_done:
 #undef idx8
 #undef mask
 #undef bound
-#undef data
-#undef cmp_result
+#undef data0
+#undef data1
+#undef cmp0
+#undef cmp1
+#undef perm
 #undef MASK_23
 #undef BUFLEN
-#undef SIMD_CTR_BOUND
 #undef SIMD_POS_BOUND
 #undef SCALAR_POS_BOUND
 /* Some macros are kept because they are also defined in a header. */
