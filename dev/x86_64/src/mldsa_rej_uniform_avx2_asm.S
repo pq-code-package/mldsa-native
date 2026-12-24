@@ -10,11 +10,19 @@
  *   CRYSTALS-Dilithium optimized AVX2 implementation
  *   Bai, Ducas, Kiltz, Lepoint, Lyubashevsky, Schwabe, Seiler, Stehlé
  *   https://github.com/pq-crystals/dilithium/tree/master/avx2
+ *
+ * - [zeroRISC_Lattice_Acceleration]
+ *   From Artifact to Production: Integrating and Refining Lattice Cryptography
+ *   Acceleration
+ *   Apinis, Fox, Philipoom
+ *   https://www.zerorisc.com/blog/from-artifact-to-production-integrating-and-refining-lattice-cryptography-acceleration
  */
 
 /*
  * This file is derived from the public domain
  * AVX2 Dilithium implementation @[REF_AVX2].
+ *
+ * The fast path without rejections is from @[zeroRISC_Lattice_Acceleration].
  */
 
 /*yaml
@@ -170,9 +178,23 @@ mld_rej_uniform_avx2_asm_loop:
         vpsubd  bound, data0, cmp0             /* d - Q: negative if d < Q (valid) */
         vpsubd  bound, data1, cmp1
 
+        /* Fast path from @[zeroRISC_Lattice_Acceleration]. In about 98% of
+         * iterations, all 16 samples can be stored without compaction. */
+        vpand   cmp0, cmp1, perm
+        vmovmskps perm, good
+        cmpl    $0xFF, good
+        jne     mld_rej_uniform_avx2_asm_compact
+
+        vmovdqu data0, (out, ctr_q, 4)         /* store at r[ctr] */
+        vmovdqu data1, 32(out, ctr_q, 4)
+        addl    $16, ctr
+        jmp     mld_rej_uniform_avx2_asm_next
+
+mld_rej_uniform_avx2_asm_compact:
         append_valid data0, cmp0
         append_valid data1, cmp1
 
+mld_rej_uniform_avx2_asm_next:
         cmpl    $SIMD_POS_BOUND, pos
         jb      mld_rej_uniform_avx2_asm_loop
 

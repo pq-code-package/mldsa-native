@@ -10,11 +10,19 @@
  *   CRYSTALS-Dilithium optimized AVX2 implementation
  *   Bai, Ducas, Kiltz, Lepoint, Lyubashevsky, Schwabe, Seiler, Stehlé
  *   https://github.com/pq-crystals/dilithium/tree/master/avx2
+ *
+ * - [zeroRISC_Lattice_Acceleration]
+ *   From Artifact to Production: Integrating and Refining Lattice Cryptography
+ *   Acceleration
+ *   Apinis, Fox, Philipoom
+ *   https://www.zerorisc.com/blog/from-artifact-to-production-integrating-and-refining-lattice-cryptography-acceleration
  */
 
 /*
  * This file is derived from the public domain
  * AVX2 Dilithium implementation @[REF_AVX2].
+ *
+ * The fast path without rejections is from @[zeroRISC_Lattice_Acceleration].
  */
 
 /*yaml
@@ -94,6 +102,16 @@ Lmld_rej_uniform_avx2_asm_loop:
         vpand %ymm1, %ymm4, %ymm4
         vpsubd %ymm2, %ymm3, %ymm5
         vpsubd %ymm2, %ymm4, %ymm6
+        vpand %ymm5, %ymm6, %ymm7
+        vmovmskps %ymm7, %r8d
+        cmpl $0xff, %r8d
+        jne Lmld_rej_uniform_avx2_asm_compact
+        vmovdqu %ymm3, (%rdi,%rax,4)
+        vmovdqu %ymm4, 0x20(%rdi,%rax,4)
+        addl $0x10, %eax
+        jmp Lmld_rej_uniform_avx2_asm_next
+
+Lmld_rej_uniform_avx2_asm_compact:
         vmovmskps %ymm5, %r8d
         popcntl %r8d, %r9d
         vmovq (%rdx,%r8,8), %xmm7
@@ -108,6 +126,8 @@ Lmld_rej_uniform_avx2_asm_loop:
         vpermd %ymm4, %ymm7, %ymm4
         vmovdqu %ymm4, (%rdi,%rax,4)
         addl %r9d, %eax
+
+Lmld_rej_uniform_avx2_asm_next:
         cmpl $0x300, %ecx            # imm = 0x300
         jb Lmld_rej_uniform_avx2_asm_loop
 
