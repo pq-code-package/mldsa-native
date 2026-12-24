@@ -85,24 +85,31 @@ mld_rej_uniform_avx2_asm:
         xorl %ecx, %ecx
 
 Lmld_rej_uniform_avx2_asm_loop:
-        cmpl $0xf8, %eax
-        ja Lmld_rej_uniform_avx2_asm_scalar
-        cmpl $0x328, %ecx            # imm = 0x328
-        ja Lmld_rej_uniform_avx2_asm_scalar
-        vmovdqu (%rsi,%rcx), %ymm3
-        addl $0x18, %ecx
-        vpermq $0x94, %ymm3, %ymm3     # ymm3 = ymm3[0,1,1,2]
+        vpermq $0x94, (%rsi,%rcx), %ymm3 # ymm3 = mem[0,1,1,2]
+        vpermq $0x94, 0x18(%rsi,%rcx), %ymm4 # ymm4 = mem[0,1,1,2]
+        addl $0x30, %ecx
         vpshufb %ymm0, %ymm3, %ymm3
+        vpshufb %ymm0, %ymm4, %ymm4
         vpand %ymm1, %ymm3, %ymm3
-        vpsubd %ymm2, %ymm3, %ymm4
-        vmovmskps %ymm4, %r8d
+        vpand %ymm1, %ymm4, %ymm4
+        vpsubd %ymm2, %ymm3, %ymm5
+        vpsubd %ymm2, %ymm4, %ymm6
+        vmovmskps %ymm5, %r8d
         popcntl %r8d, %r9d
-        vmovq (%rdx,%r8,8), %xmm4
-        vpmovzxbd %xmm4, %ymm4    # ymm4 = xmm4[0],zero,zero,zero,xmm4[1],zero,zero,zero,xmm4[2],zero,zero,zero,xmm4[3],zero,zero,zero,xmm4[4],zero,zero,zero,xmm4[5],zero,zero,zero,xmm4[6],zero,zero,zero,xmm4[7],zero,zero,zero
-        vpermd %ymm3, %ymm4, %ymm3
+        vmovq (%rdx,%r8,8), %xmm7
+        vpmovzxbd %xmm7, %ymm7    # ymm7 = xmm7[0],zero,zero,zero,xmm7[1],zero,zero,zero,xmm7[2],zero,zero,zero,xmm7[3],zero,zero,zero,xmm7[4],zero,zero,zero,xmm7[5],zero,zero,zero,xmm7[6],zero,zero,zero,xmm7[7],zero,zero,zero
+        vpermd %ymm3, %ymm7, %ymm3
         vmovdqu %ymm3, (%rdi,%rax,4)
         addl %r9d, %eax
-        jmp Lmld_rej_uniform_avx2_asm_loop
+        vmovmskps %ymm6, %r8d
+        popcntl %r8d, %r9d
+        vmovq (%rdx,%r8,8), %xmm7
+        vpmovzxbd %xmm7, %ymm7    # ymm7 = xmm7[0],zero,zero,zero,xmm7[1],zero,zero,zero,xmm7[2],zero,zero,zero,xmm7[3],zero,zero,zero,xmm7[4],zero,zero,zero,xmm7[5],zero,zero,zero,xmm7[6],zero,zero,zero,xmm7[7],zero,zero,zero
+        vpermd %ymm4, %ymm7, %ymm4
+        vmovdqu %ymm4, (%rdi,%rax,4)
+        addl %r9d, %eax
+        cmpl $0x300, %ecx            # imm = 0x300
+        jb Lmld_rej_uniform_avx2_asm_loop
 
 Lmld_rej_uniform_avx2_asm_scalar:
         cmpl $0x100, %eax            # imm = 0x100

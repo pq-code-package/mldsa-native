@@ -255,8 +255,8 @@ rej_uniform_avx2_asm:
   arch: x86_64
   function: mldsa_rej_uniform_avx2_asm
   sha256:
-    mldsa_rej_uniform_mc: 4546d4a6301a32a67a6d01ccb8eae346b8d44a14796b695cd28d022ea0e6415b
-    mldsa_rej_uniform_tmc: 20b93e6e4cfa29a933252333e10a716c19ba3e997f974d788d3c16bb1eebc114
+    mldsa_rej_uniform_mc: 886aad4e2a4346184e9556d3ec8bb825311e40bd3c2b073e5891be7beb303f41
+    mldsa_rej_uniform_tmc: 04b42c45da93aead218f43b05475b3f7a789ad27e7262942a8bd12a176dcf79d
 rej_uniform_eta2_aarch64_asm:
   arch: aarch64
   function: mldsa_rej_uniform_eta2_aarch64_asm
