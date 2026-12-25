@@ -7,6 +7,11 @@
 /* References
  * ==========
  *
+ * - [NeonNTT_Autoformalised]
+ *   Neon NTT - (Auto)formalised
+ *   Hanno Becker
+ *   https://eprint.iacr.org/2026/1223
+ *
  * - [REF_AVX2]
  *   CRYSTALS-Dilithium optimized AVX2 implementation
  *   Bai, Ducas, Kiltz, Lepoint, Lyubashevsky, Schwabe, Seiler, Stehlé
@@ -15,7 +20,9 @@
 
  /*
   * This file is derived from the public domain
-  * AVX2 Dilithium implementation @[REF_AVX2].
+  * AVX2 Dilithium implementation @[REF_AVX2]. Instead of
+  * Montgomery multiplication, it uses Barrett multiplication as
+  * described in @[NeonNTT_Autoformalised, Section 13.2].
   */
 
 /*yaml
@@ -70,127 +77,87 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vpbroadcastd 0x88(%rsi), %ymm1
         vpbroadcastd 0x528(%rsi), %ymm2
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm5, %ymm12
-        vpaddd %ymm7, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm7
+        vpaddd %ymm5, %ymm12, %ymm5
         vpbroadcastd 0x8c(%rsi), %ymm1
         vpbroadcastd 0x52c(%rsi), %ymm2
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa %ymm4, (%rdi)
         vmovdqa %ymm5, 0x80(%rdi)
         vmovdqa %ymm6, 0x100(%rdi)
@@ -212,127 +179,87 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vpbroadcastd 0x88(%rsi), %ymm1
         vpbroadcastd 0x528(%rsi), %ymm2
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm5, %ymm12
-        vpaddd %ymm7, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm7
+        vpaddd %ymm5, %ymm12, %ymm5
         vpbroadcastd 0x8c(%rsi), %ymm1
         vpbroadcastd 0x52c(%rsi), %ymm2
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa %ymm4, 0x20(%rdi)
         vmovdqa %ymm5, 0xa0(%rdi)
         vmovdqa %ymm6, 0x120(%rdi)
@@ -354,127 +281,87 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vpbroadcastd 0x88(%rsi), %ymm1
         vpbroadcastd 0x528(%rsi), %ymm2
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm5, %ymm12
-        vpaddd %ymm7, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm7
+        vpaddd %ymm5, %ymm12, %ymm5
         vpbroadcastd 0x8c(%rsi), %ymm1
         vpbroadcastd 0x52c(%rsi), %ymm2
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa %ymm4, 0x40(%rdi)
         vmovdqa %ymm5, 0xc0(%rdi)
         vmovdqa %ymm6, 0x140(%rdi)
@@ -496,127 +383,87 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vpbroadcastd 0x88(%rsi), %ymm1
         vpbroadcastd 0x528(%rsi), %ymm2
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm5, %ymm12
-        vpaddd %ymm7, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm7
+        vpaddd %ymm5, %ymm12, %ymm5
         vpbroadcastd 0x8c(%rsi), %ymm1
         vpbroadcastd 0x52c(%rsi), %ymm2
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa %ymm4, 0x60(%rdi)
         vmovdqa %ymm5, 0xe0(%rdi)
         vmovdqa %ymm6, 0x160(%rdi)
@@ -638,63 +485,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vperm2i128 $0x20, %ymm8, %ymm4, %ymm3 # ymm3 = ymm4[0,1],ymm8[0,1]
         vperm2i128 $0x31, %ymm8, %ymm4, %ymm8 # ymm8 = ymm4[2,3],ymm8[2,3]
         vperm2i128 $0x20, %ymm9, %ymm5, %ymm4 # ymm4 = ymm5[0,1],ymm9[0,1]
@@ -708,63 +535,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm3, %ymm12
-        vpaddd %ymm5, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm5
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vpunpcklqdq %ymm5, %ymm3, %ymm7 # ymm7 = ymm3[0],ymm5[0],ymm3[2],ymm5[2]
         vpunpckhqdq %ymm5, %ymm3, %ymm5 # ymm5 = ymm3[1],ymm5[1],ymm3[3],ymm5[3]
         vpunpcklqdq %ymm10, %ymm8, %ymm3 # ymm3 = ymm8[0],ymm10[0],ymm8[2],ymm10[2]
@@ -778,63 +585,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm8, %ymm7
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm8
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm5, %ymm12
-        vpaddd %ymm6, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm6
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm3, %ymm12
-        vpaddd %ymm4, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm4
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm10, %ymm12
-        vpaddd %ymm11, %ymm10, %ymm10
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm10, %ymm10
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm10, %ymm11
+        vpaddd %ymm12, %ymm10, %ymm10
         vmovsldup %ymm8, %ymm9    # ymm9 = ymm8[0,0,2,2,4,4,6,6]
         vpblendd $0xaa, %ymm9, %ymm7, %ymm9 # ymm9 = ymm7[0],ymm9[1],ymm7[2],ymm9[3],ymm7[4],ymm9[5],ymm7[6],ymm9[7]
         vpsrlq $0x20, %ymm7, %ymm7
@@ -854,211 +641,144 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vmovdqa 0x1a0(%rsi), %ymm1
         vmovdqa 0x640(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm9, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm5
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm8, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm4
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm7, %ymm12
-        vpaddd %ymm3, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm3
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm11, %ymm6
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm11
+        vpaddd %ymm6, %ymm12, %ymm6
         vmovdqa 0x220(%rsi), %ymm1
         vmovdqa 0x6c0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm9, %ymm12
-        vpaddd %ymm7, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm7
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm8, %ymm12
-        vpaddd %ymm6, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm6
+        vpaddd %ymm12, %ymm8, %ymm8
         vmovdqa 0x2a0(%rsi), %ymm1
         vmovdqa 0x740(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm5, %ymm12
-        vpaddd %ymm3, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm3
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm11, %ymm4
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm11
+        vpaddd %ymm4, %ymm12, %ymm4
         vmovdqa 0x320(%rsi), %ymm1
         vmovdqa 0x7c0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm9, %ymm12
-        vpaddd %ymm8, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm8
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa 0x3a0(%rsi), %ymm1
         vmovdqa 0x840(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm7, %ymm12
-        vpaddd %ymm6, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm6
+        vpaddd %ymm7, %ymm12, %ymm7
         vmovdqa 0x420(%rsi), %ymm1
         vmovdqa 0x8c0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm5, %ymm12
-        vpaddd %ymm4, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm4
+        vpaddd %ymm5, %ymm12, %ymm5
         vmovdqa 0x4a0(%rsi), %ymm1
         vmovdqa 0x940(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm3, %ymm12
-        vpaddd %ymm3, %ymm11, %ymm3
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm11
+        vpaddd %ymm3, %ymm12, %ymm3
         vmovdqa %ymm9, (%rdi)
         vmovdqa %ymm8, 0x20(%rdi)
         vmovdqa %ymm7, 0x40(%rdi)
@@ -1080,63 +800,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vperm2i128 $0x20, %ymm8, %ymm4, %ymm3 # ymm3 = ymm4[0,1],ymm8[0,1]
         vperm2i128 $0x31, %ymm8, %ymm4, %ymm8 # ymm8 = ymm4[2,3],ymm8[2,3]
         vperm2i128 $0x20, %ymm9, %ymm5, %ymm4 # ymm4 = ymm5[0,1],ymm9[0,1]
@@ -1150,63 +850,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm3, %ymm12
-        vpaddd %ymm5, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm5
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vpunpcklqdq %ymm5, %ymm3, %ymm7 # ymm7 = ymm3[0],ymm5[0],ymm3[2],ymm5[2]
         vpunpckhqdq %ymm5, %ymm3, %ymm5 # ymm5 = ymm3[1],ymm5[1],ymm3[3],ymm5[3]
         vpunpcklqdq %ymm10, %ymm8, %ymm3 # ymm3 = ymm8[0],ymm10[0],ymm8[2],ymm10[2]
@@ -1220,63 +900,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm8, %ymm7
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm8
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm5, %ymm12
-        vpaddd %ymm6, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm6
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm3, %ymm12
-        vpaddd %ymm4, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm4
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm10, %ymm12
-        vpaddd %ymm11, %ymm10, %ymm10
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm10, %ymm10
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm10, %ymm11
+        vpaddd %ymm12, %ymm10, %ymm10
         vmovsldup %ymm8, %ymm9    # ymm9 = ymm8[0,0,2,2,4,4,6,6]
         vpblendd $0xaa, %ymm9, %ymm7, %ymm9 # ymm9 = ymm7[0],ymm9[1],ymm7[2],ymm9[3],ymm7[4],ymm9[5],ymm7[6],ymm9[7]
         vpsrlq $0x20, %ymm7, %ymm7
@@ -1296,211 +956,144 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vmovdqa 0x1c0(%rsi), %ymm1
         vmovdqa 0x660(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm9, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm5
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm8, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm4
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm7, %ymm12
-        vpaddd %ymm3, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm3
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm11, %ymm6
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm11
+        vpaddd %ymm6, %ymm12, %ymm6
         vmovdqa 0x240(%rsi), %ymm1
         vmovdqa 0x6e0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm9, %ymm12
-        vpaddd %ymm7, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm7
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm8, %ymm12
-        vpaddd %ymm6, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm6
+        vpaddd %ymm12, %ymm8, %ymm8
         vmovdqa 0x2c0(%rsi), %ymm1
         vmovdqa 0x760(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm5, %ymm12
-        vpaddd %ymm3, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm3
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm11, %ymm4
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm11
+        vpaddd %ymm4, %ymm12, %ymm4
         vmovdqa 0x340(%rsi), %ymm1
         vmovdqa 0x7e0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm9, %ymm12
-        vpaddd %ymm8, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm8
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa 0x3c0(%rsi), %ymm1
         vmovdqa 0x860(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm7, %ymm12
-        vpaddd %ymm6, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm6
+        vpaddd %ymm7, %ymm12, %ymm7
         vmovdqa 0x440(%rsi), %ymm1
         vmovdqa 0x8e0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm5, %ymm12
-        vpaddd %ymm4, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm4
+        vpaddd %ymm5, %ymm12, %ymm5
         vmovdqa 0x4c0(%rsi), %ymm1
         vmovdqa 0x960(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm3, %ymm12
-        vpaddd %ymm3, %ymm11, %ymm3
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm11
+        vpaddd %ymm3, %ymm12, %ymm3
         vmovdqa %ymm9, 0x100(%rdi)
         vmovdqa %ymm8, 0x120(%rdi)
         vmovdqa %ymm7, 0x140(%rdi)
@@ -1522,63 +1115,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vperm2i128 $0x20, %ymm8, %ymm4, %ymm3 # ymm3 = ymm4[0,1],ymm8[0,1]
         vperm2i128 $0x31, %ymm8, %ymm4, %ymm8 # ymm8 = ymm4[2,3],ymm8[2,3]
         vperm2i128 $0x20, %ymm9, %ymm5, %ymm4 # ymm4 = ymm5[0,1],ymm9[0,1]
@@ -1592,63 +1165,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm3, %ymm12
-        vpaddd %ymm5, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm5
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vpunpcklqdq %ymm5, %ymm3, %ymm7 # ymm7 = ymm3[0],ymm5[0],ymm3[2],ymm5[2]
         vpunpckhqdq %ymm5, %ymm3, %ymm5 # ymm5 = ymm3[1],ymm5[1],ymm3[3],ymm5[3]
         vpunpcklqdq %ymm10, %ymm8, %ymm3 # ymm3 = ymm8[0],ymm10[0],ymm8[2],ymm10[2]
@@ -1662,63 +1215,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm8, %ymm7
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm8
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm5, %ymm12
-        vpaddd %ymm6, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm6
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm3, %ymm12
-        vpaddd %ymm4, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm4
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm10, %ymm12
-        vpaddd %ymm11, %ymm10, %ymm10
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm10, %ymm10
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm10, %ymm11
+        vpaddd %ymm12, %ymm10, %ymm10
         vmovsldup %ymm8, %ymm9    # ymm9 = ymm8[0,0,2,2,4,4,6,6]
         vpblendd $0xaa, %ymm9, %ymm7, %ymm9 # ymm9 = ymm7[0],ymm9[1],ymm7[2],ymm9[3],ymm7[4],ymm9[5],ymm7[6],ymm9[7]
         vpsrlq $0x20, %ymm7, %ymm7
@@ -1738,211 +1271,144 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vmovdqa 0x1e0(%rsi), %ymm1
         vmovdqa 0x680(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm9, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm5
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm8, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm4
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm7, %ymm12
-        vpaddd %ymm3, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm3
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm11, %ymm6
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm11
+        vpaddd %ymm6, %ymm12, %ymm6
         vmovdqa 0x260(%rsi), %ymm1
         vmovdqa 0x700(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm9, %ymm12
-        vpaddd %ymm7, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm7
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm8, %ymm12
-        vpaddd %ymm6, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm6
+        vpaddd %ymm12, %ymm8, %ymm8
         vmovdqa 0x2e0(%rsi), %ymm1
         vmovdqa 0x780(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm5, %ymm12
-        vpaddd %ymm3, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm3
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm11, %ymm4
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm11
+        vpaddd %ymm4, %ymm12, %ymm4
         vmovdqa 0x360(%rsi), %ymm1
         vmovdqa 0x800(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm9, %ymm12
-        vpaddd %ymm8, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm8
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa 0x3e0(%rsi), %ymm1
         vmovdqa 0x880(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm7, %ymm12
-        vpaddd %ymm6, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm6
+        vpaddd %ymm7, %ymm12, %ymm7
         vmovdqa 0x460(%rsi), %ymm1
         vmovdqa 0x900(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm5, %ymm12
-        vpaddd %ymm4, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm4
+        vpaddd %ymm5, %ymm12, %ymm5
         vmovdqa 0x4e0(%rsi), %ymm1
         vmovdqa 0x980(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm3, %ymm12
-        vpaddd %ymm3, %ymm11, %ymm3
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm11
+        vpaddd %ymm3, %ymm12, %ymm3
         vmovdqa %ymm9, 0x200(%rdi)
         vmovdqa %ymm8, 0x220(%rdi)
         vmovdqa %ymm7, 0x240(%rdi)
@@ -1964,63 +1430,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm4
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm8
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm9, %ymm13
         vmovshdup %ymm9, %ymm12   # ymm12 = ymm9[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm9, %ymm9
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm9, %ymm9    # ymm9 = ymm9[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm9, %ymm9 # ymm9 = ymm9[0],ymm12[1],ymm9[2],ymm12[3],ymm9[4],ymm12[5],ymm9[6],ymm12[7]
-        vpsubd %ymm9, %ymm5, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm5
+        vpmulld %ymm2, %ymm9, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm9
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm9
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm10, %ymm6
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm10
+        vpaddd %ymm6, %ymm12, %ymm6
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm11, %ymm7
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm11
+        vpaddd %ymm7, %ymm12, %ymm7
         vperm2i128 $0x20, %ymm8, %ymm4, %ymm3 # ymm3 = ymm4[0,1],ymm8[0,1]
         vperm2i128 $0x31, %ymm8, %ymm4, %ymm8 # ymm8 = ymm4[2,3],ymm8[2,3]
         vperm2i128 $0x20, %ymm9, %ymm5, %ymm4 # ymm4 = ymm5[0,1],ymm9[0,1]
@@ -2034,63 +1480,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm3, %ymm12
-        vpaddd %ymm5, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm5
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm10, %ymm13
         vmovshdup %ymm10, %ymm12  # ymm12 = ymm10[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm10, %ymm10
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm10, %ymm10  # ymm10 = ymm10[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm10, %ymm10 # ymm10 = ymm10[0],ymm12[1],ymm10[2],ymm12[3],ymm10[4],ymm12[5],ymm10[6],ymm12[7]
-        vpsubd %ymm10, %ymm8, %ymm12
-        vpaddd %ymm10, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm10, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm10
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm10
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm4, %ymm12
-        vpaddd %ymm6, %ymm4, %ymm4
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm6
+        vpaddd %ymm4, %ymm12, %ymm4
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm9, %ymm12
-        vpaddd %ymm11, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm11
+        vpaddd %ymm12, %ymm9, %ymm9
         vpunpcklqdq %ymm5, %ymm3, %ymm7 # ymm7 = ymm3[0],ymm5[0],ymm3[2],ymm5[2]
         vpunpckhqdq %ymm5, %ymm3, %ymm5 # ymm5 = ymm3[1],ymm5[1],ymm3[3],ymm5[3]
         vpunpcklqdq %ymm10, %ymm8, %ymm3 # ymm3 = ymm8[0],ymm10[0],ymm8[2],ymm10[2]
@@ -2104,63 +1530,43 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm7, %ymm12
-        vpaddd %ymm7, %ymm8, %ymm7
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm8
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm5, %ymm12
-        vpaddd %ymm6, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm6
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm3, %ymm12
-        vpaddd %ymm4, %ymm3, %ymm3
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm4
+        vpaddd %ymm3, %ymm12, %ymm3
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm2, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm10, %ymm12
-        vpaddd %ymm11, %ymm10, %ymm10
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm10, %ymm10
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm10, %ymm11
+        vpaddd %ymm12, %ymm10, %ymm10
         vmovsldup %ymm8, %ymm9    # ymm9 = ymm8[0,0,2,2,4,4,6,6]
         vpblendd $0xaa, %ymm9, %ymm7, %ymm9 # ymm9 = ymm7[0],ymm9[1],ymm7[2],ymm9[3],ymm7[4],ymm9[5],ymm7[6],ymm9[7]
         vpsrlq $0x20, %ymm7, %ymm7
@@ -2180,211 +1586,144 @@ MLD_ASM_FN_SYMBOL(ntt_avx2_asm)
         vmovdqa 0x200(%rsi), %ymm1
         vmovdqa 0x6a0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm5, %ymm13
         vmovshdup %ymm5, %ymm12   # ymm12 = ymm5[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm5, %ymm5
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm5, %ymm5    # ymm5 = ymm5[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm5, %ymm5 # ymm5 = ymm5[0],ymm12[1],ymm5[2],ymm12[3],ymm5[4],ymm12[5],ymm5[6],ymm12[7]
-        vpsubd %ymm5, %ymm9, %ymm12
-        vpaddd %ymm5, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm5, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm5
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm5
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm8, %ymm12
-        vpaddd %ymm4, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm4
+        vpaddd %ymm12, %ymm8, %ymm8
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm7, %ymm12
-        vpaddd %ymm3, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm3
+        vpaddd %ymm7, %ymm12, %ymm7
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm6, %ymm12
-        vpaddd %ymm6, %ymm11, %ymm6
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm6, %ymm6
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm6, %ymm11
+        vpaddd %ymm6, %ymm12, %ymm6
         vmovdqa 0x280(%rsi), %ymm1
         vmovdqa 0x720(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm7, %ymm13
         vmovshdup %ymm7, %ymm12   # ymm12 = ymm7[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm7, %ymm7
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm7, %ymm7    # ymm7 = ymm7[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm7, %ymm7 # ymm7 = ymm7[0],ymm12[1],ymm7[2],ymm12[3],ymm7[4],ymm12[5],ymm7[6],ymm12[7]
-        vpsubd %ymm7, %ymm9, %ymm12
-        vpaddd %ymm7, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm7, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm7
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm7
+        vpaddd %ymm12, %ymm9, %ymm9
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm8, %ymm12
-        vpaddd %ymm6, %ymm8, %ymm8
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm8, %ymm8
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm8, %ymm6
+        vpaddd %ymm12, %ymm8, %ymm8
         vmovdqa 0x300(%rsi), %ymm1
         vmovdqa 0x7a0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm3, %ymm13
         vmovshdup %ymm3, %ymm12   # ymm12 = ymm3[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm3, %ymm3
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm3, %ymm3    # ymm3 = ymm3[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm3, %ymm3 # ymm3 = ymm3[0],ymm12[1],ymm3[2],ymm12[3],ymm3[4],ymm12[5],ymm3[6],ymm12[7]
-        vpsubd %ymm3, %ymm5, %ymm12
-        vpaddd %ymm3, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm3, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm3
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm3
+        vpaddd %ymm5, %ymm12, %ymm5
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm4, %ymm12
-        vpaddd %ymm4, %ymm11, %ymm4
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm4, %ymm4
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm4, %ymm11
+        vpaddd %ymm4, %ymm12, %ymm4
         vmovdqa 0x380(%rsi), %ymm1
         vmovdqa 0x820(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm8, %ymm13
         vmovshdup %ymm8, %ymm12   # ymm12 = ymm8[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm8, %ymm8
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm8, %ymm8    # ymm8 = ymm8[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm8, %ymm8 # ymm8 = ymm8[0],ymm12[1],ymm8[2],ymm12[3],ymm8[4],ymm12[5],ymm8[6],ymm12[7]
-        vpsubd %ymm8, %ymm9, %ymm12
-        vpaddd %ymm8, %ymm9, %ymm9
+        vpmulld %ymm2, %ymm8, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm8
-        vpsubd %ymm13, %ymm9, %ymm9
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm9, %ymm8
+        vpaddd %ymm12, %ymm9, %ymm9
         vmovdqa 0x400(%rsi), %ymm1
         vmovdqa 0x8a0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm6, %ymm13
         vmovshdup %ymm6, %ymm12   # ymm12 = ymm6[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm6, %ymm6
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm6, %ymm6    # ymm6 = ymm6[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm6, %ymm6 # ymm6 = ymm6[0],ymm12[1],ymm6[2],ymm12[3],ymm6[4],ymm12[5],ymm6[6],ymm12[7]
-        vpsubd %ymm6, %ymm7, %ymm12
-        vpaddd %ymm6, %ymm7, %ymm7
+        vpmulld %ymm2, %ymm6, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm6
-        vpsubd %ymm13, %ymm7, %ymm7
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm7, %ymm6
+        vpaddd %ymm7, %ymm12, %ymm7
         vmovdqa 0x480(%rsi), %ymm1
         vmovdqa 0x920(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm4, %ymm13
         vmovshdup %ymm4, %ymm12   # ymm12 = ymm4[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm4, %ymm4
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm4, %ymm4    # ymm4 = ymm4[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm4, %ymm4 # ymm4 = ymm4[0],ymm12[1],ymm4[2],ymm12[3],ymm4[4],ymm12[5],ymm4[6],ymm12[7]
-        vpsubd %ymm4, %ymm5, %ymm12
-        vpaddd %ymm4, %ymm5, %ymm5
+        vpmulld %ymm2, %ymm4, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm4
-        vpsubd %ymm13, %ymm5, %ymm5
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm5, %ymm4
+        vpaddd %ymm5, %ymm12, %ymm5
         vmovdqa 0x500(%rsi), %ymm1
         vmovdqa 0x9a0(%rsi), %ymm2
         vpsrlq $0x20, %ymm1, %ymm10
-        vmovshdup %ymm2, %ymm15   # ymm15 = ymm2[1,1,3,3,5,5,7,7]
         vpmuldq %ymm1, %ymm11, %ymm13
         vmovshdup %ymm11, %ymm12  # ymm12 = ymm11[1,1,3,3,5,5,7,7]
         vpmuldq %ymm10, %ymm12, %ymm14
-        vpmuldq %ymm2, %ymm11, %ymm11
-        vpmuldq %ymm15, %ymm12, %ymm12
-        vpmuldq %ymm0, %ymm13, %ymm13
-        vpmuldq %ymm0, %ymm14, %ymm14
-        vmovshdup %ymm11, %ymm11  # ymm11 = ymm11[1,1,3,3,5,5,7,7]
-        vpblendd $0xaa, %ymm12, %ymm11, %ymm11 # ymm11 = ymm11[0],ymm12[1],ymm11[2],ymm12[3],ymm11[4],ymm12[5],ymm11[6],ymm12[7]
-        vpsubd %ymm11, %ymm3, %ymm12
-        vpaddd %ymm3, %ymm11, %ymm3
+        vpmulld %ymm2, %ymm11, %ymm12
         vmovshdup %ymm13, %ymm13  # ymm13 = ymm13[1,1,3,3,5,5,7,7]
         vpblendd $0xaa, %ymm14, %ymm13, %ymm13 # ymm13 = ymm13[0],ymm14[1],ymm13[2],ymm14[3],ymm13[4],ymm14[5],ymm13[6],ymm14[7]
-        vpaddd %ymm13, %ymm12, %ymm11
-        vpsubd %ymm13, %ymm3, %ymm3
+        vpmulld %ymm0, %ymm13, %ymm13
+        vpsubd %ymm13, %ymm12, %ymm12
+        vpsubd %ymm12, %ymm3, %ymm11
+        vpaddd %ymm3, %ymm12, %ymm3
         vmovdqa %ymm9, 0x300(%rdi)
         vmovdqa %ymm8, 0x320(%rdi)
         vmovdqa %ymm7, 0x340(%rdi)

@@ -136,7 +136,7 @@ be the code under verification as part of the precondition. For example, the fol
         !i. i < 256
             ==> let zi = read(memory :> bytes32(word_add a (word(4 * i)))) s in
                 (ival zi == mldsa_forward_ntt (ival o x) i) (mod &8380417) /\
-                abs(ival zi) <= &42035261)
+                abs(ival zi) <= &75651075)
       (* Footprint: The program may modify (only) the ABI permitted registers
        * and flags, stack pointer, and the memory contents at the source pointer. *)
       (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,

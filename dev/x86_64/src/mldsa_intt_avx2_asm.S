@@ -7,6 +7,11 @@
 /* References
  * ==========
  *
+ * - [NeonNTT_Autoformalised]
+ *   Neon NTT - (Auto)formalised
+ *   Hanno Becker
+ *   https://eprint.iacr.org/2026/1223
+ *
  * - [REF_AVX2]
  *   CRYSTALS-Dilithium optimized AVX2 implementation
  *   Bai, Ducas, Kiltz, Lepoint, Lyubashevsky, Schwabe, Seiler, Stehlé
@@ -15,7 +20,10 @@
 
  /*
   * This file is derived from the public domain
-  * AVX2 Dilithium implementation @[REF_AVX2].
+  * AVX2 Dilithium implementation @[REF_AVX2]. Instead of
+  * Montgomery multiplication, all layers except the last use
+  * Barrett multiplication as described in
+  * @[NeonNTT_Autoformalised, Section 13.2].
   */
 
 /*yaml
@@ -74,7 +82,7 @@ vpblendd $0xAA,%ymm\r1,%ymm\r0,%ymm\r3
  *         |h'| < MONTMUL_BOUND
  *         (See the end of this file for the exact value of MONTMUL_BOUND)
  */
-.macro butterfly l, h, zl0=1, zl1=1, zh0=2, zh1=2
+.macro butterfly_montmul l, h, zl0=1, zl1=1, zh0=2, zh1=2
 vpsubd  %ymm\l,%ymm\h,%ymm12
 /*
  * VEX Encoding Optimization for Platform-Independent Code
@@ -120,6 +128,36 @@ vmovshdup %ymm12,%ymm12
 vpblendd $0xAA,%ymm\h,%ymm12,%ymm\h
 .endm
 
+/*
+ * Compute l' = l + h, h' = barmul(h - l, z)
+ *
+ * Bounds: |l'| <= |l| + |h|
+ *         |h'| < q + 2^31 * q / 2^33 = 1.25q
+ *         (See dev/x86_64/src/mldsa_ntt_avx2_asm.S for the definition of barmul,
+ *         its bound, and the arguments zt0, zt1 and z)
+ */
+.macro butterfly l, h, zt0=1, zt1=1, z=2
+vpsubd  %ymm\l,%ymm\h,%ymm12
+/* See butterfly_montmul for the choice of the operand order */
+.if (\l < 8) && (\h >= 8)
+vpaddd  %ymm\l,%ymm\h,%ymm\l
+.else
+vpaddd  %ymm\h,%ymm\l,%ymm\l
+.endif
+
+vpmuldq  %ymm\zt0,%ymm12,%ymm13
+vmovshdup %ymm12,%ymm\h
+vpmuldq  %ymm\zt1,%ymm\h,%ymm14
+
+vpmulld  %ymm\z,%ymm12,%ymm12 /* mullo(h - l, z) */
+
+vmovshdup %ymm13,%ymm13
+vpblendd $0xAA,%ymm14,%ymm13,%ymm13 /* mulhi(h - l, zt) */
+
+vpmulld  %ymm0,%ymm13,%ymm13
+vpsubd  %ymm13,%ymm12,%ymm\h
+.endm
+
 .macro levels0t5 off
 vmovdqa  256*\off+  0(%rdi),%ymm4
 vmovdqa  256*\off+ 32(%rdi),%ymm5
@@ -133,33 +171,33 @@ vmovdqa   256*\off+224(%rdi),%ymm11
 /* Bounds: |ymm{i}| < q for i in 4...11 */
 
 /* level 0 */
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+296-8*\off-8)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+296-8*\off-8)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+296-8*\off-8)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 4, 5, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 4, 5, 1, 3
 
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+296-8*\off-40)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+296-8*\off-40)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+296-8*\off-40)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 6, 7, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 6, 7, 1, 3
 
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+296-8*\off-72)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+296-8*\off-72)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+296-8*\off-72)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 8, 9, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 8, 9, 1, 3
 
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+296-8*\off-104)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+296-8*\off-104)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+296-8*\off-104)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 10, 11, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 10, 11, 1, 3
 
 /*
- * Bounds: |ymm{i}| < 2q            for i in 4, 6, 8, 10
- *                  < MONTMUL_BOUND for i in 5, 7, 9, 11
+ * Bounds: |ymm{i}| < 2q    for i in 4, 6, 8, 10
+ *                  < 1.25q for i in 5, 7, 9, 11
  *
  * Note that since 2^31 / q > 256, the sum of all 256 coefficients does not
  * overflow. This allows us to greatly simplify the range analysis by relaxing
@@ -174,31 +212,31 @@ butterfly 10, 11, 1, 3, 2, 15
  */
 
 /* level 1 */
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+168-8*\off-8)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+168-8*\off-8)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+168-8*\off-8)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 4, 6, 1, 3, 2, 15
-butterfly 5, 7, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 4, 6, 1, 3
+butterfly 5, 7, 1, 3
 
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+168-8*\off-40)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+168-8*\off-40)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+168-8*\off-40)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 8, 10, 1, 3, 2, 15
-butterfly 9, 11, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 8, 10, 1, 3
+butterfly 9, 11, 1, 3
 
 /* Bounds: |ymm{i}| < 4q */
 
 /* level 2 */
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+104-8*\off-8)*4(%rsi),%ymm3
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+104-8*\off-8)*4(%rsi),%ymm3
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+104-8*\off-8)*4(%rsi),%ymm15
 vmovshdup %ymm3,%ymm1
-vmovshdup %ymm15,%ymm2
-butterfly 4, 8, 1, 3, 2, 15
-butterfly 5, 9, 1, 3, 2, 15
-butterfly 6, 10, 1, 3, 2, 15
-butterfly 7, 11, 1, 3, 2, 15
+vpshufd $0xB1,%ymm15,%ymm2
+butterfly 4, 8, 1, 3
+butterfly 5, 9, 1, 3
+butterfly 6, 10, 1, 3
+butterfly 7, 11, 1, 3
 
 /* Bounds: |ymm{i}| < 8q */
 
@@ -208,7 +246,7 @@ shuffle2 6, 7, 4, 7
 shuffle2 8, 9, 6, 9
 shuffle2 10, 11, 8, 11
 
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+72-8*\off-8)*4(%rsi),%ymm1
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+72-8*\off-8)*4(%rsi),%ymm1
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+72-8*\off-8)*4(%rsi),%ymm2
 butterfly 3, 5
 butterfly 4, 7
@@ -223,7 +261,7 @@ shuffle4 6, 8, 3, 8
 shuffle4 5, 7, 6, 7
 shuffle4 9, 11, 5, 11
 
-vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+40-8*\off-8)*4(%rsi),%ymm1
+vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+40-8*\off-8)*4(%rsi),%ymm1
 vpermq  $0x1B,(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+40-8*\off-8)*4(%rsi),%ymm2
 butterfly 10, 4
 butterfly 3, 8
@@ -238,7 +276,7 @@ shuffle8 6, 5, 10, 5
 shuffle8 4, 8, 6, 8
 shuffle8 7, 11, 4, 11
 
-vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+7-\off)*4(%rsi),%ymm1
+vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+7-\off)*4(%rsi),%ymm1
 vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+7-\off)*4(%rsi),%ymm2
 butterfly 9, 3
 butterfly 10, 5
@@ -268,26 +306,31 @@ vmovdqa  768+32*\off(%rdi),%ymm10
 vmovdqa  896+32*\off(%rdi),%ymm11
 
 /* level 6 */
-vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+3)*4(%rsi),%ymm1
+vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+3)*4(%rsi),%ymm1
 vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+3)*4(%rsi),%ymm2
 butterfly 4, 6
 butterfly 5, 7
 
-vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+2)*4(%rsi),%ymm1
+vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+2)*4(%rsi),%ymm1
 vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+2)*4(%rsi),%ymm2
 butterfly 8, 10
 butterfly 9, 11
 
 /* Bounds: |ymm{i}| < 128q */
 
-/* level 7 */
-vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+0)*4(%rsi),%ymm1
+/*
+ * level 7
+ *
+ * This level and the scaling below use Montgomery multiplication, because its
+ * bound MONTMUL_BOUND < q is smaller than the bound 1.25q for barmul.
+ */
+vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+0)*4(%rsi),%ymm1
 vpbroadcastd (MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+0)*4(%rsi),%ymm2
 
-butterfly 4, 8
-butterfly 5, 9
-butterfly 6, 10
-butterfly 7, 11
+butterfly_montmul 4, 8
+butterfly_montmul 5, 9
+butterfly_montmul 6, 10
+butterfly_montmul 7, 11
 
 /*
  * Bounds: |ymm{i}| < 256q          for i in 4...7

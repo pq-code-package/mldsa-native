@@ -319,6 +319,14 @@ let mldsa_montmul = define
       (word 8380417:int64))
     (32,32))`;;
 
+let mldsa_barmul = define
+ `mldsa_barmul (a:int32,b:int64) (x:int32) =
+  word_sub
+  (word_mul x a)
+  (word_mul
+    (word_subword (word_mul (word_sx (x:int32)) b:int64) (32,32):int32)
+    (word 8380417))`;;
+
 let WORD_ADD_MLDSA_MONTMUL = prove
  (`word_add y (mldsa_montmul (a,b) x) =
    word_sub (word_add
@@ -997,6 +1005,59 @@ let CONGBOUND_MLDSA_MONTMUL = prove
     MATCH_MP lemma o CONJUNCT2) THEN
   INT_ARITH_TAC);;
 
+let CONGBOUND_MLDSA_BARMUL = prove
+ (`!x x' lx ux.
+       ((ival x == x') (mod &8380417) /\ lx <= ival x /\ ival x <= ux)
+       ==> !a b. --(&2147483648) <= ival b /\
+                 ival b <= &2147483647 /\
+                 (max (abs lx) (abs ux) *
+                  abs(&4294967296 * ival a - &8380417 * ival b) +
+                  &35993616933462015) div &4294967296 <= &2147483647
+                 ==> (ival(mldsa_barmul (a,b) x) == x' * ival a)
+                     (mod &8380417) /\
+                     --((max (abs lx) (abs ux) *
+                         abs(&4294967296 * ival a - &8380417 * ival b) +
+                         &35993616933462015) div &4294967296)
+                     <= ival(mldsa_barmul (a,b) x) /\
+                     ival(mldsa_barmul (a,b) x) <=
+                     (max (abs lx) (abs ux) *
+                      abs(&4294967296 * ival a - &8380417 * ival b) +
+                      &35993616933462015) div &4294967296`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  SUBGOAL_THEN
+   `ival(word_mul (word_sx(x:int32)) b:int64) = ival x * ival(b:int64)`
+  ASSUME_TAC THENL
+   [REWRITE_TAC[WORD_RULE `word_mul x y:int64 = iword(ival x * ival y)`] THEN
+    SIMP_TAC[IVAL_WORD_SX; DIMINDEX_32; DIMINDEX_64; ARITH] THEN
+    MATCH_MP_TAC IVAL_IWORD THEN REWRITE_TAC[DIMINDEX_64; ARITH] THEN
+    ASM BOUNDER_TAC[];
+    ALL_TAC] THEN
+  REWRITE_TAC[mldsa_barmul; WORD_RULE
+   `word_sub (word_mul x a) (word_mul t (word 8380417)):int32 =
+    iword(ival x * ival a - &8380417 * ival t)`] THEN
+  ASM_REWRITE_TAC[IVAL_WORD_SUBWORD_DIV_32] THEN CONV_TAC INT_REDUCE_CONV THEN
+  MATCH_MP_TAC(MESON[]
+   `(y == k) (mod n) /\
+    (l <= y /\ y <= u ==> ival(iword y:int32) = y) /\
+    (l <= y /\ y <= u)
+    ==> (ival(iword y:int32) == k) (mod n) /\
+        l <= ival(iword y:int32) /\ ival(iword y:int32) <= u`) THEN
+  ASM_SIMP_TAC[INTEGER_RULE
+   `(x:int == x') (mod q) ==> (x * a - q * t == x' * a) (mod q)`] THEN
+  CONJ_TAC THENL
+   [REPEAT STRIP_TAC THEN MATCH_MP_TAC IVAL_IWORD THEN
+    REWRITE_TAC[DIMINDEX_32; ARITH] THEN ASM_INT_ARITH_TAC;
+    ALL_TAC] THEN
+  MATCH_MP_TAC(INT_ARITH
+   `abs(x * (&4294967296 * a - &8380417 * b)) <= m
+    ==> --((m + &35993616933462015) div &4294967296)
+        <= x * a - &8380417 * (x * b) div &4294967296 /\
+        x * a - &8380417 * (x * b) div &4294967296
+        <= (m + &35993616933462015) div &4294967296`) THEN
+  REWRITE_TAC[INT_ABS_MUL] THEN
+  ASM_SIMP_TAC[INT_LE_RMUL; INT_ABS_POS; INT_ARITH
+   `l:int <= x /\ x <= u ==> abs x <= max (abs l) (abs u)`]);;
+
 (* ------------------------------------------------------------------------- *)
 (* Abbreviate the Barrett multiplication pattern in the ARM code.            *)
 (* ------------------------------------------------------------------------- *)
@@ -1102,6 +1163,11 @@ let rec ASM_CONGBOUND_RULE lfn tm =
         let atm,btm = dest_pair ab and th0 = ASM_CONGBOUND_RULE lfn t in
         let th0' = WEAKEN_INTCONG_RULE (num 8380417) th0 in
         let th1 = SPECL [atm;btm] (MATCH_MP CONGBOUND_MLDSA_MONTMUL th0') in
+        CONCL_BOUNDS_RULE(SIDE_ELIM_RULE th1)
+    | Comb(Comb(Const("mldsa_barmul",_),ab),t) ->
+        let atm,btm = dest_pair ab and th0 = ASM_CONGBOUND_RULE lfn t in
+        let th0' = WEAKEN_INTCONG_RULE (num 8380417) th0 in
+        let th1 = SPECL [atm;btm] (MATCH_MP CONGBOUND_MLDSA_BARMUL th0') in
         CONCL_BOUNDS_RULE(SIDE_ELIM_RULE th1)
     | Comb(Comb(Const("arm_mldsa_barmul",_),kb),t) ->
         let ktm,btm = dest_pair kb and th0 = ASM_CONGBOUND_RULE lfn t in
