@@ -279,3 +279,33 @@ rej_uniform_eta4_avx2_asm:
   sha256:
     mldsa_rej_uniform_eta4_mc: 6ff057e70fc95db6b2a1f699f26abfe518b71b241f13b1f27b760343a26cf844
     mldsa_rej_uniform_eta4_tmc: 6e7a0807747d08d7c084f7c33f2fc69be197adda8f5e12d2603deaf5d188920b
+small_basemul_avx2_asm:
+  arch: x86_64
+  function: mldsa_small_basemul_avx2_asm
+  sha256:
+    mldsa_small_basemul_mc: e4a3b63f10dd7a0c84d918480bc19af89f7bf80e9101320607ec1c28f744a9ba
+    mldsa_small_basemul_tmc: b0953b2adcd61e02a792311cd41d12eaa28cecd85830e9ea0d53ca1613fb665e
+small_invntt_avx2_asm:
+  arch: x86_64
+  function: mldsa_small_intt_avx2_asm
+  sha256:
+    mldsa_small_intt_mc: 08d2b63f80e578bb7adddab40f98db07cc1787614395d47f2ba244094b4ff12d
+    mldsa_small_intt_tmc: d29e5c29ee177a94f2a18c056fb31ecf37cfbfd8f960fb3372136ff142ce8da3
+small_narrow_avx2_asm:
+  arch: x86_64
+  function: mldsa_small_narrow_avx2_asm
+  sha256:
+    mldsa_small_narrow_mc: a920fa60a852617e9ac9419e1b013a8c640e46757577ad11f746c5770338acfb
+    mldsa_small_narrow_tmc: 6b0cce614a2a7f3a4696870e6d3c33b2901e6b63ae9ed1a224f6e3790484b9ea
+small_ntt_avx2_asm:
+  arch: x86_64
+  function: mldsa_small_ntt_avx2_asm
+  sha256:
+    mldsa_small_ntt_mc: cb79db7eb86c36610ad749c6b5b8946acf32a476def240846c52662b2ff063d9
+    mldsa_small_ntt_tmc: 9227f435a186d37840362b8ea9c09ccaf085e3139e88faab8a2e81dbf97122f4
+small_widen_avx2_asm:
+  arch: x86_64
+  function: mldsa_small_widen_avx2_asm
+  sha256:
+    mldsa_small_widen_mc: 259135cdffd6dedd6a259c0208c7ed152fdcc0dc0025afb0d36806756c20ac92
+    mldsa_small_widen_tmc: 992ca9e3010e208c2ba177f1580a0d9f8b1e198b166c91820a32905bccae2a03

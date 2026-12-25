@@ -73,6 +73,9 @@ static int bench(void)
   /* ntt */
   BENCH("poly_ntt", mld_poly_ntt((mld_poly *)data0))
   BENCH("poly_invntt_tomont", mld_poly_invntt_tomont((mld_poly *)data0))
+  BENCH("poly_small_ntt", mld_poly_small_ntt((mld_poly *)data0))
+  BENCH("poly_small_mul",
+        mld_poly_small_mul((mld_poly *)data0, &polyvecl_a.vec[0]))
 
   /* pointwise */
 #if !defined(MLD_CONFIG_REDUCE_RAM)

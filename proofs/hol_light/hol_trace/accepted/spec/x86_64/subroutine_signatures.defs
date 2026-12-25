@@ -6,4 +6,4 @@
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 # pin: hol_light https://github.com/jrh13/hol-light/commit/72f2059e632021b940636156925a7500a3f253fd
 # pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/67f472f3217d5b734e1e7a05d4cbc1477e7eec38
-# source: proofs/hol_light/x86_64/proofs/subroutine_signatures.ml c542a9b1f04585dce5bf04f968a77b1c9c182f7dd5075e28a522f6fc1e6eaede
+# source: proofs/hol_light/x86_64/proofs/subroutine_signatures.ml 17b7325df46d2b3dafca2a937c3d424519c26d4e8bd86696417c9a54b9e5d91d

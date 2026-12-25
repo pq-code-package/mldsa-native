@@ -36,6 +36,20 @@ source code and documentation.
 * Referenced from:
   - [README.md](README.md)
 
+### `AVX2_NTT`
+
+* Faster AVX2 optimized NTT multiplication for Ring-LWE lattice cryptography.
+* Author(s):
+  - Gregor Seiler
+* URL: https://eprint.iacr.org/2018/039
+* Referenced from:
+  - [dev/x86_64/src/mldsa_small_intt_avx2_asm.S](dev/x86_64/src/mldsa_small_intt_avx2_asm.S)
+  - [dev/x86_64/src/mldsa_small_ntt_avx2_asm.S](dev/x86_64/src/mldsa_small_ntt_avx2_asm.S)
+  - [mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S)
+  - [mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S)
+
 ### `ArmARMv8M`
 
 * Armv8-M Architecture Reference Manual (DDI 0553)
@@ -254,6 +268,28 @@ source code and documentation.
 * URL: https://eprint.iacr.org/2017/916
 * Referenced from:
   - [mldsa/src/sign.c](mldsa/src/sign.c)
+
+### `KYBER_AVX2`
+
+* CRYSTALS-Kyber optimized AVX2 implementation
+* Author(s):
+  - Joppe Bos
+  - Léo Ducas
+  - Eike Kiltz
+  - Tancrède Lepoint
+  - Vadim Lyubashevsky
+  - John Schanck
+  - Peter Schwabe
+  - Gregor Seiler
+  - Damien Stehlé
+* URL: https://github.com/pq-crystals/kyber/tree/main/avx2
+* Referenced from:
+  - [dev/x86_64/src/mldsa_small_intt_avx2_asm.S](dev/x86_64/src/mldsa_small_intt_avx2_asm.S)
+  - [dev/x86_64/src/mldsa_small_ntt_avx2_asm.S](dev/x86_64/src/mldsa_small_ntt_avx2_asm.S)
+  - [mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_intt_avx2_asm.S)
+  - [mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S](mldsa/src/native/x86_64/src/mldsa_small_ntt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S)
+  - [proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S](proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S)
 
 ### `KyberSlash`
 

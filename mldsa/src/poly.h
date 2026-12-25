@@ -215,6 +215,56 @@ __contract__(
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
+#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)
+/* Absolute exclusive upper bound for the input of mld_poly_small_ntt(). This
+ * covers the challenge and the output of mld_polyeta_unpack(). */
+#define MLD_POLY_SMALL_BOUND 12
+
+#define mld_poly_small_ntt MLD_NAMESPACE(poly_small_ntt)
+/**
+ * In-place transform of a small polynomial for mld_poly_small_mul().
+ *
+ * By default, this is the NTT modulo MLDSA_Q. Native implementations may use
+ * another transform, see mld_poly_small_ntt_native(). The output must
+ * therefore only be used with mld_poly_small_mul().
+ *
+ * @param[in,out] a Pointer to input/output polynomial.
+ */
+MLD_INTERNAL_API
+void mld_poly_small_ntt(mld_poly *a)
+__contract__(
+  requires(memory_no_alias(a, sizeof(mld_poly)))
+  requires(array_abs_bound(a->coeffs, 0, MLDSA_N, MLD_POLY_SMALL_BOUND))
+  assigns(memory_slice(a, sizeof(mld_poly)))
+  ensures(array_abs_bound(a->coeffs, 0, MLDSA_N, MLD_NTT_BOUND))
+);
+
+#define mld_poly_small_mul MLD_NAMESPACE(poly_small_mul)
+/**
+ * Multiply two polynomials transformed by mld_poly_small_ntt(), one of them the
+ * challenge, and transform the product back to normal domain. Destructive in
+ * the first argument.
+ *
+ * @spec{Implements NTT^{-1}(MultiplyNTT(NTT(a), NTT(b))), see @[FIPS204,
+ * Algorithm 7, lines 18 and 19].}
+ *
+ * @param[in,out] a Pointer to first input/output polynomial. On entry, holds
+ *                  the first transformed multiplicand; on exit, holds the
+ *                  product, not reduced to canonical representatives.
+ * @param[in]     b Pointer to second transformed multiplicand.
+ */
+MLD_INTERNAL_API
+void mld_poly_small_mul(mld_poly *a, const mld_poly *b)
+__contract__(
+  requires(memory_no_alias(a, sizeof(mld_poly)))
+  requires(memory_no_alias(b, sizeof(mld_poly)))
+  requires(array_abs_bound(a->coeffs, 0, MLDSA_N, MLD_NTT_BOUND))
+  requires(array_abs_bound(b->coeffs, 0, MLDSA_N, MLD_NTT_BOUND))
+  assigns(memory_slice(a, sizeof(mld_poly)))
+  ensures(array_abs_bound(a->coeffs, 0, MLDSA_N, MLD_INTT_BOUND))
+);
+#endif /* !MLD_CONFIG_NO_SIGN_API || MLD_UNIT_TEST */
+
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API)
 #define mld_poly_power2round MLD_NAMESPACE(poly_power2round)
 /**

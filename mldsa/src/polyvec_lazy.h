@@ -88,16 +88,16 @@
 #define mld_yvec_get_poly_lazy MLD_ADD_PARAM_SET(mld_yvec_get_poly_lazy)
 /* End of parameter set namespacing */
 
-/** Eager s1hat: precomputed s1 vector in NTT domain. */
+/** Eager s1hat: precomputed s1 vector, transformed by mld_poly_small_ntt(). */
 typedef struct
 {
-  mld_polyvecl vec; /**< s1 vector in NTT domain. */
+  mld_polyvecl vec; /**< Transformed s1 vector. */
 } mld_sk_s1hat_eager;
 
-/** Eager s2hat: precomputed s2 vector in NTT domain. */
+/** Eager s2hat: precomputed s2 vector, transformed by mld_poly_small_ntt(). */
 typedef struct
 {
-  mld_polyveck vec; /**< s2 vector in NTT domain. */
+  mld_polyveck vec; /**< Transformed s2 vector. */
 } mld_sk_s2hat_eager;
 
 /** Eager t0hat: precomputed t0 vector in NTT domain. */
@@ -106,13 +106,15 @@ typedef struct
   mld_polyveck vec; /**< t0 vector in NTT domain. */
 } mld_sk_t0hat_eager;
 
-/** Lazy s1hat: borrow packed s1, unpack and convert to NTT domain on demand. */
+/** Lazy s1hat: borrow packed s1, unpack and apply mld_poly_small_ntt() on
+ * demand. */
 typedef struct
 {
   const uint8_t *packed; /**< Pointer to packed s1 in the secret key. */
 } mld_sk_s1hat_lazy;
 
-/** Lazy s2hat: borrow packed s2, unpack and convert to NTT domain on demand. */
+/** Lazy s2hat: borrow packed s2, unpack and apply mld_poly_small_ntt() on
+ * demand. */
 typedef struct
 {
   const uint8_t *packed; /**< Pointer to packed s2 in the secret key. */
@@ -146,7 +148,8 @@ typedef mld_poly mld_yvec_scratch_lazy;
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API) || !defined(MLD_CONFIG_NO_SIGN_API)
 /* s1vec */
 
-#if !defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
+#if (!defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)) && \
+    (!defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST))
 static MLD_INLINE void mld_unpack_sk_s1hat_eager(
     mld_sk_s1hat_eager *s1,
     const uint8_t packed_s1[MLDSA_L * MLDSA_POLYETA_PACKEDBYTES])
@@ -158,8 +161,21 @@ __contract__(
     array_abs_bound(s1->vec.vec[k1].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
 )
 {
+  unsigned int i;
   mld_polyvecl_unpack_eta(&s1->vec, packed_s1);
-  mld_polyvecl_ntt(&s1->vec);
+  for (i = 0; i < MLDSA_L; i++)
+  __loop__(
+    assigns(i, memory_slice(s1, sizeof(mld_sk_s1hat_eager)))
+    invariant(i <= MLDSA_L)
+    invariant(forall(k0, i, MLDSA_L,
+      array_abs_bound(s1->vec.vec[k0].coeffs, 0, MLDSA_N, MLD_POLY_SMALL_BOUND)))
+    invariant(forall(k1, 0, i, MLDSA_L,
+      array_abs_bound(s1->vec.vec[k1].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
+    decreases(MLDSA_L - i)
+  )
+  {
+    mld_poly_small_ntt(&s1->vec.vec[i]);
+  }
 }
 
 #if !defined(MLD_CONFIG_NO_SIGN_API)
@@ -175,7 +191,8 @@ __contract__(
   ensures(array_abs_bound(buf->coeffs, 0, MLDSA_N, MLD_NTT_BOUND))
 ) { *buf = s1->vec.vec[i]; }
 #endif /* !MLD_CONFIG_NO_SIGN_API */
-#endif /* !MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
+#endif /* (!MLD_CONFIG_NO_SIGN_API || MLD_UNIT_TEST) && \
+          (!MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST) */
 #if defined(MLD_CONFIG_REDUCE_RAM) || defined(MLD_UNIT_TEST)
 static MLD_INLINE void mld_unpack_sk_s1hat_lazy(
     mld_sk_s1hat_lazy *s1,
@@ -200,7 +217,7 @@ __contract__(
 )
 {
   mld_polyeta_unpack(buf, s1->packed + i * MLDSA_POLYETA_PACKEDBYTES);
-  mld_poly_ntt(buf);
+  mld_poly_small_ntt(buf);
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API */
 #endif /* MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
@@ -220,8 +237,21 @@ __contract__(
     array_abs_bound(s2->vec.vec[k1].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
 )
 {
+  unsigned int i;
   mld_polyveck_unpack_eta(&s2->vec, packed_s2);
-  mld_polyveck_ntt(&s2->vec);
+  for (i = 0; i < MLDSA_K; i++)
+  __loop__(
+    assigns(i, memory_slice(s2, sizeof(mld_sk_s2hat_eager)))
+    invariant(i <= MLDSA_K)
+    invariant(forall(k0, i, MLDSA_K,
+      array_abs_bound(s2->vec.vec[k0].coeffs, 0, MLDSA_N, MLD_POLY_SMALL_BOUND)))
+    invariant(forall(k1, 0, i, MLDSA_K,
+      array_abs_bound(s2->vec.vec[k1].coeffs, 0, MLDSA_N, MLD_NTT_BOUND)))
+    decreases(MLDSA_K - i)
+  )
+  {
+    mld_poly_small_ntt(&s2->vec.vec[i]);
+  }
 }
 
 #if !defined(MLD_CONFIG_NO_SIGN_API)
@@ -263,7 +293,7 @@ __contract__(
 )
 {
   mld_polyeta_unpack(buf, s2->packed + i * MLDSA_POLYETA_PACKEDBYTES);
-  mld_poly_ntt(buf);
+  mld_poly_small_ntt(buf);
 }
 #endif /* !MLD_CONFIG_NO_SIGN_API */
 #endif /* MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */

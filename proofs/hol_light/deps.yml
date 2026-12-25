@@ -578,3 +578,66 @@ x86_64/mldsa_rej_uniform_eta4_avx2_asm:
   - common/misc.ml
   - x86/proofs/base.ml
   - x86/proofs/consttime.ml
+x86_64/mldsa_small_basemul_avx2_asm:
+  files:
+  - proofs/hol_light/common/mldsa_specs.ml
+  - proofs/hol_light/x86_64/mldsa/mldsa_small_basemul_avx2_asm.S
+  - proofs/hol_light/x86_64/proofs/mldsa_small_basemul_avx2_asm.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_ntt_specs.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_zetas.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_utils.ml
+  - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
+  s2n_bignum:
+  - common/misc.ml
+  - x86/proofs/base.ml
+  - x86/proofs/consttime.ml
+x86_64/mldsa_small_intt_avx2_asm:
+  files:
+  - proofs/hol_light/common/mldsa_specs.ml
+  - proofs/hol_light/x86_64/mldsa/mldsa_small_intt_avx2_asm.S
+  - proofs/hol_light/x86_64/proofs/mldsa_small_intt_avx2_asm.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_ntt_specs.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_zetas.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_utils.ml
+  - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
+  s2n_bignum:
+  - common/misc.ml
+  - x86/proofs/base.ml
+  - x86/proofs/consttime.ml
+x86_64/mldsa_small_narrow_avx2_asm:
+  files:
+  - proofs/hol_light/common/mldsa_specs.ml
+  - proofs/hol_light/x86_64/mldsa/mldsa_small_narrow_avx2_asm.S
+  - proofs/hol_light/x86_64/proofs/mldsa_small_narrow_avx2_asm.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_ntt_specs.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_utils.ml
+  - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
+  s2n_bignum:
+  - common/misc.ml
+  - x86/proofs/base.ml
+  - x86/proofs/consttime.ml
+x86_64/mldsa_small_ntt_avx2_asm:
+  files:
+  - proofs/hol_light/common/mldsa_specs.ml
+  - proofs/hol_light/x86_64/mldsa/mldsa_small_ntt_avx2_asm.S
+  - proofs/hol_light/x86_64/proofs/mldsa_small_ntt_avx2_asm.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_ntt_specs.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_zetas.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_utils.ml
+  - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
+  s2n_bignum:
+  - common/misc.ml
+  - x86/proofs/base.ml
+  - x86/proofs/consttime.ml
+x86_64/mldsa_small_widen_avx2_asm:
+  files:
+  - proofs/hol_light/common/mldsa_specs.ml
+  - proofs/hol_light/x86_64/mldsa/mldsa_small_widen_avx2_asm.S
+  - proofs/hol_light/x86_64/proofs/mldsa_small_ntt_specs.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_small_widen_avx2_asm.ml
+  - proofs/hol_light/x86_64/proofs/mldsa_utils.ml
+  - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
+  s2n_bignum:
+  - common/misc.ml
+  - x86/proofs/base.ml
+  - x86/proofs/consttime.ml

@@ -22,7 +22,7 @@ PROJECT_SOURCES += $(SRCDIR)/mldsa/src/polyvec_lazy.c
 CHECK_FUNCTION_CONTRACTS=mld_sk_s2hat_get_poly
 ifdef MLD_CONFIG_REDUCE_RAM
 USE_FUNCTION_CONTRACTS=mld_polyeta_unpack
-USE_FUNCTION_CONTRACTS+=mld_poly_ntt
+USE_FUNCTION_CONTRACTS+=mld_poly_small_ntt
 else
 USE_FUNCTION_CONTRACTS=
 endif

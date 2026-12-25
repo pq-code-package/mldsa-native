@@ -1,0 +1,56 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mldsa_small_widen_avx2_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mldsa_small_widen_mc: 1133 bytes
+# sha256 259135cdffd6dedd6a259c0208c7ed152fdcc0dc0025afb0d36806756c20ac92
+definition mldsa_small_widen_mc
+  |- mldsa_small_widen_mc
+     = #x[f3 0f 1e fa b8 01 0d 01 0d c5 f9 6e c0 c4 e2 7d 58 c0 b8 bf 4e bf 4e c5 f9 6e c8 c4 e2 7d
+          58 c9 b8 20 00 20 00 c5 f9 6e d0 c4 e2 7d 58 d2 48 b8 00 01 08 09 02 03 0a 0b c4 e1 f9 6e
+          d8 48 b8 04 05 0c 0d 06 07 0e 0f c4 e3 e1 22 d8 01 c4 e3 65 38 db 01 c5 fd 6f a7 e0 01 00
+          00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5
+          d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af c0 03 00 00 c5 fd 7f a7 e0 03 00 00
+          c5 fd 6f a7 c0 01 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4
+          d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af 80 03 00 00 c5
+          fd 7f a7 a0 03 00 00 c5 fd 6f a7 a0 01 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd
+          f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd
+          7f af 40 03 00 00 c5 fd 7f a7 60 03 00 00 c5 fd 6f a7 80 01 00 00 c5 dd e5 e9 c4 e2 55 0b
+          ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10
+          c5 dd 72 e4 10 c5 fd 7f af 00 03 00 00 c5 fd 7f a7 20 03 00 00 c5 fd 6f a7 60 01 00 00 c5
+          dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72
+          f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af c0 02 00 00 c5 fd 7f a7 e0 02 00 00 c5 fd
+          6f a7 40 01 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4
+          e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af 80 02 00 00 c5 fd 7f
+          a7 a0 02 00 00 c5 fd 6f a7 20 01 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5
+          c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af
+          40 02 00 00 c5 fd 7f a7 60 02 00 00 c5 fd 6f a7 00 01 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5
+          d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd
+          72 e4 10 c5 fd 7f af 00 02 00 00 c5 fd 7f a7 20 02 00 00 c5 fd 6f a7 e0 00 00 00 c5 dd e5
+          e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10
+          c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af c0 01 00 00 c5 fd 7f a7 e0 01 00 00 c5 fd 6f a7
+          c0 00 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d
+          00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af 80 01 00 00 c5 fd 7f a7 a0
+          01 00 00 c5 fd 6f a7 a0 00 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3
+          fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af 40 01
+          00 00 c5 fd 7f a7 60 01 00 00 c5 fd 6f a7 80 00 00 00 c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5
+          e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4
+          10 c5 fd 7f af 00 01 00 00 c5 fd 7f a7 20 01 00 00 c5 fd 6f 67 60 c5 dd e5 e9 c4 e2 55 0b
+          ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5 d5 72 e5 10
+          c5 dd 72 e4 10 c5 fd 7f af c0 00 00 00 c5 fd 7f a7 e0 00 00 00 c5 fd 6f 67 40 c5 dd e5 e9
+          c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10 c5
+          d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f af 80 00 00 00 c5 fd 7f a7 a0 00 00 00 c5 fd 6f 67 20
+          c5 dd e5 e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5
+          72 f4 10 c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f 6f 40 c5 fd 7f 67 60 c5 fd 6f 27 c5 dd e5
+          e9 c4 e2 55 0b ea c5 d5 d5 e8 c5 dd f9 e5 c4 e3 fd 00 e4 d8 c4 e2 5d 00 e3 c5 d5 72 f4 10
+          c5 d5 72 e5 10 c5 dd 72 e4 10 c5 fd 7f 2f c5 fd 7f 67 20 c5 f8 77 c3]
+
+definition mldsa_small_widen_tmc
+  |- mldsa_small_widen_tmc = TRIM_LIST (4, 0) mldsa_small_widen_mc

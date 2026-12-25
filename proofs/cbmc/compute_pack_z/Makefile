@@ -20,8 +20,7 @@ PROOF_SOURCES += $(PROOFDIR)/$(HARNESS_FILE).c
 PROJECT_SOURCES += $(SRCDIR)/mldsa/src/sign.c
 
 CHECK_FUNCTION_CONTRACTS=mld_compute_pack_z
-USE_FUNCTION_CONTRACTS=mld_poly_pointwise_montgomery
-USE_FUNCTION_CONTRACTS+=mld_poly_invntt_tomont
+USE_FUNCTION_CONTRACTS=mld_poly_small_mul
 USE_FUNCTION_CONTRACTS+=mld_poly_add
 USE_FUNCTION_CONTRACTS+=mld_poly_reduce
 USE_FUNCTION_CONTRACTS+=mld_poly_chknorm

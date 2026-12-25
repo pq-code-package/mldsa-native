@@ -37,6 +37,26 @@ print_string "=== bytecode start: x86_64/mldsa/mldsa_pointwise_acc_l7_avx2_asm.o
 print_literal_from_elf "x86_64/mldsa/mldsa_pointwise_acc_l7_avx2_asm.o";;
 print_string "==== bytecode end =====================================\n\n";;
 
+print_string "=== bytecode start: x86_64/mldsa/mldsa_small_ntt_avx2_asm.o ================\n";;
+print_literal_from_elf "x86_64/mldsa/mldsa_small_ntt_avx2_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
+print_string "=== bytecode start: x86_64/mldsa/mldsa_small_intt_avx2_asm.o ================\n";;
+print_literal_from_elf "x86_64/mldsa/mldsa_small_intt_avx2_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
+print_string "=== bytecode start: x86_64/mldsa/mldsa_small_narrow_avx2_asm.o ================\n";;
+print_literal_from_elf "x86_64/mldsa/mldsa_small_narrow_avx2_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
+print_string "=== bytecode start: x86_64/mldsa/mldsa_small_widen_avx2_asm.o ================\n";;
+print_literal_from_elf "x86_64/mldsa/mldsa_small_widen_avx2_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
+print_string "=== bytecode start: x86_64/mldsa/mldsa_small_basemul_avx2_asm.o ================\n";;
+print_literal_from_elf "x86_64/mldsa/mldsa_small_basemul_avx2_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
 print_string "=== bytecode start: x86_64/mldsa/keccak_f1600_x4_avx2_asm.o ================\n";;
 print_literal_from_elf "x86_64/mldsa/keccak_f1600_x4_avx2_asm.o";;
 print_string "==== bytecode end =====================================\n\n";;

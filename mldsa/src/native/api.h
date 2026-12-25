@@ -507,6 +507,76 @@ __contract__(
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
+#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)
+#if defined(MLD_USE_NATIVE_POLY_SMALL_MUL)
+/*
+ * Products of small polynomials, used for c * s1 and c * s2 in signing.
+ *
+ * The challenge c has at most 60 nonzero coefficients, all 1 or -1, and the
+ * coefficients of the other factor are at most 11 in absolute value. The
+ * coefficients of their product in Z[X]/(X^256 + 1) are therefore at most
+ * 60 * 11 = 660 in absolute value. This allows a backend to work modulo any
+ * integer larger than 2 * 660 instead of MLDSA_Q, for example with a 16-bit
+ * NTT, and to return the representatives of smallest absolute value.
+ *
+ * The output of mld_poly_small_ntt_native() is only ever passed to
+ * mld_poly_small_mul_native(), so its format is up to the backend. Either both
+ * functions must fall back or none: the default C implementation uses the
+ * format of mld_poly_ntt() instead.
+ */
+
+/* Absolute exclusive upper bound for the input of mld_poly_small_ntt().
+ *
+ * NOTE: This is the same bound as in poly.h and has to be kept
+ * in sync. */
+#define MLD_POLY_SMALL_BOUND 12
+
+/**
+ * Transform a small polynomial in place, for mld_poly_small_mul_native().
+ *
+ * The input polynomial is in normal order. The format of the output is up to
+ * the backend.
+ *
+ * @param[in,out] a Pointer to in/output polynomial.
+ */
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_poly_small_ntt_native(int32_t a[MLDSA_N])
+__contract__(
+  requires(memory_no_alias(a, sizeof(int32_t) * MLDSA_N))
+  requires(array_abs_bound(a, 0, MLDSA_N, MLD_POLY_SMALL_BOUND))
+  assigns(memory_slice(a, sizeof(int32_t) * MLDSA_N))
+  ensures(return_value == MLD_NATIVE_FUNC_FALLBACK || return_value == MLD_NATIVE_FUNC_SUCCESS)
+  ensures((return_value == MLD_NATIVE_FUNC_SUCCESS) ==> array_abs_bound(a, 0, MLDSA_N, MLD_NTT_BOUND))
+  ensures((return_value == MLD_NATIVE_FUNC_FALLBACK) ==> array_unchanged(a, MLDSA_N))
+);
+
+/**
+ * Multiply two polynomials transformed by mld_poly_small_ntt_native(), one of
+ * them the challenge, and transform the product back. Destructive in the first
+ * argument.
+ *
+ * The output polynomial is in normal order, and congruent modulo MLDSA_Q to
+ * the product of the two polynomials before their transformation.
+ *
+ * @param[in,out] a First input/output polynomial.
+ * @param[in]     b Second input polynomial.
+ */
+MLD_MUST_CHECK_RETURN_VALUE
+static MLD_INLINE int mld_poly_small_mul_native(int32_t a[MLDSA_N],
+                                                const int32_t b[MLDSA_N])
+__contract__(
+  requires(memory_no_alias(a, sizeof(int32_t) * MLDSA_N))
+  requires(memory_no_alias(b, sizeof(int32_t) * MLDSA_N))
+  requires(array_abs_bound(a, 0, MLDSA_N, MLD_NTT_BOUND))
+  requires(array_abs_bound(b, 0, MLDSA_N, MLD_NTT_BOUND))
+  assigns(memory_slice(a, sizeof(int32_t) * MLDSA_N))
+  ensures(return_value == MLD_NATIVE_FUNC_FALLBACK || return_value == MLD_NATIVE_FUNC_SUCCESS)
+  ensures((return_value == MLD_NATIVE_FUNC_SUCCESS) ==> array_abs_bound(a, 0, MLDSA_N, MLD_INTT_BOUND))
+  ensures((return_value == MLD_NATIVE_FUNC_FALLBACK) ==> array_unchanged(a, MLDSA_N))
+);
+#endif /* MLD_USE_NATIVE_POLY_SMALL_MUL */
+#endif /* !MLD_CONFIG_NO_SIGN_API || MLD_UNIT_TEST */
+
 #if defined(MLD_USE_NATIVE_POLYVECL_POINTWISE_ACC_MONTGOMERY_L4)
 #if defined(MLD_CONFIG_MULTILEVEL_WITH_SHARED) || MLDSA_L == 4
 /**

@@ -70,6 +70,20 @@
   - Stehlé, Damien
   url: https://github.com/pq-crystals/dilithium/tree/master/avx2
 
+- id: KYBER_AVX2
+  name: "CRYSTALS-Kyber optimized AVX2 implementation"
+  author:
+  - Bos, Joppe
+  - Ducas, Léo
+  - Kiltz, Eike
+  - Lepoint, Tancrède
+  - Lyubashevsky, Vadim
+  - Schanck, John
+  - Schwabe, Peter
+  - Seiler, Gregor
+  - Stehlé, Damien
+  url: https://github.com/pq-crystals/kyber/tree/main/avx2
+
 - id: KyberSlash
   short: KyberSlash
   name: "KyberSlash: Exploiting secret-dependent division timings in Kyber implementations"
@@ -138,6 +152,11 @@
   - Kannwischer, Matthias J.
   - Klein, Fabien
   url: https://eprint.iacr.org/2022/1303
+
+- id: AVX2_NTT
+  author: Seiler, Gregor
+  name: "Faster AVX2 optimized NTT multiplication for Ring-LWE lattice cryptography."
+  url: https://eprint.iacr.org/2018/039
 
 - id: NeonNTT
   name: "Neon NTT: Faster Dilithium, Kyber, and Saber on Cortex-A72 and Apple M1"

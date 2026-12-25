@@ -39,6 +39,11 @@ int check_polyz_unpack_19_avx2_asm(void);
 int check_rej_uniform_avx2_asm(void);
 int check_rej_uniform_eta2_avx2_asm(void);
 int check_rej_uniform_eta4_avx2_asm(void);
+int check_small_basemul_avx2_asm(void);
+int check_small_invntt_avx2_asm(void);
+int check_small_narrow_avx2_asm(void);
+int check_small_ntt_avx2_asm(void);
+int check_small_widen_avx2_asm(void);
 #endif /* MLD_SYS_X86_64_AVX2 */
 #if defined(MLD_SYS_X86_64_AVX512)
 int check_keccak_f1600_x1_avx512_asm(void);
@@ -68,6 +73,11 @@ static const abicheck_entry_t all_checks[] = {
     {"rej_uniform_avx2_asm", check_rej_uniform_avx2_asm},
     {"rej_uniform_eta2_avx2_asm", check_rej_uniform_eta2_avx2_asm},
     {"rej_uniform_eta4_avx2_asm", check_rej_uniform_eta4_avx2_asm},
+    {"small_basemul_avx2_asm", check_small_basemul_avx2_asm},
+    {"small_invntt_avx2_asm", check_small_invntt_avx2_asm},
+    {"small_narrow_avx2_asm", check_small_narrow_avx2_asm},
+    {"small_ntt_avx2_asm", check_small_ntt_avx2_asm},
+    {"small_widen_avx2_asm", check_small_widen_avx2_asm},
 #endif /* MLD_SYS_X86_64_AVX2 */
 #if defined(MLD_SYS_X86_64_AVX512)
     {"keccak_f1600_x1_avx512_asm", check_keccak_f1600_x1_avx512_asm},

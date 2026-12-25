@@ -24,7 +24,7 @@ ifdef MLD_CONFIG_REDUCE_RAM
 USE_FUNCTION_CONTRACTS=
 else
 USE_FUNCTION_CONTRACTS=mld_polyvecl_unpack_eta
-USE_FUNCTION_CONTRACTS+=mld_polyvecl_ntt
+USE_FUNCTION_CONTRACTS+=mld_poly_small_ntt
 endif
 APPLY_LOOP_CONTRACTS=on
 USE_DYNAMIC_FRAMES=1
@@ -32,7 +32,7 @@ USE_DYNAMIC_FRAMES=1
 # Supported CBMC configurations
 CBMC_SUPPORTED_CONFIGS = \
   LP64:z3 \
-  LP64:cvc5_mbqi_enum
+  LP64:cadical
 CBMC_DEFAULT_CONFIG = LP64:z3
 
 FUNCTION_NAME = unpack_sk_s1hat

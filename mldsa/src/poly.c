@@ -511,6 +511,42 @@ void mld_poly_pointwise_montgomery(mld_poly *a, const mld_poly *b)
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
+#if !defined(MLD_CONFIG_NO_SIGN_API) || defined(MLD_UNIT_TEST)
+MLD_INTERNAL_API
+void mld_poly_small_ntt(mld_poly *a)
+{
+#if defined(MLD_USE_NATIVE_POLY_SMALL_MUL)
+  int ret;
+  mld_assert_abs_bound(a->coeffs, MLDSA_N, MLD_POLY_SMALL_BOUND);
+  ret = mld_poly_small_ntt_native(a->coeffs);
+  if (ret == MLD_NATIVE_FUNC_SUCCESS)
+  {
+    mld_assert_abs_bound(a->coeffs, MLDSA_N, MLD_NTT_BOUND);
+    return;
+  }
+#endif /* MLD_USE_NATIVE_POLY_SMALL_MUL */
+  mld_poly_ntt(a);
+}
+
+MLD_INTERNAL_API
+void mld_poly_small_mul(mld_poly *a, const mld_poly *b)
+{
+#if defined(MLD_USE_NATIVE_POLY_SMALL_MUL)
+  int ret;
+  mld_assert_abs_bound(a->coeffs, MLDSA_N, MLD_NTT_BOUND);
+  mld_assert_abs_bound(b->coeffs, MLDSA_N, MLD_NTT_BOUND);
+  ret = mld_poly_small_mul_native(a->coeffs, b->coeffs);
+  if (ret == MLD_NATIVE_FUNC_SUCCESS)
+  {
+    mld_assert_abs_bound(a->coeffs, MLDSA_N, MLD_INTT_BOUND);
+    return;
+  }
+#endif /* MLD_USE_NATIVE_POLY_SMALL_MUL */
+  mld_poly_pointwise_montgomery(a, b);
+  mld_poly_invntt_tomont(a);
+}
+#endif /* !MLD_CONFIG_NO_SIGN_API || MLD_UNIT_TEST */
+
 #if !defined(MLD_CONFIG_NO_KEYPAIR_API)
 MLD_INTERNAL_API
 void mld_poly_power2round(mld_poly *a1, mld_poly *a0, const mld_poly *a)
