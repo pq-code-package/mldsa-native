@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798199079638,
+  "lastUpdate": 1798199111303,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -572206,6 +572206,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 384694,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "e9e232d6a6279f2ce167e9a29c8319bc55ab07d6",
+          "message": "AArch64: Add a fast path without rejections to `rej_uniform`\n\nAbout 98% of the groups of 16 candidates contain no rejection. Store\nthem directly instead of compacting them through the lookup table.\n\nEvan Apinis, Kat Fox, and Jade Philipoom describe the fast path in\n\"From Artifact to Production: Integrating and Refining Lattice\nCryptography Acceleration\". Cite it in the assembly as\n`@[zeroRISC_Lattice_Acceleration]`.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-25T09:34:52Z",
+          "tree_id": "7c2b3f612425c704cccdd5eec8a68aa44a7fc8e7",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/e9e232d6a6279f2ce167e9a29c8319bc55ab07d6"
+        },
+        "date": 1798199110635,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 133659,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 534087,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 147940,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 224635,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 870232,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 235749,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 371325,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 1093974,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 385802,
             "unit": "cycles"
           }
         ]
