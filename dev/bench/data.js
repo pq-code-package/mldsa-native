@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798243753189,
+  "lastUpdate": 1798243765804,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1067217,6 +1067217,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 286266,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "fa0b153bbb8a7adfec9ffa8164ed019f9e8a5d70",
+          "message": "x86_64: Add a fast path without rejections to rej_uniform\n\nThe main loop of `mld_rej_uniform_avx2_asm` compacts every group of 8\ncandidates with a permutation from a 256-entry table, although only\nabout 1 in 1000 candidates is rejected.\n\nTest the 16 candidates of an iteration together. If all are valid, as in\nabout 98% of the iterations, store them directly. Otherwise, compact the\ntwo groups of 8 as before.\n\nEvan Apinis, Kat Fox, and Jade Philipoom describe the fast path in\n\"From Artifact to Production: Integrating and Refining Lattice\nCryptography Acceleration\". Cite it in the assembly as\n`@[zeroRISC_Lattice_Acceleration]`.\n\nOn an AMD EPYC 9R14 (Zen 4), a call takes 82 cycles instead of 110.\n\nThe HOL Light proof of the main loop gets a second case, in which all\ncandidates are valid. The theorems only change in the machine code and\nits length.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-25T22:42:49Z",
+          "tree_id": "6da478542c2962414868bbd1438c9fb2d9884bb7",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/fa0b153bbb8a7adfec9ffa8164ed019f9e8a5d70"
+        },
+        "date": 1798243764937,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 99123,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 353887,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 106675,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 168264,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 575049,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 172194,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 280676,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 735780,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 286466,
             "unit": "cycles"
           }
         ]
