@@ -41,7 +41,7 @@
       description: Output coefficients
     a1:
       type: buffer
-      size_bytes: 840
+      size_bytes: a2
       permissions: read-only
       c_parameter: const uint8_t *buf
       description: Uniform random bytes, 4-byte aligned
@@ -49,6 +49,7 @@
       type: scalar
       c_parameter: unsigned buflen
       description: Length of buf, a positive multiple of 12
+      test_with: 840  # Five SHAKE128 rate blocks
 */
 
         /* Without linker relaxation, GNU as resolves the branches to .L
