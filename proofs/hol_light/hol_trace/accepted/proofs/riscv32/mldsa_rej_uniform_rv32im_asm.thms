@@ -54,5 +54,5 @@ theorem mldsa_rej_uniform_rv32im_asm MLDSA_REJ_UNIFORM_SUBROUTINE_MEMSAFE
                read PC s = returnaddress
                /\ (?e2:((32 address_uarch_event) list).
                     read events s = APPEND e2 e
-                    /\ memaccess_inbounds e2 [buf, val buflen; res, 1024] [res, 1024]))
+                    /\ memaccess_inbounds e2 [buf, val buflen] [res, 1024]))
              (MAYCHANGE_REGS_PERMITTED_BY_ABI ,, MAYCHANGE [memory :> bytes (res, 1024)])
