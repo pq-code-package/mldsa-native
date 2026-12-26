@@ -19,7 +19,7 @@
  *                              struct riscv32_register_state *output,
  *                              void (*function_ptr)(void));
  *
- * The target kernels take their first two arguments in a0/a1. The stub seeds
+ * The target kernels take up to three arguments in a0-a2. The stub seeds
  * those registers, the reserved gp/tp registers, and all twelve callee-saved
  * integer registers from `input`, calls the target, and captures the
  * preserved set in `output`.
@@ -92,6 +92,7 @@ asm_call_stub_riscv32:
         lw   s11, (27 * 4)(a0)
 
         /* Load target arguments last because a0 is the input-state base. */
+        lw   a2, (12 * 4)(a0)
         lw   a1, (11 * 4)(a0)
         lw   a0, (10 * 4)(a0)
 

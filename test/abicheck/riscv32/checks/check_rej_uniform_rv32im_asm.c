@@ -42,6 +42,7 @@ int check_rej_uniform_rv32im_asm(void)
     /* Set up register state for function arguments */
     input_state.gpr[10] = (uint32_t)buf_a0;
     input_state.gpr[11] = (uint32_t)buf_a1;
+    input_state.gpr[12] = 840;
 
     /* Call function through ABI test stub */
     call_stub_riscv32(&input_state, &output_state,
