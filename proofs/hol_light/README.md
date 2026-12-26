@@ -270,6 +270,7 @@ All routines listed below have been proven correct, memory-safe, and secret-inde
   * RV32IM inverse NTT: [mldsa_intt_rv32im_asm.S](riscv32/mldsa/mldsa_intt_rv32im_asm.S)
   * RV32IM inverse NTT for slow multipliers: [mldsa_intt_rv32im_slowmul_asm.S](riscv32/mldsa/mldsa_intt_rv32im_slowmul_asm.S)
   * RV32IM pointwise multiplication: [mldsa_poly_pointwise_montgomery_rv32im_asm.S](riscv32/mldsa/mldsa_poly_pointwise_montgomery_rv32im_asm.S)
+  * Little-endian RV32IM public matrix sampler: [mldsa_rej_uniform_rv32im_asm.S](riscv32/mldsa/mldsa_rej_uniform_rv32im_asm.S)
 
 <!--- bibliography --->
 [^HYBRID]: Becker, Kannwischer: Hybrid scalar/vector implementations of Keccak and SPHINCS+ on AArch64, [https://eprint.iacr.org/2022/1243](https://eprint.iacr.org/2022/1243)

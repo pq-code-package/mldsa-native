@@ -116,7 +116,10 @@ MLD_MUST_CHECK_RETURN_VALUE
 unsigned mld_rej_uniform_rv32im_asm(int32_t r[MLDSA_N], const uint8_t *buf,
                                     unsigned buflen)
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/riscv32/proofs/mldsa_rej_uniform_rv32im_asm.ml. */
+ * proofs/hol_light/riscv32/proofs/mldsa_rej_uniform_rv32im_asm.ml.
+ * The word loads require four-byte alignment, which both C wrappers check
+ * before calling this routine. CBMC models buf as an object and a byte
+ * offset. The offset alone does not establish buf's alignment on RV32IM. */
 __contract__(
   requires(buflen > 0 && buflen % 12 == 0)
   requires(memory_no_alias(buf, buflen))

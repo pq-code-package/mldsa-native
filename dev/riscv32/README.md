@@ -7,7 +7,10 @@ implementations supporting the base integer and multiply extensions
 (`RV32IM`) with the ILP32, ILP32F, and ILP32D family of ABIs.
 
 The backend replaces the forward NTT, inverse NTT, and pointwise Montgomery
-multiplication. When native arithmetic is enabled, `fastmul.h` is selected by
+multiplication. On little-endian targets, it also samples the public matrix
+with `rej_uniform`.
+
+When native arithmetic is enabled, `fastmul.h` is selected by
 default on RV32IM targets. Integrators can select `slowmul.h` explicitly with
 `MLD_CONFIG_ARITH_BACKEND_FILE`.
 
@@ -35,9 +38,10 @@ convention shared by ILP32, ILP32F, and ILP32D. Generation checks the source
 as RV32IM/ILP32; linked tests inherit the target toolchain's compatible ABI.
 
 There is no separate `_opt` source tree. The sources document their transform
-schedule, modular arithmetic, and concrete bounds inline. HOL-Light proves
-functional correctness, memory safety, and secret-independent execution for
-both multiplier profiles. The timing result assumes that `mul` and `mulh`
-have data-independent latency on the selected core. CBMC checks the fastmul
+schedule, modular arithmetic, and concrete bounds inline. HOL Light proves
+functional correctness and memory safety for all four operations. For the
+transforms and pointwise multiplication, it also proves secret-independent
+execution assuming that `mul` and `mulh` have data-independent latency.
+The matrix sampler branches on public input. CBMC checks the fastmul
 and slowmul C wrappers against the same arithmetic bounds and caller-visible
 memory footprint.
