@@ -657,3 +657,99 @@ configs:
       MLD_CONFIG_FIPS202_CAN_FAIL: true
       MLD_CONFIG_FILE:
         comment: "/* No need to set this -- we _are_ already in a custom config */"
+
+  - path: rust-bind/mldsa-native-sys/c/mldsa_native_rs_config.h
+    description: "Cargo-managed build of the Rust binding (mldsa-native-sys)"
+    defines:
+      MLD_CONFIG_FILE:
+        comment: |
+          /* No need to set this -- we _are_ already in a custom config.
+           *
+           * rust-bind/mldsa-native-sys/build.rs points MLD_CONFIG_FILE at this
+           * header and expresses the Cargo features and --cfg options of the
+           * sys crate as RUST_BIND_CONFIG_* macros, which the options below
+           * translate. mldsa_native_rs.c selects the parameter set for each
+           * inclusion of the monolithic source, and fails unless
+           * RUST_BIND_CONFIG_H shows that this header was used, for example
+           * if CFLAGS set another MLD_CONFIG_FILE. */
+        content: |
+          #define RUST_BIND_CONFIG_H
+      MLD_CONFIG_PARAMETER_SET:
+        comment: "/* mldsa_native_rs.c sets this before each inclusion */"
+        content: |
+          #if !defined(MLD_CONFIG_PARAMETER_SET)
+          #error MLD_CONFIG_PARAMETER_SET must be set by mldsa_native_rs.c
+          #endif
+      MLD_CONFIG_CONTEXT_PARAMETER:
+        comment: "/* The Rust declarations have no context parameter */"
+        content: |
+          #if defined(MLD_CONFIG_CONTEXT_PARAMETER) || \
+              defined(MLD_CONFIG_CONTEXT_PARAMETER_TYPE)
+          #error The Rust bindings do not support MLD_CONFIG_CONTEXT_PARAMETER
+          #endif
+      MLD_CONFIG_NAMESPACE_PREFIX:
+        comment: |
+          /* build.rs sets the prefix, which carries the crate version, and
+           * in a build of one parameter set also the parameter set */
+        content: |
+          #if !defined(RUST_BIND_NAMESPACE_PREFIX)
+          #error RUST_BIND_NAMESPACE_PREFIX must be set by build.rs
+          #endif
+          #define MLD_CONFIG_NAMESPACE_PREFIX RUST_BIND_NAMESPACE_PREFIX
+      MLD_CONFIG_MULTILEVEL_BUILD:
+        comment: "/* build.rs sets RUST_BIND_CONFIG_MULTILEVEL for two or more parameter sets */"
+        content: |
+          #if defined(RUST_BIND_CONFIG_MULTILEVEL)
+          #define MLD_CONFIG_MULTILEVEL_BUILD
+          #endif
+      MLD_CONFIG_NO_KEYPAIR_API:
+        content: |
+          #if !defined(RUST_BIND_CONFIG_KEYGEN)
+          #define MLD_CONFIG_NO_KEYPAIR_API
+          #endif
+      MLD_CONFIG_NO_SIGN_API:
+        content: |
+          #if !defined(RUST_BIND_CONFIG_SIGN)
+          #define MLD_CONFIG_NO_SIGN_API
+          #endif
+      MLD_CONFIG_NO_VERIFY_API:
+        content: |
+          #if !defined(RUST_BIND_CONFIG_VERIFY)
+          #define MLD_CONFIG_NO_VERIFY_API
+          #endif
+      MLD_CONFIG_NO_RANDOMIZED_API: true
+      MLD_CONFIG_CUSTOM_ZEROIZE:
+        comment: "/* Without assembly, the default zeroization is not available */"
+        content: |
+          #if defined(RUST_BIND_CONFIG_NO_ASM)
+          #define MLD_CONFIG_CUSTOM_ZEROIZE
+          #if !defined(__ASSEMBLER__)
+          #include <stddef.h>
+          #include <stdint.h>
+          static void mld_zeroize(void *ptr, size_t len)
+          {
+            volatile uint8_t *bytes = (volatile uint8_t *)ptr;
+            size_t i;
+            for (i = 0; i < len; i++)
+            {
+              bytes[i] = 0;
+            }
+          }
+          #endif /* !__ASSEMBLER__ */
+          #endif /* RUST_BIND_CONFIG_NO_ASM */
+      MLD_CONFIG_REDUCE_RAM:
+        content: |
+          #if defined(RUST_BIND_CONFIG_REDUCE_RAM)
+          #define MLD_CONFIG_REDUCE_RAM
+          #endif
+      MLD_CONFIG_INTERNAL_API_QUALIFIER: static
+      MLD_CONFIG_NO_ASM:
+        content: |
+          #if defined(RUST_BIND_CONFIG_NO_ASM)
+          #define MLD_CONFIG_NO_ASM
+          #endif
+      MLD_CONFIG_SERIAL_FIPS202_ONLY:
+        content: |
+          #if defined(RUST_BIND_CONFIG_SERIAL_FIPS202)
+          #define MLD_CONFIG_SERIAL_FIPS202_ONLY
+          #endif

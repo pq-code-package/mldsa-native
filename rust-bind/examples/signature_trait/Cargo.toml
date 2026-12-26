@@ -1,0 +1,22 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Its own workspace, with its own Cargo.lock, so that the crates below stay
+# out of Cargo.lock of the bindings.
+[workspace]
+resolver = "3"
+
+[package]
+name = "example-signature-trait"
+edition = "2021"
+rust-version = "1.85"
+
+[dependencies]
+# ML-DSA-65 alone, with all operations.
+mldsa-native = { path = "../../mldsa-native", default-features = false, features = ["mldsa65", "keygen", "sign", "verify"] }
+# The signature traits of RustCrypto. `rand_core` adds `RandomizedSigner`.
+signature = { version = "3", features = ["rand_core"] }
+# The seed and the randomness of the signature come from the operating system
+# and are cleared after use. `sys_rng` adds the RNG that the traits take.
+getrandom = { version = "0.4", features = ["sys_rng"] }
+zeroize = { version = "1.8", default-features = false }

@@ -1,0 +1,43 @@
+# Copyright (c) The mldsa-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# The Wycheproof binaries, one per parameter set. They speak the command-line
+# protocol of the Wycheproof driver test/wycheproof/wycheproof_mldsa.c of the mldsa-native
+# repository, so the C test client symlinked next to this file drives them.
+[package]
+name = "wycheproof-mldsa"
+edition.workspace = true
+publish = false
+
+[features]
+default = ["mldsa44", "mldsa65", "mldsa87", "keygen", "sign", "verify"]
+
+mldsa44 = ["mldsa-native/mldsa44"]
+mldsa65 = ["mldsa-native/mldsa65"]
+mldsa87 = ["mldsa-native/mldsa87"]
+
+keygen = ["mldsa-native/keygen"]
+sign = ["mldsa-native/sign"]
+verify = ["mldsa-native/verify"]
+
+[dependencies]
+mldsa-native = { path = "../../mldsa-native", default-features = false }
+
+[lib]
+test = false
+doctest = false
+
+[[bin]]
+name = "wycheproof_mldsa44"
+required-features = ["mldsa44"]
+test = false
+
+[[bin]]
+name = "wycheproof_mldsa65"
+required-features = ["mldsa65"]
+test = false
+
+[[bin]]
+name = "wycheproof_mldsa87"
+required-features = ["mldsa87"]
+test = false
