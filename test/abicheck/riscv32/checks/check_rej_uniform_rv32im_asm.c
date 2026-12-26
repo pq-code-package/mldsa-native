@@ -14,7 +14,8 @@
 #include "../abicheck_riscv32.h"
 #include "../checks_riscv32_all.h"
 
-#if defined(MLD_SYS_RISCV32) && defined(MLD_SYS_RISCV32_M)
+#if defined(MLD_SYS_RISCV32) && defined(MLD_SYS_RISCV32_M) && \
+    defined(MLD_SYS_LITTLE_ENDIAN)
 
 #include "../../../notrandombytes/notrandombytes.h"
 
@@ -64,4 +65,4 @@ int check_rej_uniform_rv32im_asm(void)
   return MLD_ABICHECK_PASSED;
 }
 
-#endif /* MLD_SYS_RISCV32 && MLD_SYS_RISCV32_M */
+#endif /* MLD_SYS_RISCV32 && MLD_SYS_RISCV32_M && MLD_SYS_LITTLE_ENDIAN */

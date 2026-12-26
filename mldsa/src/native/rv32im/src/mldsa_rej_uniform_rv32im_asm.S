@@ -32,7 +32,7 @@
   ABI:
     Architecture: riscv32
     CallingConvention: ILP32
-    Features: [RV32M]
+    Features: [RV32M, LittleEndian]
     a0:
       type: buffer
       size_bytes: 1024
@@ -53,7 +53,8 @@
 */
 
 #include "../../../common.h"
-#if defined(MLD_SYS_RISCV32_M) && defined(MLD_ARITH_BACKEND_RV32IM) && \
+#if defined(MLD_SYS_RISCV32_M) && defined(MLD_SYS_LITTLE_ENDIAN) && \
+    defined(MLD_ARITH_BACKEND_RV32IM) && \
     !defined(MLD_CONFIG_MULTILEVEL_NO_SHARED)
         /* Without linker relaxation, GNU as resolves the branches to .L
          * labels and leaves no relocations in the kernel. It uses the
@@ -172,8 +173,8 @@ MLD_ASM_FN_SYMBOL(rej_uniform_rv32im_asm)
 MLD_ASM_FN_SIZE(rej_uniform_rv32im_asm)
 
         .option pop
-#endif /* MLD_SYS_RISCV32_M && MLD_ARITH_BACKEND_RV32IM && \
-          !MLD_CONFIG_MULTILEVEL_NO_SHARED */
+#endif /* MLD_SYS_RISCV32_M && MLD_SYS_LITTLE_ENDIAN && \
+          MLD_ARITH_BACKEND_RV32IM && !MLD_CONFIG_MULTILEVEL_NO_SHARED */
 
 #if defined(__ELF__)
 .section .note.GNU-stack,"",%progbits

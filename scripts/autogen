@@ -4796,6 +4796,11 @@ ABI_CAPS = {
         "syscap": None,
         "description": "RISC-V RV32M integer multiplication",
     },
+    "LittleEndian": {
+        "guard": "MLD_SYS_LITTLE_ENDIAN",
+        "syscap": None,
+        "description": "little-endian data accesses",
+    },
 }
 
 

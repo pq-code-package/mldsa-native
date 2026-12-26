@@ -35,7 +35,9 @@
 #define MLD_USE_NATIVE_NTT
 #define MLD_USE_NATIVE_INTT
 #define MLD_USE_NATIVE_POINTWISE_MONTGOMERY
+#if defined(MLD_SYS_LITTLE_ENDIAN)
 #define MLD_USE_NATIVE_REJ_UNIFORM
+#endif
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -73,6 +75,7 @@ static MLD_INLINE int mld_poly_pointwise_montgomery_native(
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
+#if defined(MLD_USE_NATIVE_REJ_UNIFORM)
 MLD_MUST_CHECK_RETURN_VALUE
 static MLD_INLINE int mld_rej_uniform_native(int32_t *r, unsigned len,
                                              const uint8_t *buf,
@@ -87,6 +90,7 @@ static MLD_INLINE int mld_rej_uniform_native(int32_t *r, unsigned len,
   /* Safety: outlen is at most MLDSA_N, hence, this cast is safe. */
   return (int)mld_rej_uniform_rv32im_asm(r, buf, buflen);
 }
+#endif /* MLD_USE_NATIVE_REJ_UNIFORM */
 
 #endif /* !__ASSEMBLER__ */
 

@@ -24,8 +24,12 @@ int check_intt_rv32im_slowmul_asm(void);
 int check_ntt_rv32im_fastmul_asm(void);
 int check_ntt_rv32im_slowmul_asm(void);
 int check_poly_pointwise_montgomery_rv32im_asm(void);
-int check_rej_uniform_rv32im_asm(void);
 #endif /* MLD_SYS_RISCV32_M */
+#if defined(MLD_SYS_RISCV32_M)
+#if defined(MLD_SYS_LITTLE_ENDIAN)
+int check_rej_uniform_rv32im_asm(void);
+#endif
+#endif
 
 static const abicheck_entry_t all_checks[] = {
 #if defined(MLD_SYS_RISCV32_M)
@@ -35,8 +39,12 @@ static const abicheck_entry_t all_checks[] = {
     {"ntt_rv32im_slowmul_asm", check_ntt_rv32im_slowmul_asm},
     {"poly_pointwise_montgomery_rv32im_asm",
      check_poly_pointwise_montgomery_rv32im_asm},
+#endif /* MLD_SYS_RISCV32_M */
+#if defined(MLD_SYS_RISCV32_M)
+#if defined(MLD_SYS_LITTLE_ENDIAN)
     {"rej_uniform_rv32im_asm", check_rej_uniform_rv32im_asm},
-#endif           /* MLD_SYS_RISCV32_M */
+#endif
+#endif
     {NULL, NULL} /* Sentinel */
 };
 

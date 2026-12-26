@@ -32,7 +32,7 @@
   ABI:
     Architecture: riscv32
     CallingConvention: ILP32
-    Features: [RV32M]
+    Features: [RV32M, LittleEndian]
     a0:
       type: buffer
       size_bytes: 1024
