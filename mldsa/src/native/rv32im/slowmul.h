@@ -23,11 +23,13 @@
  * target's RV32M multiplier, including `mul` and `mulh`, having
  * data-independent latency even if it is comparatively slow.
  *
- * The assembly has fixed control flow and secret-independent memory
- * addresses. RV32IM does not architecturally guarantee constant-latency
+ * The transforms and pointwise multiplication have fixed control flow and
+ * secret-independent memory addresses. RV32IM does not guarantee fixed-latency
  * multiplication, so integrators must establish this property for the
- * selected core. HOL-Light proves functional correctness, memory safety, and
- * secret-independent execution subject to that multiplier assumption.
+ * selected core. HOL Light proves functional correctness, memory safety, and
+ * secret-independent execution for these kernels under that assumption.
+ * On little-endian targets, the matrix sampler also has proofs of functional
+ * correctness and memory safety. Its branches depend on public input.
  * CBMC proves that these C wrappers satisfy the native arithmetic contracts.
  */
 

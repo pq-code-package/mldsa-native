@@ -14,9 +14,9 @@
    reads only buf and writes only r. There is no constant-time theorem: the
    input is public, and the control flow depends on it.
 
-   One precondition goes beyond the C contract in arith_native_rv32im.h:
-   r and buf are 4-byte aligned, since the routine uses word accesses.
-   r is an int32_t array, and the C wrapper falls back for unaligned buf. *)
+   Word accesses require four-byte alignment. The RV32 ABI aligns the
+   int32_t output array, and both C wrappers fall back for unaligned buf.
+   The subroutine theorems assume a four-byte-aligned return address. *)
 
 needs "s2n_bignum/riscv/proofs/base.ml";;
 

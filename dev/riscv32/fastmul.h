@@ -19,12 +19,14 @@
  * This profile uses an RV32M low multiply for the Barrett `t*q` step in the
  * forward and inverse NTT wrappers.
  *
- * The assembly has fixed control flow and secret-independent memory
- * addresses. Constant-time use also relies on the target's 32-bit multiplier
- * executing RV32M mul and mulh with data-independent latency. RV32IM does not
- * architecturally guarantee this property; integrators must establish it for
- * the selected core. HOL-Light proves functional correctness, memory safety,
- * and secret-independent execution subject to that multiplier assumption.
+ * The transforms and pointwise multiplication have fixed control flow and
+ * secret-independent memory addresses. Constant-time use also relies on
+ * RV32M mul and mulh executing with data-independent latency. Integrators
+ * must establish this property for the selected core. HOL Light proves
+ * functional correctness, memory safety, and secret-independent execution
+ * for these kernels under that assumption.
+ * On little-endian targets, the matrix sampler also has proofs of functional
+ * correctness and memory safety. Its branches depend on public input.
  * CBMC proves that these C wrappers satisfy the native arithmetic contracts.
  */
 
