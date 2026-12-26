@@ -110,6 +110,7 @@ __contract__(
 #endif /* !MLD_CONFIG_NO_SIGN_API || !MLD_CONFIG_NO_VERIFY_API || \
           MLD_CONFIG_REDUCE_RAM || MLD_UNIT_TEST */
 
+#if defined(MLD_USE_NATIVE_REJ_UNIFORM)
 #define mld_rej_uniform_rv32im_asm MLD_NAMESPACE(rej_uniform_rv32im_asm)
 MLD_MUST_CHECK_RETURN_VALUE
 unsigned mld_rej_uniform_rv32im_asm(int32_t r[MLDSA_N], const uint8_t *buf,
@@ -124,6 +125,7 @@ __contract__(
   ensures(return_value <= MLDSA_N)
   ensures(array_bound(r, 0, return_value, 0, MLDSA_Q))
 );
+#endif /* MLD_USE_NATIVE_REJ_UNIFORM */
 
 /*
  * `array_abs_bound` is exclusive, matching the strict bounds in the forward
