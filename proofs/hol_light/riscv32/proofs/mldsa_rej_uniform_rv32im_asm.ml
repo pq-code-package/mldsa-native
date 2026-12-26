@@ -164,9 +164,7 @@ let DISCHARGE_MEMSAFE_ASM_TAC:tactic =
   REWRITE_TAC[MEMACCESS_INBOUNDS_APPEND] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[memaccess_inbounds_def; DIMINDEX_32; ALL; EX; FST; SND] THEN
-    REPEAT CONJ_TAC THEN
-    TRY(REPEAT ((DISJ1_TAC THEN CONTAINED_ASM_TAC) ORELSE DISJ2_TAC ORELSE
-                CONTAINED_ASM_TAC) THEN NO_TAC);
+    REPEAT CONJ_TAC THEN CONTAINED_ASM_TAC;
     REWRITE_TAC[APPEND; APPEND_NIL] THEN
     FIRST_ASSUM ACCEPT_TAC];;
 
@@ -197,7 +195,7 @@ let rej_uniform_prefix = new_definition
     read A6 s = word_add buf (word buflen) /\
     read (memory :> bytes (res,4 * outlen)) s = num_of_wordlist outlist /\
     (?e2. read events s = APPEND e2 e /\
-          memaccess_inbounds e2 [buf,buflen; res,1024] [res,1024])`;;
+          memaccess_inbounds e2 [buf,buflen] [res,1024])`;;
 
 let REJ_UNIFORM_LENGTH_STEP = prove
  (`!inlist:(24 word)list. !n k.
@@ -732,7 +730,7 @@ let rej_uniform_done = new_definition
     read A3 s = word_add res (word (4 * outlen)) /\
     read (memory :> bytes (res,4 * outlen)) s = num_of_wordlist outlist /\
     (?e2. read events s = APPEND e2 e /\
-          memaccess_inbounds e2 [buf,buflen; res,1024] [res,1024])`;;
+          memaccess_inbounds e2 [buf,buflen] [res,1024])`;;
 
 let REJ_UNIFORM_PREFIX_DONE = prove
  (`!res buf buflen (inlist:(24 word)list) e k s.
@@ -994,7 +992,7 @@ let MLDSA_REJ_UNIFORM_RETURN = prove
                 read (memory :> bytes(res,4 * LENGTH outlist)) s =
                   num_of_wordlist outlist /\
                 ?e2. read events s = APPEND e2 e /\
-                     memaccess_inbounds e2 [buf,buflen; res,1024] [res,1024])
+                     memaccess_inbounds e2 [buf,buflen] [res,1024])
            (MAYCHANGE [PC; A0; A1; A2; A3; A4; A5; A6; A7;
                        T0; T1; T2; T3; T4; T5; T6] ,,
             MAYCHANGE [events] ,,
@@ -1104,7 +1102,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_MEMSAFE = prove
                read (memory :> bytes(res,4 * LENGTH outlist)) s =
                  num_of_wordlist outlist /\
                ?e2. read events s = APPEND e2 e /\
-                    memaccess_inbounds e2 [buf,val buflen; res,1024] [res,1024])
+                    memaccess_inbounds e2 [buf,val buflen] [res,1024])
           (MAYCHANGE [PC; A0; A1; A2; A3; A4; A5; A6; A7;
                       T0; T1; T2; T3; T4; T5; T6] ,,
             MAYCHANGE [events] ,,
@@ -1217,7 +1215,7 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
                read events s = e)
           (\s. read PC s = word (pc + 0x14c) /\
                ?e2. read events s = APPEND e2 e /\
-                    memaccess_inbounds e2 [buf,val buflen; res,1024] [res,1024])
+                    memaccess_inbounds e2 [buf,val buflen] [res,1024])
           (MAYCHANGE [PC; A0; A1; A2; A3; A4; A5; A6; A7;
                       T0; T1; T2; T3; T4; T5; T6] ,,
            MAYCHANGE [events] ,,
@@ -1241,7 +1239,7 @@ let MLDSA_REJ_UNIFORM_SUBROUTINE_MEMSAFE = prove
                read events s = e)
           (\s. read PC s = returnaddress /\
                ?e2. read events s = APPEND e2 e /\
-                    memaccess_inbounds e2 [buf,val buflen; res,1024] [res,1024])
+                    memaccess_inbounds e2 [buf,val buflen] [res,1024])
           (MAYCHANGE_REGS_PERMITTED_BY_ABI ,,
            MAYCHANGE [memory :> bytes(res,1024)])`,
   let conv = REWRITE_CONV[fst MLDSA_REJ_UNIFORM_EXEC] in
