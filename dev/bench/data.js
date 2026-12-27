@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798405014683,
+  "lastUpdate": 1798405023766,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -1023824,6 +1023824,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 125864,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "7e2187f2859cb15ffa69defe8ff00b769b6fbc56",
+          "message": "HOL-Light/x86_64: Adapt the AVX-512 Keccak proofs\n\nA round of keccak_f1600_x1_avx512_asm and keccak_f1600_x4_avx512_asm\nnow has 110 instead of 105 instructions, in another order.\n\nUpdate the byte code, the program offsets of the rounds and the loop,\nand the numbers of steps in both proofs. The tactics and the theorems\nstay the same. The accepted definitions and bind.yml get the new byte\ncode and its hash.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-27T16:49:34Z",
+          "tree_id": "0f9916533c209c2b40264b89c3926b1d767d572a",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/7e2187f2859cb15ffa69defe8ff00b769b6fbc56"
+        },
+        "date": 1798404874653,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 43422,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 126445,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 44001,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 75219,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 206727,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 73163,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 121673,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 263822,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 125881,
             "unit": "cycles"
           }
         ]
