@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798330899554,
+  "lastUpdate": 1798331030871,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -83151,6 +83151,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 855474,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "distinct": true,
+          "id": "5cd8d9bd4d8d9a4a465f26893d381668915e7bdf",
+          "message": "RV32IM: Document the matrix sampler's proof scope\n\nThe public matrix sampler branches on its input. Both profile headers\npreviously described fixed control flow for all assembly. Limit that\nclaim to the transforms and pointwise multiplication, and list the\nsampler's functional correctness and memory safety proofs.\n\nDocument why the wrappers check four-byte input alignment at runtime.\nCBMC models a pointer as an object and a byte offset. The offset alone\ncannot establish the target address's alignment.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-26T19:27:08Z",
+          "tree_id": "4c47c06fdfd33969c0e239bc90e6485e2cdf0aa6",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/5cd8d9bd4d8d9a4a465f26893d381668915e7bdf"
+        },
+        "date": 1798331027160,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 293915,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 1115140,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 323588,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 534219,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 1822800,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 515713,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 830168,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 2313618,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 858512,
             "unit": "cycles"
           }
         ]
