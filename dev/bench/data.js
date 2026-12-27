@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798395032011,
+  "lastUpdate": 1798395043687,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -895302,6 +895302,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 604640,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "98ec29fb727213cc08fb9c37517b6715bd7b730b",
+          "message": "HOL-Light/x86_64: Adapt the AVX2 Keccak x4 proof\n\nkeccak_f1600_x4_avx2_asm now does two rounds per loop iteration, and\nlanes 0-19 alternate between two layouts in the stack frame.\n\nDescribe the state between two rounds by a predicate keccak_x4_state\nwith the layout as an argument, and prove both rounds with the same\ntactic. It splits the new value of each register into quadwords, with\nhelpers from the AVX-512 proofs, and proves each lane once for all four\nstates. The proof takes about 21 instead of 28 minutes.\n\nThe theorems about correctness, memory safety and constant time stay the\nsame. The accepted definitions and bind.yml get the new byte code and\nits hash, so check-binary accepts the code again.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-27T16:34:01Z",
+          "tree_id": "c127de0603d8918bb480117b5b19d3d6aaf1476c",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/98ec29fb727213cc08fb9c37517b6715bd7b730b"
+        },
+        "date": 1798395034160,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 209178,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 752375,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 226422,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 376603,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 1227749,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 364855,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 589659,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 1564149,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 604512,
             "unit": "cycles"
           }
         ]
