@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798450833459,
+  "lastUpdate": 1798450850175,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -440794,6 +440794,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 461029,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "distinct": true,
+          "id": "91d59356e3cda8cacc317c779fedd2a8aaa7f449",
+          "message": "nix: Take HOL Light from nixpkgs-unstable\n\nnixpkgs-unstable has HOL Light 3.2.0, which selects the OCaml 5.4\nupdate_database helper for OCaml 5.5 itself. Take HOL Light from\nnixpkgs-unstable, bump the nixpkgs-unstable lock, and drop the\nchooser.sh override.\n\nThe HOLTrace builds of HOL Light remove bin/, so disable the version\ncheck that nixpkgs-unstable's HOL Light runs on bin/hol_light.\n\nRegenerate the HOLTrace accepted files; only their HOL Light pin\nchanges.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-28T06:17:37Z",
+          "tree_id": "629eefba01bc7e859ce8587d82b620aab22f0dbf",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/91d59356e3cda8cacc317c779fedd2a8aaa7f449"
+        },
+        "date": 1798450849031,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 158645,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 562544,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 170770,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 270408,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 911199,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 276461,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 452954,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 1176711,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 462000,
             "unit": "cycles"
           }
         ]
