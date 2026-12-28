@@ -9,6 +9,7 @@
 
 needs "s2n_bignum/x86/proofs/base.ml";;
 needs "mldsa_native/common/mldsa_specs.ml";;
+needs "mldsa_native/common/ntt_layers.ml";;
 needs "mldsa_native/x86_64/proofs/mldsa_utils.ml";;
 needs "mldsa_native/x86_64/proofs/mldsa_zetas.ml";;
 
@@ -3625,6 +3626,18 @@ let LENGTH_SIMPLIFY_CONV =
   ONCE_DEPTH_CONV NUM_SUB_CONV;;
 
 (* ------------------------------------------------------------------------- *)
+(* The specification as a sum for the layer-by-layer congruence proof.       *)
+(* ------------------------------------------------------------------------- *)
+
+let MLDSA_INVERSE_NTT_SUM = prove
+ (`mldsa_inverse_ntt f k =
+   ((&2 pow 24 * &731434 pow k) *
+    strided_sum (\j. f(mldsa_avx2_ntt_order' j)) 256 1 0
+                (&731434 pow (2 * k))) rem &8380417`,
+  REWRITE_TAC[mldsa_inverse_ntt; ISUM_INVERSE_STRIDED_SUM] THEN
+  CONV_TAC NUM_REDUCE_CONV);;
+
+(* ------------------------------------------------------------------------- *)
 (* Correctness proof.                                                        *)
 (* ------------------------------------------------------------------------- *)
 
@@ -3775,26 +3788,13 @@ let MLDSA_INTT_CORRECT = prove
     and asms =
       map snd (filter (is_local_definition
                         [mldsa_barmul; mldsa_montmul] o concl o snd) asl) in
-    let lfn' = LOCAL_CONGBOUND_RULE lfn (rev asms) in
+    let step = CONGBOUND_STEP_RULE ASM_CONGBOUND_RULE (num 8380417)
+                                   lfn (rev asms) in
 
     REPEAT(GEN_REWRITE_TAC I
      [TAUT `p /\ q /\ r /\ s <=> (p /\ q /\ r) /\ s`] THEN CONJ_TAC) THEN
-    W(MP_TAC o ASM_CONGBOUND_RULE lfn' o rand o lhand o rator o lhand o snd) THEN
-   (MATCH_MP_TAC MONO_AND THEN CONJ_TAC THENL
-     [REWRITE_TAC[INVERSE_MOD_CONV `inverse_mod 8380417 4294967296`] THEN
-      MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ_ALT] INT_CONG_TRANS) THEN
-      CONV_TAC(ONCE_DEPTH_CONV MLDSA_INVERSE_NTT_CONV) THEN
-      REWRITE_TAC[GSYM INT_REM_EQ; o_THM] THEN CONV_TAC INT_REM_DOWN_CONV THEN
-      REWRITE_TAC[INT_REM_EQ] THEN
-      REWRITE_TAC[REAL_INT_CONGRUENCE; INT_OF_NUM_EQ; ARITH_EQ] THEN
-      REWRITE_TAC[GSYM REAL_OF_INT_CLAUSES] THEN
-      CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN
-      (* Integer closure needs no execution assumptions. *)
-      POP_ASSUM_LIST(K REAL_INTEGER_TAC);
-      MATCH_MP_TAC(INT_ARITH
-       `l':int <= l /\ u <= u'
-        ==> l <= x /\ x <= u ==> l' <= x /\ x <= u'`) THEN
-      CONV_TAC INT_REDUCE_CONV])));;
+    LAYERED_TRANSFORM_TAC (num 8380417) step
+      MLDSA_INVERSE_NTT_SUM [MLDSA_AVX2_NTT_ORDER_CLAUSES']));;
 
 (* ------------------------------------------------------------------------- *)
 (* Subroutine correctness theorems.                                          *)
