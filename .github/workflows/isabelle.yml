@@ -11,7 +11,7 @@ on:
 jobs:
   compress:
     runs-on: ubuntu-latest
-    container: makarius/isabelle:Isabelle2025-2
+    container: makarius/isabelle:Isabelle2026
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,7 +24,7 @@ jobs:
     container:
       # arm64 image variant; "_X11_Latex" is required because the NeonNTT
       # ROOT builds a PDF document.
-      image: makarius/isabelle:Isabelle2025-2_ARM_X11_Latex
+      image: makarius/isabelle:Isabelle2026_ARM_X11_Latex
       options: --user root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

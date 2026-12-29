@@ -8,7 +8,7 @@
 #      with --use main.sml (which itself `use`s the generated model.ML).
 #
 # Override ISABELLE_DIR if your Isabelle install lives elsewhere:
-#   make ISABELLE_DIR=/path/to/Isabelle2025-2.app
+#   make ISABELLE_DIR=/path/to/Isabelle2026.app
 # Everything else is queried from Isabelle.
 #
 # We deliberately avoid `polyc` here: it would require linking against
@@ -16,7 +16,7 @@
 # the (long-deleted) build-host path. `poly` itself has the right rpath
 # baked in, so invoking it directly side-steps the whole mess.
 
-ISABELLE_DIR ?= /Applications/Isabelle2025-2.app
+ISABELLE_DIR ?= /Applications/Isabelle2026.app
 ISABELLE     := $(ISABELLE_DIR)/bin/isabelle
 
 POLYML_HOME    := $(shell $(ISABELLE) getenv -b POLYML_HOME)

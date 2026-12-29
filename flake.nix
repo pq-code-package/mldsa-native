@@ -23,8 +23,8 @@
         let
           pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
           util = pkgs.callPackage ./nix/util.nix { inherit pkgs-unstable; };
-          # TODO: take isabelle from pkgs again once it builds in nixpkgs 26.11
-          inherit (import ./nix/legacy { inherit system; }) isabelle;
+          # TODO: take isabelle from pkgs once it provides Isabelle2026
+          inherit (pkgs-unstable) isabelle;
           holLightToolchain = builtins.attrValues {
             inherit (pkgs) ocaml ledit;
             inherit (pkgs.ocamlPackages) findlib camlp5 zarith;
