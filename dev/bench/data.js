@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798544224860,
+  "lastUpdate": 1798546281374,
   "repoUrl": "https://github.com/pq-code-package/mldsa-native",
   "entries": {
     "Arm Cortex-A72 (Raspberry Pi 4) benchmarks (opt)": [
@@ -943779,6 +943779,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-DSA-87 verify",
             "value": 718705,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "6019e0d2df20ff3ece29acd63e664a9765d9ab66",
+          "message": "CI: Retry failed test vector downloads in libOQS tests\n\nThe libOQS tests download the ACVP and Wycheproof test vectors from\nraw.githubusercontent.com while they run. When that server is\noverloaded, it answers with an error such as\n\n  503 Server Error: Backend.max_conn reached\n\nlibOQS tries each download only once, so our integration job then fails\nfor a reason unrelated to mldsa-native. It also caches the failed\nresponse, which fails all other tests using the same file.\n\nPatch `cached_requests_get()` in the imported libOQS tree to retry up to\nfive times on such server errors, on rate limiting, and on connection\nfailures, waiting up to 30 seconds in total unless the server asks for\nmore. If all attempts fail, the download raises an exception, which is\nnot cached.\n\nThis is a workaround until libOQS retries downloads itself. If the\npatch no longer applies after an update of libOQS, the job fails.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-29T09:55:54Z",
+          "tree_id": "42b8fe564bc140807df6925281e0a1dabfca3854",
+          "url": "https://github.com/pq-code-package/mldsa-native/commit/6019e0d2df20ff3ece29acd63e664a9765d9ab66"
+        },
+        "date": 1798543519561,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-DSA-44 keypair",
+            "value": 256288,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 sign",
+            "value": 803382,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-44 verify",
+            "value": 261465,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 keypair",
+            "value": 445617,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 sign",
+            "value": 1294522,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-65 verify",
+            "value": 425189,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 keypair",
+            "value": 745481,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 sign",
+            "value": 1782610,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-DSA-87 verify",
+            "value": 733030,
             "unit": "cycles"
           }
         ]
