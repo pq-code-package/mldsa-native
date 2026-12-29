@@ -57,6 +57,4 @@ in
     zig0_12 = pkgs-2405.zig_0_12;
     zig0_13 = pkgs-2605.zig_0_13;
   };
-
-  isabelle = pkgs-2605.isabelle;
 }

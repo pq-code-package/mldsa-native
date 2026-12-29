@@ -20,9 +20,9 @@ it via three variables:
 
 - `ISABELLE_HOME` — the directory containing the `isabelle` binary.
 - `ISABELLE_DIR` — the distribution root (queried as `$(ISABELLE_DIR)/bin/isabelle`).
-- `ISABELLE_VERSION` — the version string, e.g. `Isabelle2025-2`.
+- `ISABELLE_VERSION` — the version string, e.g. `Isabelle2026`.
 
-By default these point at the macOS `Isabelle2025-2.app` install layout. On
+By default these point at the macOS `Isabelle2026.app` install layout. On
 other platforms, or for a different version, override them on the `make`
 command line.
 
@@ -30,13 +30,13 @@ command line.
 
 Download Isabelle from <https://isabelle.in.tum.de/> and install it following
 the platform instructions there. The developments above are tested with
-`Isabelle2025-2`.
+`Isabelle2026`.
 Then either put the `isabelle` binary on your `PATH`, or point the Makefile
 variables at your install, e.g.:
 
 ```
-make ISABELLE_VERSION=Isabelle2025-2 \
-     ISABELLE_HOME=/path/to/Isabelle2025-2/bin
+make ISABELLE_VERSION=Isabelle2026 \
+     ISABELLE_HOME=/path/to/Isabelle2026/bin
 ```
 
 ### nix shell

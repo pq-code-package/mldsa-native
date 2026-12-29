@@ -83,8 +83,8 @@ and conformance testing of the word model against actual hardware.
 ## Prerequisites
 
 - Isabelle/HOL — see [../README.md](../README.md) for installation (tested
-  with `Isabelle2025-2`). CI builds against the
-  [`makarius/isabelle:Isabelle2025-2_ARM_X11_Latex`](https://hub.docker.com/r/makarius/isabelle)
+  with `Isabelle2026`). CI builds against the
+  [`makarius/isabelle:Isabelle2026_ARM_X11_Latex`](https://hub.docker.com/r/makarius/isabelle)
   Docker image.
 - A TeX distribution providing `luacode.sty` (loaded transitively by
   `iacrtrans` → `hyperref` → `hyperxmp`). On Debian/Ubuntu this is
