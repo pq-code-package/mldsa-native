@@ -26,8 +26,8 @@
           # TODO: take isabelle from pkgs once it provides Isabelle2026
           inherit (pkgs-unstable) isabelle;
           holLightToolchain = builtins.attrValues {
-            inherit (pkgs) ocaml ledit;
-            inherit (pkgs.ocamlPackages) findlib camlp5 zarith;
+            inherit (pkgs-unstable) ocaml ledit;
+            inherit (pkgs-unstable.ocamlPackages) findlib camlp5 zarith;
           };
           zigWrapCC = zig: pkgs.symlinkJoin {
             name = "zig-wrappers";
