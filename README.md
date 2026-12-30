@@ -137,10 +137,12 @@ python3 ./test/acvp/acvp_client.py --version v1.1.0.41
 
 # Using specific ACVP test vector files (downloaded from the ACVP-Server)
 # python3 ./test/acvp/acvp_client.py -p {PROMPT}.json -e {EXPECTED_RESULT}.json
-# For example, assuming you have run the above
+# For example, assuming you have run the above. The files of a release
+# are cached under the ACVP-Server commit pinned for it in acvp_client.py
+# (b121fee... for v1.1.0.41).
 python3 ./test/acvp/acvp_client.py \
-  -p ./test/acvp/.acvp-data/v1.1.0.41/files/ML-DSA-sigVer-FIPS204/prompt.json \
-  -e ./test/acvp/.acvp-data/v1.1.0.41/files/ML-DSA-sigVer-FIPS204/expectedResults.json
+  -p ./test/acvp/.acvp-data/b121fee031dc65d32c96f4109a42a10dacbe2076/files/ML-DSA-sigVer-FIPS204/prompt.json \
+  -e ./test/acvp/.acvp-data/b121fee031dc65d32c96f4109a42a10dacbe2076/files/ML-DSA-sigVer-FIPS204/expectedResults.json
 ```
 
 ### Wycheproof

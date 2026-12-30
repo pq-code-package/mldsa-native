@@ -64,6 +64,7 @@ ACVP_TAG_COMMITS = {
     "v1.1.0.41": "b121fee031dc65d32c96f4109a42a10dacbe2076",
     "v1.1.0.42": "15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0",
     "v1.1.0.43": "975de31eb83d87039ec88934fdc47d8c312b892d",
+    "v1.1.0.44": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
 }
 
 
@@ -693,8 +694,8 @@ parser.add_argument(
 parser.add_argument(
     "--version",
     "-v",
-    default="v1.1.0.43",
-    help="ACVP test vector version (default: v1.1.0.43)",
+    default="v1.1.0.44",
+    help="ACVP test vector version (default: v1.1.0.44)",
 )
 parser.add_argument(
     "--no-keygen",
