@@ -25,7 +25,12 @@ USE_FUNCTION_CONTRACTS+=mld_shake256_absorb
 USE_FUNCTION_CONTRACTS+=mld_shake256_finalize
 USE_FUNCTION_CONTRACTS+=mld_shake256_squeeze
 USE_FUNCTION_CONTRACTS+=mld_shake256_release
+# With MLD_CONFIG_REDUCE_RAM, the SHAKE256 output is unpacked in place
+ifdef MLD_CONFIG_REDUCE_RAM
+USE_FUNCTION_CONTRACTS+=mld_polyz_unpack_inplace
+else
 USE_FUNCTION_CONTRACTS+=mld_polyz_unpack
+endif
 USE_FUNCTION_CONTRACTS+=mld_zeroize
 APPLY_LOOP_CONTRACTS=on
 USE_DYNAMIC_FRAMES=1
