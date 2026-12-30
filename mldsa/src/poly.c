@@ -55,6 +55,7 @@ __contract__(
   requires(array_abs_bound(a->coeffs, 0, MLDSA_N, MLDSA_Q))
   assigns(memory_slice(a, sizeof(mld_poly)))
   ensures(array_bound(a->coeffs, 0, MLDSA_N, 0, MLDSA_Q))
+  ensures(forall(k2, 0, MLDSA_N, a->coeffs[k2] == (old(*a).coeffs[k2] >= 0 ? old(*a).coeffs[k2] : old(*a).coeffs[k2] + MLDSA_Q)))
 )
 {
   unsigned int i;
@@ -65,6 +66,7 @@ __contract__(
     invariant(i <= MLDSA_N)
     invariant(forall(k0, i, MLDSA_N, a->coeffs[k0] == loop_entry(*a).coeffs[k0]))
     invariant(array_bound(a->coeffs, 0, i, 0, MLDSA_Q))
+    invariant(forall(k1, 0, i, a->coeffs[k1] == (loop_entry(*a).coeffs[k1] >= 0 ? loop_entry(*a).coeffs[k1] : loop_entry(*a).coeffs[k1] + MLDSA_Q)))
     decreases(MLDSA_N - i)
     )
   {
@@ -130,6 +132,7 @@ void mld_poly_sub(mld_poly *r, const mld_poly *b)
     invariant(i <= MLDSA_N)
     invariant(array_bound(r->coeffs, 0, i, INT32_MIN, MLD_REDUCE32_DOMAIN_MAX))
     invariant(forall(k0, i, MLDSA_N, r->coeffs[k0] == loop_entry(*r).coeffs[k0]))
+    invariant(forall(k1, 0, i, r->coeffs[k1] == loop_entry(*r).coeffs[k1] - b->coeffs[k1]))
     decreases(MLDSA_N - i)
   )
   {
@@ -152,6 +155,7 @@ void mld_poly_shiftl(mld_poly *a)
     invariant(i <= MLDSA_N)
     invariant(array_bound(a->coeffs, 0, i, 0, MLDSA_Q))
     invariant(forall(k0, i, MLDSA_N, a->coeffs[k0] == loop_entry(*a).coeffs[k0]))
+    invariant(forall(k1, 0, i, a->coeffs[k1] == loop_entry(*a).coeffs[k1] * (1 << MLDSA_D)))
     decreases(MLDSA_N - i))
   {
     /* Reference: uses a left shift by MLDSA_D which is undefined behaviour in
@@ -525,6 +529,7 @@ void mld_poly_power2round(mld_poly *a1, mld_poly *a0, const mld_poly *a)
     invariant(forall(k0, i, MLDSA_N, a->coeffs[k0] == loop_entry(*a).coeffs[k0]))
     invariant(array_bound(a0->coeffs, 0, i, -(MLD_2_POW_D/2)+1, (MLD_2_POW_D/2)+1))
     invariant(array_bound(a1->coeffs, 0, i, 0, ((MLDSA_Q - 1) / MLD_2_POW_D) + 1))
+    invariant(forall(k1, 0, i, a1->coeffs[k1] * MLD_2_POW_D + a0->coeffs[k1] == loop_entry(*a).coeffs[k1]))
     decreases(MLDSA_N - i)
   )
   {
