@@ -18,6 +18,17 @@ AR  ?= ar
 #################
 # Common config #
 #################
+
+# CFLAGS may be set in the environment (CFLAGS=... make) or passed as a make
+# argument (make CFLAGS=...). A variable set on the command line overrides
+# every assignment to it in the makefiles, including the appends below and
+# the per-parameter-set flags, so turn it into an ordinary variable first.
+ifeq ($(origin CFLAGS),command line)
+CFLAGS_ARG := $(CFLAGS)
+override undefine CFLAGS
+CFLAGS := $(CFLAGS_ARG)
+endif
+
 CFLAGS := \
 	-Wall \
 	-Wextra \

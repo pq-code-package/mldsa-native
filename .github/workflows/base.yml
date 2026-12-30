@@ -181,6 +181,9 @@ jobs:
           OPT=0 CFLAGS=-std=c90 make quickcheck
           make clean >/dev/null
           OPT=1 CFLAGS=-std=c90 make quickcheck
+          make clean >/dev/null
+          # CFLAGS as a make argument rather than from the environment
+          make quickcheck OPT=1 CFLAGS=-std=c90
       - uses: ./.github/actions/setup-apt
       - name: tests func
         run: |
