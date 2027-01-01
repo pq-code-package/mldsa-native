@@ -35,7 +35,7 @@ let mldsa_poly_chknorm_mc = define_assert_from_elf "mldsa_poly_chknorm_mc" "aarc
   0xf1000442;       (* arm_SUBS X2 X2 (rvalue (word 1)) *)
   0x54fffe81;       (* arm_BNE (word 2097104) *)
   0x6eb0aab5;       (* arm_UMAXV Q21 Q21 4 32 *)
-  0x1e2602a0;       (* arm_FMOV_FtoI W0 Q21 0 32 *)
+  0x0e043ea0;       (* arm_UMOV W0 Q21 0 4 *)
   0x6b01001f;       (* arm_CMP W0 W1 *)
   0x1a9f37e0;       (* arm_CSET W0 Condition_CS *)
   0xd65f03c0        (* arm_RET X30 *)

@@ -57,7 +57,7 @@ Lmld_poly_chknorm_loop:
         subs x2, x2, #0x1
         b.ne Lmld_poly_chknorm_loop
         umaxv s21, v21.4s
-        fmov w0, s21
+        mov w0, v21.s[0]
         cmp w0, w1
         cset w0, hs
         ret

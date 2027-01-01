@@ -67,7 +67,7 @@ mld_poly_chknorm_loop:
         b.ne mld_poly_chknorm_loop
 
         umaxv s21, maxabs.4s
-        fmov w0, s21
+        umov w0, v21.s[0]
         cmp w0, B
         cset w0, hs
 
