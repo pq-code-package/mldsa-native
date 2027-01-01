@@ -1639,9 +1639,10 @@ let KECCAK_F1600_X4_SUBROUTINE_CORRECT = prove
 
 needs "s2n_bignum/x86/proofs/consttime.ml";;
 needs "mldsa_native/x86_64/proofs/subroutine_signatures.ml";;
+needs "mldsa_native/common/safety.ml";;
 
 
-let full_spec,public_vars = mk_safety_spec
+let full_spec,_ = mk_safety_spec
     ~keep_maychanges:true
     (assoc "keccak_f1600_x4_avx2" subroutine_signatures)
     (CONV_RULE LENGTH_SIMPLIFY_CONV KECCAK_F1600_X4_CORRECT)
@@ -1681,8 +1682,16 @@ let KECCAK_F1600_X4_SAFE = time prove
                 MAYCHANGE [memory :> bytes (bitstate_in,800)])`,
   CONV_TAC(ONCE_DEPTH_CONV LENGTH_SIMPLIFY_CONV) THEN
   ASSERT_CONCL_TAC full_spec THEN
-  REWRITE_TAC[PAIRWISE; ALL; NONOVERLAPPING_CLAUSES] THEN
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars KECCAK_F1600_X4_EXEC);;
+  PROVE_LOOP_SAFETY_TAC (X86_STEPS_TAC KECCAK_F1600_X4_EXEC)
+    [(123,`12`,`pc + 0x35b`,`pc + 0xc81`,
+      `\i s. read R10 s = word i /\
+            read RDI s = bitstate_in /\
+            read RSP s = stackpointer /\
+            read RDX s = rho8_ptr /\
+            read RCX s = rho56_ptr /\
+            read RSI s = word_add rc_pointer (word (16 * i))`,
+      414)]
+    123);;
 
 
 (* ========================================================================= *)
